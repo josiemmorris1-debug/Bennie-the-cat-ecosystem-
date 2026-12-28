@@ -16,9 +16,9 @@ export const TRAILS: Trail[] = [
       { x: 855, y: 405 },
       { x: 760, y: 395 },
       { x: 695, y: 425 },
-      { x: 645, y: 365 },
+      { x: 585, y: 420 },
     ],
-    connectedLocationIds: ["LOC-041", "LOC-045", "LOC-001", "LOC-015", "LOC-002"],
+    connectedLocationIds: ["LOC-041", "LOC-045", "LOC-001", "LOC-015", "LOC-006"],
   },
   {
     id: "trail-acorn",

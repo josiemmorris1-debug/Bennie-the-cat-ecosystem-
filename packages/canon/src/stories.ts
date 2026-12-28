@@ -7,7 +7,7 @@ export const STORIES: StoryBook[] = [
     title: "Bennie's Day at the Library",
     subtitle: "A Story Geography Adventure at Great Oak Library",
     readingLevel: "Early Reader",
-    phonicsFocus: "Long /oo/ (book, nook, look) & /ea/ (read, leaf, seat)",
+    phonicsFocus: "Short /oo/ (book, nook, look) & Long /ea/ (read, leaf, seat)",
     emotionalTheme: "Curiosity, patience, and the joy of sharing books",
     coverColor: "#2563eb",
     coverEmoji: "📚",
@@ -18,6 +18,7 @@ export const STORIES: StoryBook[] = [
         { x: 855, y: 405 },
         { x: 760, y: 395 },
         { x: 695, y: 425 },
+        { x: 585, y: 420 },
         { x: 645, y: 365 },
       ],
       primaryLocationId: "LOC-002",
@@ -152,6 +153,8 @@ export const STORIES: StoryBook[] = [
       travelRoutePoints: [
         { x: 855, y: 405 },
         { x: 760, y: 395 },
+        { x: 695, y: 425 },
+        { x: 585, y: 420 },
         { x: 645, y: 365 },
         { x: 565, y: 300 },
       ],
@@ -267,9 +270,12 @@ export const STORIES: StoryBook[] = [
     coverEmoji: "✨",
     geography: {
       startingLocationId: "LOC-001",
-      travelRouteTrails: ["Bennie's Bow Trail", "Enchanted Grove Trail"],
+      travelRouteTrails: ["Bennie's Bow Trail", "Acorn Trail", "Enchanted Grove Trail"],
       travelRoutePoints: [
         { x: 855, y: 405 },
+        { x: 760, y: 395 },
+        { x: 695, y: 425 },
+        { x: 585, y: 420 },
         { x: 645, y: 365 },
         { x: 565, y: 300 },
         { x: 565, y: 185 },
@@ -285,7 +291,7 @@ export const STORIES: StoryBook[] = [
       ],
       meetingPoint: "Circular Root Seating",
       returnRouteDescription:
-        "Enchanted Grove Trail → Bennie's Bow Trail → Bennie's Cottage",
+        "Enchanted Grove Trail → Acorn Trail → Bennie's Bow Trail → Bennie's Cottage",
     },
     sightWords: [
       {
@@ -370,7 +376,7 @@ export const STORIES: StoryBook[] = [
     title: "Sunset Beach & Lighthouse Walk",
     subtitle: "Exploring the Coast Along Seashell Trail",
     readingLevel: "Growing Reader",
-    phonicsFocus: "Long /ea/ (beach, sea, shell) & /igh/ (light, bright)",
+    phonicsFocus: "Long /ea/ (beach, sea), /sh/ (shell) & /igh/ (light, bright)",
     emotionalTheme: "Exploration, water safety, and helping others find their way",
     coverColor: "#ea580c",
     coverEmoji: "🏖️",
@@ -379,7 +385,9 @@ export const STORIES: StoryBook[] = [
       travelRouteTrails: ["Bennie's Bow Trail", "Acorn Trail", "Seashell Trail", "Lighthouse Trail"],
       travelRoutePoints: [
         { x: 855, y: 405 },
-        { x: 645, y: 365 },
+        { x: 760, y: 395 },
+        { x: 695, y: 425 },
+        { x: 585, y: 420 },
         { x: 640, y: 545 },
         { x: 565, y: 660 },
         { x: 400, y: 675 },

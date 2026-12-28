@@ -59,13 +59,33 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
     }
   });
 
-  it("validates every Story Geography Record references real canon locations", () => {
+  it("validates every Story Geography Record references real canon locations and follows fixed trail segments", () => {
     expect(STORIES.length).toBeGreaterThanOrEqual(4);
+
+    // Build undirected set of all fixed trail edges
+    const edgeKey = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+      const p1 = `${a.x},${a.y}`;
+      const p2 = `${b.x},${b.y}`;
+      return p1 < p2 ? `${p1}|${p2}` : `${p2}|${p1}`;
+    };
+    const trailEdges = new Set<string>();
+    for (const trail of TRAILS) {
+      for (let i = 0; i < trail.points.length - 1; i++) {
+        trailEdges.add(edgeKey(trail.points[i], trail.points[i + 1]));
+      }
+    }
+
     for (const story of STORIES) {
       expect(LOCATION_BY_ID[story.geography.startingLocationId]).toBeDefined();
       expect(LOCATION_BY_ID[story.geography.primaryLocationId]).toBeDefined();
       expect(story.geography.interiorStoryAreas.length).toBeGreaterThanOrEqual(4);
       expect(story.pages.length).toBeGreaterThanOrEqual(4);
+
+      const pts = story.geography.travelRoutePoints;
+      expect(pts.length).toBeGreaterThanOrEqual(2);
+      for (let i = 0; i < pts.length - 1; i++) {
+        expect(trailEdges.has(edgeKey(pts[i], pts[i + 1]))).toBe(true);
+      }
     }
   });
 
