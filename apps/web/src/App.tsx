@@ -91,8 +91,8 @@ export function App() {
         {activeTab === "sing" && (
           <>
             <StorybookBanner
-              imageSrc="/art/bennie-rainbow-mural.jpg"
-              imageAlt="Bennie and friends painting a rainbow mural together"
+              imageSrc="/art/bennie-campfire-party.jpg"
+              imageAlt="Bennie the Cat at a whimsical lantern-lit campfire party with star cupcakes, puppets, bear, and friends"
               badge="LOC-016 Music House"
               title="Sing With Bennie"
               subtitle="Clap along, tap rhythm pads, and sing glowing early-reader melodies with Maestro Melody and Bennie."

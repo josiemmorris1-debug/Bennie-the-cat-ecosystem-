@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { AOSCommandPanel } from "./AOSCommandPanel";
 import { OrderEnginePanel } from "./OrderEnginePanel";
+import { checkSupabaseConnection, getSupabaseConfigStatus } from "../lib/supabase";
 
 type StudioTab = "books" | "format" | "agents" | "approvals" | "aoe" | "aos";
 
@@ -285,16 +286,52 @@ export function MasterStudio() {
     []
   );
 
+  const [dbStatus, setDbStatus] = useState<{ ok: boolean; message: string }>(() => ({
+    ok: false,
+    message: getSupabaseConfigStatus().configured
+      ? "Checking Supabase connection..."
+      : "Local browser autosave active (Supabase env keys not yet configured).",
+  }));
+
+  useEffect(() => {
+    let active = true;
+    if (getSupabaseConfigStatus().configured) {
+      checkSupabaseConnection().then((res) => {
+        if (active) setDbStatus(res);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="space-y-6">
       {/* Owner Command Center Header */}
       <div className="rounded-3xl border border-[#e8dcc8] bg-gradient-to-br from-[#fffdf8] via-[#f8f5ff] to-[#eff6ff] p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1 text-xs font-extrabold text-white">
-              <Crown className="h-3.5 w-3.5" />
-              {ECOSYSTEM_META.architectureId} · {ECOSYSTEM_META.parentCompany} →{" "}
-              {ECOSYSTEM_META.mediaCompany}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1 text-xs font-extrabold text-white">
+                <Crown className="h-3.5 w-3.5" />
+                {ECOSYSTEM_META.architectureId} · {ECOSYSTEM_META.parentCompany} →{" "}
+                {ECOSYSTEM_META.mediaCompany}
+              </div>
+              <span
+                title={dbStatus.message}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
+                  dbStatus.ok
+                    ? "bg-emerald-100 text-emerald-900"
+                    : "bg-amber-100 text-amber-900"
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    dbStatus.ok ? "bg-emerald-500" : "bg-amber-500"
+                  }`}
+                />
+                {dbStatus.ok ? "Supabase Live" : "Local Autosave · Supabase Ready"}
+              </span>
             </div>
             <h1 className="mt-2 font-display text-2xl font-bold text-[#2b241d] sm:text-3xl">
               Bennie Master Studio

@@ -175,11 +175,11 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
             <div className="mt-6 space-y-6">
               {/* Storybook Illustration Card */}
               <div
-                className="flex flex-col items-center justify-center rounded-3xl p-8 text-center"
+                className="flex flex-col items-center justify-center rounded-3xl border border-[#e3cba0] p-8 text-center"
                 style={{ backgroundColor: `${book.coverColor}14` }}
               >
                 <div className="text-7xl">{currentPage.illustrationEmoji}</div>
-                <div className="mt-3 rounded-full bg-white/90 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
+                <div className="mt-3 rounded-full bg-white/95 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
                   {currentPage.interiorArea ? `Interior Area: ${currentPage.interiorArea} · ` : ""}
                   {currentPage.illustrationCaption}
                 </div>

@@ -435,6 +435,32 @@ export function WorldBible() {
       {/* CHARACTERS SECTION */}
       {section === "characters" && (
         <div className="space-y-6">
+          {/* Illustrated Character Bible Header */}
+          <div className="grid items-center gap-4 overflow-hidden rounded-3xl border border-[#e3cba0] bg-gradient-to-r from-[#fff6dc] via-[#fffdf8] to-[#eaf4ec] p-4 sm:grid-cols-12">
+            <div className="sm:col-span-5">
+              <div className="art-plate overflow-hidden rounded-2xl bg-[#fff9ec]">
+                <img
+                  src="/art/bennie-woodland-tree-friends.jpg"
+                  alt="Bennie hugging Sparkle Bear under the big tree with Hazel the Rabbit and Ollie the Owl"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              </div>
+            </div>
+            <div className="space-y-2 sm:col-span-7">
+              <div className="inline-flex rounded-full bg-[#eaf6fd] px-3 py-0.5 text-xs font-extrabold text-[#236a99]">
+                Official Character Bible · Whiskerly Woods &amp; Pawmere
+              </div>
+              <h2 className="font-display text-2xl font-bold text-[#3d2817]">
+                Bennie, Her 4 Siblings &amp; 18 Animal Friends
+              </h2>
+              <p className="text-sm text-[#5c3d24]">
+                Every character&apos;s locked appearance, collars, pendants, species, and emotional
+                story role — ready for storybooks, website bios, merchandise, app profiles, and
+                story arcs.
+              </p>
+            </div>
+          </div>
+
           {/* Character Filter Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-4 shadow-2xs">
             <div className="flex flex-wrap gap-2">

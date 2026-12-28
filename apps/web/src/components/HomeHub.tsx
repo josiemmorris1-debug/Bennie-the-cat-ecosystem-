@@ -62,10 +62,10 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
       tab: "sing" as const,
       title: "Sing With Bennie (Music House)",
       description:
-        "Visit LOC-016 Music House with Maestro Melody for glowing sing-along songs, rhythm pads, and joyful rainbow moments.",
+        "Visit LOC-016 Music House with Maestro Melody for glowing sing-along songs, rhythm pads, and joyful campfire celebrations.",
       icon: Music,
-      art: "/art/bennie-rainbow-mural.jpg",
-      artAlt: "Bennie and friends painting a bright watercolor rainbow mural together",
+      art: "/art/bennie-campfire-party.jpg",
+      artAlt: "Bennie the Cat at a whimsical lantern-lit campfire party with star cupcakes, puppets, bear, and friends",
       pillClass: "bg-[#e4f3fc] text-[#1e608a] border-[#b5daf0]",
       cta: "Visit Music House",
     },
@@ -257,7 +257,7 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
           </button>
         </div>
 
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             {
               src: "/art/bennie-lost-toy-cover.jpg",
@@ -266,9 +266,27 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
               tab: "studio" as const,
             },
             {
-              src: "/art/bennie-sparkle-bear-hug.jpg",
-              title: "Warmth & Comfort",
-              caption: "Bennie hugs Sparkle Bear as her blue bow sparkles in morning light.",
+              src: "/art/bennie-hello-friend.jpg",
+              title: "Hello, Friend! I'm Bennie",
+              caption: "With my bow on tight and my heart intact — learn how feelings grow.",
+              tab: "bible" as const,
+            },
+            {
+              src: "/art/bennie-bedroom-search.jpg",
+              title: "Searching High & Low",
+              caption: "Bennie peeks under pillows and sheets searching for Sparkle Bear (Book 001).",
+              tab: "studio" as const,
+            },
+            {
+              src: "/art/bennie-big-feelings.jpg",
+              title: "Big Feelings & Self-Compassion",
+              caption: "When Bennie's bow droops, gentle friends help her breathe and try again.",
+              tab: "bible" as const,
+            },
+            {
+              src: "/art/bennie-woodland-tree-friends.jpg",
+              title: "Friends Under the Big Tree",
+              caption: "Bennie, Sparkle Bear, Hazel the Rabbit, and Ollie the Owl share calm hope.",
               tab: "bible" as const,
             },
             {
