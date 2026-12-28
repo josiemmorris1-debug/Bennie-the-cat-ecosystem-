@@ -23,7 +23,7 @@ const BOOK_001_PAGE_ART: Record<number, string> = {
   7: "/art/bennie-woodland-tree-friends.jpg",
 };
 
-const BOOK_001_LOST_TOY: StoryBook = {
+export const BOOK_001_LOST_TOY: StoryBook = {
   id: "book-001-lost-toy",
   bookNumber: 1,
   title: "Bennie and the Lost Toy",
