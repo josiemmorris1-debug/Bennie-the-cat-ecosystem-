@@ -92,6 +92,11 @@ alter table public.bennie_books enable row level security;
 alter table public.bennie_owner_approvals enable row level security;
 alter table public.bennie_orders enable row level security;
 
+-- Explicit table grants for PostgREST / Supabase API roles
+grant usage on schema public to anon, authenticated;
+grant select on public.bennie_canon_characters, public.bennie_canon_locations, public.bennie_canon_emotions, public.bennie_books to anon, authenticated;
+grant select, insert, update, delete on public.bennie_books, public.bennie_owner_approvals, public.bennie_orders to authenticated;
+
 -- Public read-only access for canon & book catalog
 drop policy if exists "Public can read Bennie characters" on public.bennie_canon_characters;
 create policy "Public can read Bennie characters"
@@ -117,24 +122,24 @@ create policy "Public can read Bennie books"
   to anon, authenticated
   using (true);
 
--- Authenticated owner access for Master Studio management
+-- Owner-only access for Master Studio management (requires app_metadata.role = 'bennie_owner')
 drop policy if exists "Authenticated owner manages Bennie books" on public.bennie_books;
 create policy "Authenticated owner manages Bennie books"
   on public.bennie_books for all
   to authenticated
-  using (true)
-  with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'bennie_owner')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'bennie_owner');
 
 drop policy if exists "Authenticated owner manages Bennie approvals" on public.bennie_owner_approvals;
 create policy "Authenticated owner manages Bennie approvals"
   on public.bennie_owner_approvals for all
   to authenticated
-  using (true)
-  with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'bennie_owner')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'bennie_owner');
 
 drop policy if exists "Authenticated owner manages Bennie orders" on public.bennie_orders;
 create policy "Authenticated owner manages Bennie orders"
   on public.bennie_orders for all
   to authenticated
-  using (true)
-  with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'bennie_owner')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'bennie_owner');
