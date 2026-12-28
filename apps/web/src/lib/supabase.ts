@@ -197,28 +197,95 @@ export async function saveLiveBookStatus(
     return { ok: false, message: "Supabase not configured." };
   }
   try {
+    const payload: Record<string, unknown> = {
+      status,
+      updated_at: new Date().toISOString(),
+    };
+    if (revisionNote !== undefined) {
+      payload.revision_note = revisionNote;
+    }
     const res = await fetch(`${root}/rest/v1/bennie_books?book_number=eq.${bookNumber}`, {
       method: "PATCH",
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY,
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
-        Prefer: "return=minimal",
+        Prefer: "return=representation",
       },
-      body: JSON.stringify({
-        status,
-        revision_note: revisionNote ?? null,
-        updated_at: new Date().toISOString(),
-      }),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) {
       return { ok: false, message: `Supabase write failed (HTTP ${res.status}).` };
+    }
+    const updatedRows = (await res.json()) as LiveBookRow[];
+    if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+      return {
+        ok: false,
+        message: `Book ${String(bookNumber).padStart(3, "0")} was not found in Supabase (seed bennie_books first).`,
+      };
     }
     return { ok: true, message: `Saved Book ${String(bookNumber).padStart(3, "0")} to Supabase.` };
   } catch (err) {
     return {
       ok: false,
       message: err instanceof Error ? err.message : "Network error saving to Supabase.",
+    };
+  }
+}
+
+export async function saveLiveBookStatusesBatch(
+  accessToken: string,
+  bookNumbers: number[],
+  status: LiveBookRow["status"]
+): Promise<{ ok: boolean; updatedCount: number; message: string }> {
+  if (bookNumbers.length === 0) {
+    return { ok: true, updatedCount: 0, message: "No books needed updating in Supabase." };
+  }
+  const root = baseUrl();
+  if (!root || !SUPABASE_PUBLISHABLE_KEY) {
+    return { ok: false, updatedCount: 0, message: "Supabase not configured." };
+  }
+  try {
+    const filterList = bookNumbers.join(",");
+    const res = await fetch(`${root}/rest/v1/bennie_books?book_number=in.(${filterList})`, {
+      method: "PATCH",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        status,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+    if (!res.ok) {
+      return {
+        ok: false,
+        updatedCount: 0,
+        message: `Supabase batch book sync failed (HTTP ${res.status}).`,
+      };
+    }
+    const updatedRows = (await res.json()) as LiveBookRow[];
+    const updatedCount = Array.isArray(updatedRows) ? updatedRows.length : 0;
+    if (updatedCount === 0) {
+      return {
+        ok: false,
+        updatedCount: 0,
+        message: "No matching book rows found in Supabase (seed bennie_books first).",
+      };
+    }
+    return {
+      ok: true,
+      updatedCount,
+      message: `Synced ${updatedCount} books to "${status}" in Supabase.`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      updatedCount: 0,
+      message: err instanceof Error ? err.message : "Network error syncing batch books.",
     };
   }
 }
