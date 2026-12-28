@@ -37,20 +37,25 @@ const NAV_ITEMS: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
 
 export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#e8dcc8] bg-[#fffdf8]/95 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-[#e2c99e] bg-[#fff9ec]/95 shadow-[0_6px_20px_-14px_rgba(74,49,30,0.3)] backdrop-blur">
+      <div className="watercolor-rainbow-bar h-1.5 w-full" />
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <button
           onClick={() => onSelectTab("home")}
-          className="flex items-center gap-2.5 text-left transition hover:opacity-85"
+          className="flex items-center gap-3 text-left transition hover:opacity-90"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600 text-xl shadow-sm">
-            🎀
+          <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-[#3f9cd8] bg-[#fdf3d7] shadow-sm">
+            <img
+              src="/art/bennie-meadow-rainbow.jpg"
+              alt="Bennie the Cat with her sparkly blue bow"
+              className="h-full w-full scale-125 object-cover object-center"
+            />
           </span>
           <div>
-            <div className="font-display text-lg font-bold leading-tight text-[#2b241d]">
+            <div className="font-display text-lg font-bold leading-tight text-[#3d2817]">
               Bennie the Cat
             </div>
-            <div className="text-xs font-semibold text-blue-700">
+            <div className="text-xs font-bold text-[#8c4b23]">
               Whiskerly Woods · Learning to read is fun
             </div>
           </div>
@@ -66,8 +71,8 @@ export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
                 onClick={() => onSelectTab(item.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold transition ${
                   active
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-[#574a3c] hover:bg-[#f3eadb]"
+                    ? "bg-gradient-to-b from-[#49a7e0] to-[#2e85be] text-white shadow-sm ring-2 ring-[#f5ce63]/70"
+                    : "text-[#5c3d24] hover:bg-[#f6e6c2] hover:text-[#3d2817]"
                 }`}
               >
                 <Icon className="h-4 w-4" />

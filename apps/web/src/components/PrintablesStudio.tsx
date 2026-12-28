@@ -1,14 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ALL_LOCATIONS, LOCATION_BY_ID, STORIES, TRAILS } from "@bennie/canon";
 import { Printer } from "lucide-react";
 
-type PrintableKind = "story-map" | "flashcards" | "passport";
+export type PrintableKind = "story-map" | "bookplate" | "flashcards" | "passport";
+
+interface PrintablesStudioProps {
+  initialKind?: PrintableKind;
+}
 
 const CIRCLED_NUMS = ["①", "②", "③", "④", "⑤", "⑥"];
 
-export function PrintablesStudio() {
-  const [kind, setKind] = useState<PrintableKind>("story-map");
+export function PrintablesStudio({ initialKind }: PrintablesStudioProps) {
+  const [kind, setKind] = useState<PrintableKind>(initialKind ?? "story-map");
   const [bookId, setBookId] = useState(STORIES[0].id);
+  const [readerName, setReaderName] = useState("");
+
+  useEffect(() => {
+    if (initialKind) {
+      setKind(initialKind);
+    }
+  }, [initialKind]);
 
   const book = STORIES.find((s) => s.id === bookId) ?? STORIES[0];
   const allWords = STORIES.flatMap((s) => s.sightWords);
@@ -27,6 +38,7 @@ export function PrintablesStudio() {
           <div className="mt-3 flex flex-wrap gap-2">
             {[
               { id: "story-map" as const, label: "Back-of-Book Map Sheet" },
+              { id: "bookplate" as const, label: "This Book Belongs To Bookplate" },
               { id: "flashcards" as const, label: "Sight-Word Flashcards" },
               { id: "passport" as const, label: "Whiskerly Woods Reading Passport" },
             ].map((item) => (
@@ -58,6 +70,16 @@ export function PrintablesStudio() {
                 </option>
               ))}
             </select>
+          )}
+          {kind === "bookplate" && (
+            <input
+              type="text"
+              value={readerName}
+              onChange={(e) => setReaderName(e.target.value)}
+              placeholder="Optional child's name..."
+              aria-label="Child's name for bookplate"
+              className="rounded-xl border border-[#d9cab3] bg-white px-3 py-2 text-sm font-semibold text-[#3d2817] placeholder:text-[#9c8266]"
+            />
           )}
           <button
             onClick={() => window.print()}
@@ -290,6 +312,39 @@ export function PrintablesStudio() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+      {/* SHEET 4: This Book Belongs To Bookplate */}
+      {kind === "bookplate" && (
+        <div className="print-sheet mx-auto max-w-3xl rounded-3xl border-2 border-[#e3d4bc] bg-[#fffdf7] p-6 shadow-sm sm:p-8">
+          <div className="text-center">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#8c4b23]">
+              Bennie the Cat · Official Watercolor Bookplate
+            </div>
+            <h2 className="mt-1 font-display text-3xl font-bold text-[#3d2817]">
+              This Book Belongs To:
+            </h2>
+          </div>
+
+          <div className="art-plate relative mt-5 overflow-hidden rounded-2xl bg-[#fff9ec]">
+            <img
+              src="/art/bennie-rainbow-crayons.jpg"
+              alt="This Book Belongs To watercolor bookplate with Bennie the Cat, Sparkle Bear, and crayons"
+              className="w-full object-cover"
+            />
+            {readerName.trim() && (
+              <div className="pointer-events-none absolute inset-x-0 top-[21%] text-center">
+                <span className="inline-block rounded-full bg-[#fff9ec]/85 px-5 py-1 font-display text-2xl font-bold text-[#c85628] shadow-xs sm:text-3xl">
+                  {readerName.trim()}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#efe0c2] pt-4 text-xs font-semibold text-[#6c4f37]">
+            <span>Whiskerly Woods · Bennie the Cat Media Co.</span>
+            <span>Cut along border or print full-page as a keepsake bookplate</span>
           </div>
         </div>
       )}
