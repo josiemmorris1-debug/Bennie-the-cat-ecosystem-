@@ -10,6 +10,9 @@ import {
   type WorldLocation,
 } from "@bennie/canon";
 import { BookOpen, Compass, MapPin, Search, X } from "lucide-react";
+import { BOOK_001_LOST_TOY } from "./StoryReader";
+
+const ATLAS_STORIES: StoryBook[] = [BOOK_001_LOST_TOY, ...STORIES];
 
 interface WorldAtlasProps {
   initialStoryId?: string | null;
@@ -27,7 +30,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
   );
 
   const activeStory: StoryBook | null = useMemo(
-    () => STORIES.find((s) => s.id === selectedStoryId) ?? null,
+    () => ATLAS_STORIES.find((s) => s.id === selectedStoryId) ?? null,
     [selectedStoryId]
   );
 
@@ -82,7 +85,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               onChange={(e) => {
                 const nextId = e.target.value;
                 setSelectedStoryId(nextId);
-                const st = STORIES.find((s) => s.id === nextId);
+                const st = ATLAS_STORIES.find((s) => s.id === nextId);
                 if (st) {
                   setSelectedLocation(LOCATION_BY_ID[st.geography.primaryLocationId] ?? null);
                 }
@@ -90,9 +93,11 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               className="rounded-xl border border-[#d9cab3] bg-white px-3.5 py-2.5 text-sm font-bold text-[#2b241d] shadow-xs focus:border-blue-500 focus:outline-none"
             >
               <option value="">All Locations (Full Atlas View)</option>
-              {STORIES.map((story) => (
+              {ATLAS_STORIES.map((story) => (
                 <option key={story.id} value={story.id}>
-                  Read-Along {story.bookNumber}: {story.title}
+                  {story.id === BOOK_001_LOST_TOY.id
+                    ? `Book 001: ${story.title}`
+                    : `Read-Along ${story.bookNumber}: ${story.title}`}
                 </option>
               ))}
             </select>

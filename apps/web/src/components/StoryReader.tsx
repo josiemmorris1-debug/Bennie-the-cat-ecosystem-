@@ -11,6 +11,131 @@ import {
 } from "lucide-react";
 import { speakText, stopSpeaking } from "../utils/speech";
 import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
+import { awardKidStar } from "../utils/kidRewards";
+
+const BOOK_001_PAGE_ART: Record<number, string> = {
+  1: "/art/bennie-lost-toy-cover.jpg",
+  2: "/art/bennie-hello-friend.jpg",
+  3: "/art/bennie-morning-joy.jpg",
+  4: "/art/bennie-bedroom-search.jpg",
+  5: "/art/bennie-big-feelings.jpg",
+  6: "/art/bennie-garden-friends.jpg",
+  7: "/art/bennie-woodland-tree-friends.jpg",
+};
+
+export const BOOK_001_LOST_TOY: StoryBook = {
+  id: "book-001-lost-toy",
+  bookNumber: 1,
+  title: "Bennie and the Lost Toy",
+  subtitle: "Featured Illustrated Book 001 · By Josie M. Morris",
+  readingLevel: "Early Reader",
+  phonicsFocus: "Long /o/ (bow, hope), /ar/ (sparkle), & feelings words",
+  emotionalTheme: "Calm hope, asking for help, and being kind to yourself",
+  coverColor: "#d86838",
+  coverEmoji: "🧸",
+  geography: {
+    startingLocationId: "LOC-001",
+    travelRouteTrails: ["Bluebell Way"],
+    travelRoutePoints: [
+      { x: 18, y: 42 },
+      { x: 24, y: 44 },
+    ],
+    primaryLocationId: "LOC-001",
+    interiorStoryAreas: ["Bennie's Sunny Bedroom", "Sunny Clover Garden"],
+    meetingPoint: "Big Tree beside Bennie's Cozy Cottage",
+    returnRouteDescription: "Back to Bennie's Cozy Cottage & Garden",
+  },
+  sightWords: [
+    { word: "sparkle", phonics: "sp-ar-kle", meaning: "A bright little shine of light.", example: "Bennie's blue bow began to sparkle." },
+    { word: "bear", phonics: "b-ear", meaning: "Bennie's favorite cuddly little bear toy.", example: "Bennie hugged Sparkle Bear tight." },
+    { word: "bow", phonics: "b-ow", meaning: "Bennie's centered sparkly blue bow.", example: "Her blue bow glowed with calm hope." },
+    { word: "calm", phonics: "c-alm", meaning: "Peaceful and steady inside.", example: "Being calm and kind helps feelings grow." },
+    { word: "kind", phonics: "k-ind", meaning: "Caring and gentle toward yourself and friends.", example: "Sandy and Hazel were kind helpers." },
+    { word: "garden", phonics: "g-ar-den", meaning: "A sunny place where flowers and clover grow.", example: "They searched the garden together." },
+    { word: "hope", phonics: "h-o-pe", meaning: "Believing good things can happen.", example: "Asking for help brought her hope back." },
+  ],
+  pages: [
+    {
+      pageNumber: 1,
+      title: "Bennie and the Lost Toy",
+      illustrationEmoji: "🧸",
+      illustrationCaption: "Book 001 Cover — When what's lost leads to what matters",
+      focusWords: ["bow", "calm", "hope"],
+      text: "Welcome to Book 001: Bennie and the Lost Toy by Josie M. Morris. Come along with Bennie and her sparkly blue bow as she discovers that asking for help brings calm hope.",
+    },
+    {
+      pageNumber: 2,
+      title: "Hello, Friend! I'm Bennie the Cat",
+      illustrationEmoji: "🎀",
+      illustrationCaption: "Bennie greets young readers in her sunny watercolor garden",
+      focusWords: ["bow", "calm", "kind"],
+      text: "Hello, friend! With my bow on tight and my heart intact, come along with me. Every story starts with a tricky problem, and being calm and kind helps feelings grow.",
+    },
+    {
+      pageNumber: 3,
+      title: "Sparkle Bear Is Missing!",
+      interiorArea: "Bennie's Sunny Bedroom",
+      illustrationEmoji: "☀️",
+      illustrationCaption: "Bennie wakes up bright, then gasps when Sparkle Bear is gone",
+      focusWords: ["sparkle", "bear"],
+      text: "Bennie the Cat woke up feeling bright and stretched in the warm sun. Then she gasped — her favorite Sparkle Bear toy was no longer on her cozy bed!",
+    },
+    {
+      pageNumber: 4,
+      title: "Searching High and Low",
+      interiorArea: "Bennie's Bedroom",
+      illustrationEmoji: "🛏️",
+      illustrationCaption: "Bennie looks under pillows, sheets, and by the sunny window",
+      focusWords: ["sparkle", "bear"],
+      text: "Bennie looked on the bed, under pillows and sheets, and peeked by the window. Where could Sparkle Bear be? she wondered with a worried sigh.",
+    },
+    {
+      pageNumber: 5,
+      title: "Big Feelings and a Drooping Bow",
+      illustrationEmoji: "💙",
+      illustrationCaption: "Bennie curls up feeling sad before remembering to ask for help",
+      focusWords: ["bow"],
+      text: "Oh no, Bennie whispered, feeling sad and blaming herself. She curled into a ball with her blue bow drooping down, until she took a gentle breath and asked her friends for help.",
+    },
+    {
+      pageNumber: 6,
+      title: "Sandy Finds Sparkle Bear!",
+      interiorArea: "Sunny Clover Garden",
+      illustrationEmoji: "🐶",
+      illustrationCaption: "Sandy the Dog waves her paw high in the sunny garden!",
+      focusWords: ["garden", "sparkle", "bear"],
+      text: "They searched the garden and peeked behind the red swing. Then Sandy the Dog barked happily and waved her paw high — I found Sparkle Bear in the soft clover!",
+    },
+    {
+      pageNumber: 7,
+      title: "Calm Hope Under the Big Tree",
+      illustrationEmoji: "🌳",
+      illustrationCaption: "Bennie hugs Sparkle Bear with Hazel the Rabbit and Ollie the Owl",
+      focusWords: ["sparkle", "bear", "kind", "hope", "bow"],
+      text: "Bennie hugged Sparkle Bear tight beside Hazel the Rabbit and Ollie the Owl. She learned to be kind to herself, because asking for help brought her hope and her bow sparkle right back.",
+    },
+  ],
+  comprehensionQuestions: [
+    {
+      question: "Which friend spotted Sparkle Bear in the sunny garden?",
+      options: ["Sandy the Dog", "A sleepy dragon", "A pirate ship"],
+      correctIndex: 0,
+      hint: "Look back at Page 6 — Bennie's loyal girl dog friend waved her paw high!",
+    },
+    {
+      question: "What helped Bennie's blue bow sparkle brightly again?",
+      options: [
+        "Hiding in her room all day",
+        "Being kind to herself and asking friends for help",
+        "Forgetting about Sparkle Bear",
+      ],
+      correctIndex: 1,
+      hint: "Remember what Bennie learned under the big tree on Page 7!",
+    },
+  ],
+};
+
+const ALL_READ_ALONG_BOOKS: StoryBook[] = [BOOK_001_LOST_TOY, ...STORIES];
 
 interface StoryReaderProps {
   initialStoryId?: string | null;
@@ -19,7 +144,7 @@ interface StoryReaderProps {
 
 export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReaderProps) {
   const [selectedBookId, setSelectedBookId] = useState<string>(
-    initialStoryId ?? STORIES[0].id
+    initialStoryId ?? ALL_READ_ALONG_BOOKS[0].id
   );
   const [pageIdx, setPageIdx] = useState(0);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -27,18 +152,27 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
 
   const book: StoryBook =
-    STORIES.find((s) => s.id === selectedBookId) ?? STORIES[0];
+    ALL_READ_ALONG_BOOKS.find((s) => s.id === selectedBookId) ?? ALL_READ_ALONG_BOOKS[0];
   const isQuizPage = pageIdx === book.pages.length;
   const currentPage = !isQuizPage ? book.pages[pageIdx] : null;
+  const isBook001 = book.id === BOOK_001_LOST_TOY.id;
+  const currentPageArt =
+    isBook001 && currentPage ? BOOK_001_PAGE_ART[currentPage.pageNumber] : undefined;
 
   useEffect(() => {
-    if (initialStoryId && STORIES.some((s) => s.id === initialStoryId)) {
+    if (initialStoryId && ALL_READ_ALONG_BOOKS.some((s) => s.id === initialStoryId)) {
       setSelectedBookId(initialStoryId);
       setPageIdx(0);
       setQuizAnswers({});
       setActiveWord(null);
     }
   }, [initialStoryId]);
+
+  useEffect(() => {
+    if (isBook001 && pageIdx >= 1) {
+      awardKidStar("lost-toy-reader", 1);
+    }
+  }, [isBook001, pageIdx]);
 
   useEffect(() => {
     return () => stopSpeaking();
@@ -98,8 +232,8 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   return (
     <div className="space-y-6">
       {/* Book Shelf Selector */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {STORIES.map((s) => {
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {ALL_READ_ALONG_BOOKS.map((s) => {
           const active = s.id === book.id;
           return (
             <button
@@ -114,11 +248,13 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
               <div className="flex items-center justify-between">
                 <span className="text-2xl">{s.coverEmoji}</span>
                 <span className="rounded-full bg-[#f3eadb] px-2.5 py-0.5 text-[11px] font-bold text-[#5c5042]">
-                  {s.readingLevel}
+                  {s.id === BOOK_001_LOST_TOY.id ? "Illustrated Book 001" : s.readingLevel}
                 </span>
               </div>
               <div className="mt-2 font-display text-base font-bold text-[#2b241d]">
-                Read-Along {s.bookNumber}: {s.title}
+                {s.id === BOOK_001_LOST_TOY.id
+                  ? `Book 001: ${s.title}`
+                  : `Read-Along ${s.bookNumber}: ${s.title}`}
               </div>
               <div className="mt-1 text-xs text-[#6b5d4d]">{s.phonicsFocus}</div>
             </button>
@@ -174,16 +310,40 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
           {currentPage ? (
             <div className="mt-6 space-y-6">
               {/* Storybook Illustration Card */}
-              <div
-                className="flex flex-col items-center justify-center rounded-3xl border border-[#e3cba0] p-8 text-center"
-                style={{ backgroundColor: `${book.coverColor}14` }}
-              >
-                <div className="text-7xl">{currentPage.illustrationEmoji}</div>
-                <div className="mt-3 rounded-full bg-white/95 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
-                  {currentPage.interiorArea ? `Interior Area: ${currentPage.interiorArea} · ` : ""}
-                  {currentPage.illustrationCaption}
+              {currentPageArt ? (
+                <div
+                  className="overflow-hidden rounded-3xl border border-[#e3cba0] p-3 text-center shadow-xs"
+                  style={{ backgroundColor: `${book.coverColor}14` }}
+                >
+                  <div className="art-plate overflow-hidden rounded-2xl bg-[#fff9ec]">
+                    <img
+                      src={currentPageArt}
+                      alt={currentPage.illustrationCaption}
+                      className="mx-auto max-h-80 w-full object-contain bg-[#fff9ec]"
+                    />
+                  </div>
+                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
+                    <span>{currentPage.illustrationEmoji}</span>
+                    <span>
+                      {currentPage.interiorArea
+                        ? `Interior Area: ${currentPage.interiorArea} · `
+                        : ""}
+                      {currentPage.illustrationCaption}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div
+                  className="flex flex-col items-center justify-center rounded-3xl border border-[#e3cba0] p-8 text-center"
+                  style={{ backgroundColor: `${book.coverColor}14` }}
+                >
+                  <div className="text-7xl">{currentPage.illustrationEmoji}</div>
+                  <div className="mt-3 rounded-full bg-white/95 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
+                    {currentPage.interiorArea ? `Interior Area: ${currentPage.interiorArea} · ` : ""}
+                    {currentPage.illustrationCaption}
+                  </div>
+                </div>
+              )}
 
               {/* Large Child-Friendly Story Text */}
               <div className="space-y-3">
@@ -231,9 +391,16 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                           <button
                             key={opt}
                             onClick={() => {
+                              const alreadyRight = quizAnswers[qIdx] === q.correctIndex;
                               setQuizAnswers((prev) => ({ ...prev, [qIdx]: oIdx }));
-                              if (right) playSuccessChime();
-                              else playGentleTryAgain();
+                              if (right) {
+                                playSuccessChime();
+                                if (!alreadyRight) {
+                                  awardKidStar("story-explorer", 2);
+                                }
+                              } else {
+                                playGentleTryAgain();
+                              }
                             }}
                             className={`rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition ${
                               picked && right

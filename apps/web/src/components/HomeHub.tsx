@@ -26,6 +26,17 @@ interface HomeHubProps {
 export function HomeHub({ onNavigate }: HomeHubProps) {
   const pillars = [
     {
+      tab: "play" as const,
+      title: "Kids Interactive Playground",
+      description:
+        "Blue Bow Feelings Check-In, animated Calm Breathing Bubble, Watercolor Coloring Pad, Siblings Memory Match, and Sticker Book.",
+      icon: Heart,
+      art: "/art/bennie-rainbow-mural.jpg",
+      artAlt: "Bennie painting a cheerful watercolor rainbow",
+      pillClass: "bg-[#eaf6fd] text-[#1e608a] border-[#b5daf0]",
+      cta: "Open Playground",
+    },
+    {
       tab: "atlas" as const,
       title: "Whiskerly Woods World Atlas",
       description:
@@ -81,15 +92,15 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
       cta: "Open World Bible",
     },
     {
-      tab: "studio" as const,
-      title: "Bennie Master Studio",
+      tab: "shop" as const,
+      title: "Bennie Bookshop & About Josie",
       description:
-        "Founder & CEO Command Center for the 250-Book Publishing Empire, Order Engine (KDP + Lulu Direct), and 30-agent AOS.",
+        "Browse Volume 1 (Books 001–010), read Book 001 right here, preview Personalized Bennie Books, and meet author Josie M. Morris.",
       icon: Crown,
       art: "/art/bennie-lost-toy-cover.jpg",
       artAlt: "Bennie and the Lost Toy official watercolor book cover by Josie M. Morris",
       pillClass: "bg-[#e8f0ec] text-[#2f5b4e] border-[#b7cfc5]",
-      cta: "Open Master Studio",
+      cta: "Visit Bookshop",
     },
     {
       tab: "printables" as const,
@@ -134,18 +145,25 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
 
             <div className="mt-6 flex flex-wrap gap-3">
               <button
-                onClick={() => onNavigate("stories", STORIES[0].id)}
+                onClick={() => onNavigate("stories", "book-001-lost-toy")}
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e0723e] to-[#c65524] px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:brightness-105"
               >
                 <BookOpen className="h-4 w-4" />
-                Start Reading With Bennie
+                Read Book 001 With Bennie
+              </button>
+              <button
+                onClick={() => onNavigate("play")}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#49a7e0] to-[#2e85be] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:brightness-105"
+              >
+                <Heart className="h-4 w-4" />
+                Play &amp; Feelings
               </button>
               <button
                 onClick={() => onNavigate("atlas", STORIES[0].id)}
-                className="inline-flex items-center gap-2 rounded-full border-2 border-[#3f9cd8] bg-[#fffdf7] px-6 py-3 text-sm font-extrabold text-[#236a99] shadow-2xs transition hover:bg-[#eaf6fd]"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-[#3f9cd8] bg-[#fffdf7] px-5 py-3 text-sm font-extrabold text-[#236a99] shadow-2xs transition hover:bg-[#eaf6fd]"
               >
                 <Compass className="h-4 w-4" />
-                Explore Whiskerly Woods Atlas
+                Explore World Atlas
               </button>
             </div>
 
