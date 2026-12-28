@@ -65,12 +65,30 @@ export interface Character {
   role: string;
   species: string;
   group: "family" | "village-guide" | "friend";
+  relationship?:
+    | "heroine"
+    | "parent"
+    | "grandparent"
+    | "sibling"
+    | "animal-friend"
+    | "community-friend"
+    | "village-guide";
   homeLocationId?: string;
   workLocationId?: string;
+  appearance?: string;
   personality: string;
+  emotionalRole?: string;
   readingTrait: string;
   signatureItem: string;
   color: string;
+}
+
+export interface WorldCreature {
+  id: string;
+  name: string;
+  description: string;
+  sceneRole: string;
+  icon: string;
 }
 
 export interface Trail {

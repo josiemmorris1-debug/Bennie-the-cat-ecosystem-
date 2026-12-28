@@ -8,9 +8,11 @@ import {
   AOS_DEPARTMENTS_10,
   AOS_META,
   AOS_PROGRAM_ROADMAP_12,
+  BENNIE_ANIMAL_FRIENDS_18,
   BENNIE_BUILDER_AI_AGENTS,
   BENNIE_EMOTIONS_25,
   BENNIE_PROTECTED_IDENTITY,
+  BENNIE_SIBLINGS,
   BIBLE_DIVISIONS,
   BOOK_PRODUCTION_PIPELINE_14,
   BOOK_REGISTRY_250,
@@ -35,6 +37,7 @@ import {
   STORE_PRODUCT_EDITIONS,
   TRAILS,
   TRANSIT_LOCATIONS,
+  WORLD_CREATURES,
   calculateOrderEconomics,
 } from "./index";
 
@@ -228,5 +231,30 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
     expect(EMOTIONAL_LEARNING_BIBLE_META.proposedTargetCount).toBe(50);
     expect(EMOTIONAL_LEARNING_BIBLE_META.targetStatus).toBe("proposed-recommendation");
     expect(INITIAL_OWNER_APPROVAL_QUEUE.some((q) => q.id === "APR-008")).toBe(true);
+  });
+
+  it("validates the official 4 siblings, 18 animal friends, and 4 bonus World Creatures", () => {
+    expect(BENNIE_SIBLINGS).toHaveLength(4);
+    expect(BENNIE_SIBLINGS.map((s) => s.name)).toEqual(["Brucie", "Bear", "Phineas", "Casper"]);
+    for (const sibling of BENNIE_SIBLINGS) {
+      expect(sibling.group).toBe("family");
+      expect(sibling.species).toBe("Cat");
+      expect(sibling.appearance).toBeTruthy();
+      expect(sibling.emotionalRole).toBeTruthy();
+    }
+    expect(BENNIE_SIBLINGS.find((s) => s.id === "phineas")?.appearance).toContain("round glasses");
+
+    expect(BENNIE_ANIMAL_FRIENDS_18).toHaveLength(18);
+    expect(BENNIE_ANIMAL_FRIENDS_18.map((f) => f.name)).toEqual([
+      "Sandy", "Hazel", "Maple", "Bluebell", "Pip", "Dottie",
+      "Fern", "Willow", "Ollie", "Coral", "Luna", "Peanut",
+      "Clover", "Rusty", "Sunny", "Ember", "Tilly", "River",
+    ]);
+    expect(BENNIE_ANIMAL_FRIENDS_18.find((f) => f.id === "sandy")?.species).toBe("Girl Dog");
+    expect(BENNIE_ANIMAL_FRIENDS_18.find((f) => f.id === "hazel")?.species).toBe("Rabbit");
+    expect(BENNIE_ANIMAL_FRIENDS_18.find((f) => f.id === "maple")?.species).toBe("Deer");
+    expect(BENNIE_ANIMAL_FRIENDS_18.find((f) => f.id === "rusty")?.appearance).toContain("no-red");
+
+    expect(WORLD_CREATURES).toHaveLength(4);
   });
 });

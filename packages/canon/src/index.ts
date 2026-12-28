@@ -6,7 +6,13 @@ export {
   RESIDENTIAL_ESTATE_LOCATIONS,
 } from "./locations-estates";
 export { TRANSIT_LOCATIONS } from "./locations-transit";
-export { BENNIE_PROTECTED_IDENTITY, CHARACTERS } from "./characters";
+export {
+  BENNIE_ANIMAL_FRIENDS_18,
+  BENNIE_PROTECTED_IDENTITY,
+  BENNIE_SIBLINGS,
+  CHARACTERS,
+  WORLD_CREATURES,
+} from "./characters";
 export { TRAILS } from "./trails";
 export { STORIES } from "./stories";
 export { PHONICS_CHALLENGES, SING_WITH_BENNIE_SONGS } from "./phonics";
