@@ -257,7 +257,7 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
           </button>
         </div>
 
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             {
               src: "/art/bennie-lost-toy-cover.jpg",
@@ -266,9 +266,27 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
               tab: "studio" as const,
             },
             {
-              src: "/art/bennie-sparkle-bear-hug.jpg",
-              title: "Warmth & Comfort",
-              caption: "Bennie hugs Sparkle Bear as her blue bow sparkles in morning light.",
+              src: "/art/bennie-hello-friend.jpg",
+              title: "Hello, Friend! I'm Bennie",
+              caption: "With my bow on tight and my heart intact — learn how feelings grow.",
+              tab: "bible" as const,
+            },
+            {
+              src: "/art/bennie-bedroom-search.jpg",
+              title: "Searching High & Low",
+              caption: "Bennie peeks under pillows and sheets searching for Sparkle Bear.",
+              tab: "stories" as const,
+            },
+            {
+              src: "/art/bennie-big-feelings.jpg",
+              title: "Big Feelings & Self-Compassion",
+              caption: "When Bennie's bow droops, gentle friends help her breathe and try again.",
+              tab: "bible" as const,
+            },
+            {
+              src: "/art/bennie-woodland-tree-friends.jpg",
+              title: "Friends Under the Big Tree",
+              caption: "Bennie, Sparkle Bear, Hazel the Rabbit, and Ollie the Owl share calm hope.",
               tab: "bible" as const,
             },
             {
