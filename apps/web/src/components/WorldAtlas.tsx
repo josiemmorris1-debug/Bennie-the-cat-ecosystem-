@@ -340,7 +340,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
                     tabIndex={0}
                     role="button"
                     aria-label={`${loc.id} ${loc.name}, ${loc.districtLabel}`}
-                    className="cursor-pointer transition-opacity focus:outline-none"
+                    className="cursor-pointer transition-opacity focus-visible:outline-2 focus-visible:outline-blue-600"
                     opacity={dimmed ? 0.25 : 1}
                   >
                     {(isSelected || isStoryFeatured) && (
