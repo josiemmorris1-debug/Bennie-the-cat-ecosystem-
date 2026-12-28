@@ -82,21 +82,66 @@ export function MasterStudio() {
     }
   });
 
+  // Sync cross-tab localStorage changes so two open Studio tabs never clobber each other
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(bookStatusOverrides));
-    } catch {
-      // Ignore storage quota errors in restricted environments
-    }
-  }, [bookStatusOverrides]);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY_BOOKS) {
+        try {
+          setBookStatusOverrides(
+            e.newValue ? (JSON.parse(e.newValue) as Record<number, BookApprovalStatus>) : {}
+          );
+        } catch {
+          // ignore malformed storage value
+        }
+      } else if (e.key === STORAGE_KEY_QUEUE) {
+        try {
+          setApprovalQueue(
+            e.newValue ? (JSON.parse(e.newValue) as OwnerApprovalTask[]) : INITIAL_OWNER_APPROVAL_QUEUE
+          );
+        } catch {
+          // ignore malformed storage value
+        }
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
-  useEffect(() => {
+  const readLatestBookOverrides = (): Record<number, BookApprovalStatus> => {
     try {
-      window.localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(approvalQueue));
+      const saved = window.localStorage.getItem(STORAGE_KEY_BOOKS);
+      return saved ? (JSON.parse(saved) as Record<number, BookApprovalStatus>) : {};
+    } catch {
+      return {};
+    }
+  };
+
+  const readLatestQueue = (): OwnerApprovalTask[] => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY_QUEUE);
+      return saved ? (JSON.parse(saved) as OwnerApprovalTask[]) : INITIAL_OWNER_APPROVAL_QUEUE;
+    } catch {
+      return INITIAL_OWNER_APPROVAL_QUEUE;
+    }
+  };
+
+  const persistBookOverrides = (next: Record<number, BookApprovalStatus>) => {
+    setBookStatusOverrides(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(next));
     } catch {
       // Ignore storage quota errors in restricted environments
     }
-  }, [approvalQueue]);
+  };
+
+  const persistQueue = (next: OwnerApprovalTask[]) => {
+    setApprovalQueue(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors in restricted environments
+    }
+  };
 
   const mergedBooks = useMemo(
     () =>
@@ -131,18 +176,33 @@ export function MasterStudio() {
   }, [mergedBooks, selectedVolume, statusFilter, search]);
 
   const setBookStatus = (bookNumber: number, status: BookApprovalStatus) => {
-    setBookStatusOverrides((prev) => ({ ...prev, [bookNumber]: status }));
+    const latest = readLatestBookOverrides();
+    persistBookOverrides({ ...latest, [bookNumber]: status });
   };
 
   const updateTaskStatus = (taskId: string, status: OwnerApprovalTask["status"]) => {
-    setApprovalQueue((prev) =>
-      prev.map((item) => (item.id === taskId ? { ...item, status } : item))
+    const latestQueue = readLatestQueue();
+    const nextQueue = latestQueue.map((item) =>
+      item.id === taskId ? { ...item, status } : item
     );
+    persistQueue(nextQueue);
+
+    // Sync batch title approval task APR-002 (Books 011–100) with the book registry
+    if (taskId === "APR-002" && (status === "approved" || status === "revision-requested")) {
+      const latestBooks = readLatestBookOverrides();
+      const targetBookStatus: BookApprovalStatus =
+        status === "approved" ? "approved" : "needs-revision";
+      const updatedBooks = { ...latestBooks };
+      for (let num = 11; num <= 100; num++) {
+        updatedBooks[num] = targetBookStatus;
+      }
+      persistBookOverrides(updatedBooks);
+    }
   };
 
   const resetStudioData = () => {
-    setBookStatusOverrides({});
-    setApprovalQueue(INITIAL_OWNER_APPROVAL_QUEUE);
+    persistBookOverrides({});
+    persistQueue(INITIAL_OWNER_APPROVAL_QUEUE);
   };
 
   const exportStudioJson = () => {
