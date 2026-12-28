@@ -247,7 +247,9 @@ export async function saveLiveBookStatusesBatch(
   }
   try {
     const filterList = bookNumbers.join(",");
-    const res = await fetch(`${root}/rest/v1/bennie_books?book_number=in.(${filterList})`, {
+    const res = await fetch(
+      `${root}/rest/v1/bennie_books?book_number=in.(${filterList})&status=neq.in-production`,
+      {
       method: "PATCH",
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY,
