@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navbar, type AppTab } from "./components/Navbar";
 import { HomeHub } from "./components/HomeHub";
-import { KidsPlayground } from "./components/KidsPlayground";
+import { KidsPlayground, type PlaygroundTab } from "./components/KidsPlayground";
 import { WorldAtlas } from "./components/WorldAtlas";
 import { StoryReader } from "./components/StoryReader";
 import { PhonicsGames } from "./components/PhonicsGames";
@@ -17,6 +17,15 @@ export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>("home");
   const [focusedStoryId, setFocusedStoryId] = useState<string | null>(null);
   const [focusedPrintableKind, setFocusedPrintableKind] = useState<PrintableKind>("story-map");
+  const [playgroundSubTab, setPlaygroundSubTab] = useState<PlaygroundTab>("feelings");
+  const [playgroundSubTabKey, setPlaygroundSubTabKey] = useState(0);
+
+  const handleOpenPlayground = (subTab: PlaygroundTab = "feelings") => {
+    setPlaygroundSubTab(subTab);
+    setPlaygroundSubTabKey((k) => k + 1);
+    setActiveTab("play");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleNavigate = (tab: AppTab, storyId?: string, printableKind?: PrintableKind) => {
     if (storyId) setFocusedStoryId(storyId);
@@ -35,9 +44,14 @@ export function App() {
           if (tab === "printables") {
             setFocusedPrintableKind("story-map");
           }
+          if (tab === "play") {
+            handleOpenPlayground("feelings");
+            return;
+          }
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
+        onOpenStickers={() => handleOpenPlayground("stickers")}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
@@ -53,7 +67,10 @@ export function App() {
               subtitle="Check in with Bennie's Magical Blue Bow, practice gentle breathing, paint on the Watercolor Pad, match Bennie's 4 siblings, and collect stars!"
               tone="sky"
             />
-            <KidsPlayground />
+            <KidsPlayground
+              initialSubTab={playgroundSubTab}
+              subTabRequestKey={playgroundSubTabKey}
+            />
           </>
         )}
 

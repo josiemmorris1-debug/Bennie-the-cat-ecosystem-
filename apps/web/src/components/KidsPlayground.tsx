@@ -15,7 +15,12 @@ import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
 import { speakText, stopSpeaking } from "../utils/speech";
 import { awardKidStar, KID_STICKERS, useKidRewards } from "../utils/kidRewards";
 
-type PlaygroundTab = "feelings" | "coloring" | "memory" | "stickers";
+export type PlaygroundTab = "feelings" | "coloring" | "memory" | "stickers";
+
+interface KidsPlaygroundProps {
+  initialSubTab?: PlaygroundTab;
+  subTabRequestKey?: number;
+}
 
 const WATERCOLOR_SWATCHES = [
   { name: "Blue Bow", hex: "#3f9cd8" },
@@ -58,9 +63,16 @@ function createShuffledDeck(): MemoryCard[] {
   return doubled;
 }
 
-export function KidsPlayground() {
-  const [subTab, setSubTab] = useState<PlaygroundTab>("feelings");
+export function KidsPlayground({
+  initialSubTab = "feelings",
+  subTabRequestKey = 0,
+}: KidsPlaygroundProps) {
+  const [subTab, setSubTab] = useState<PlaygroundTab>(initialSubTab);
   const rewards = useKidRewards();
+
+  useEffect(() => {
+    setSubTab(initialSubTab);
+  }, [initialSubTab, subTabRequestKey]);
 
   // Feelings Check-In + 4-4-4 Breathing Bubble
   const [selectedEmotion, setSelectedEmotion] = useState<EmotionalLearningEntry>(

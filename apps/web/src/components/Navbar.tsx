@@ -27,6 +27,7 @@ export type AppTab =
 interface NavbarProps {
   activeTab: AppTab;
   onSelectTab: (tab: AppTab) => void;
+  onOpenStickers: () => void;
 }
 
 const KID_NAV_ITEMS: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
@@ -41,7 +42,7 @@ const KID_NAV_ITEMS: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
   { id: "printables", label: "Printables", icon: Printer },
 ];
 
-export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
+export function Navbar({ activeTab, onSelectTab, onOpenStickers }: NavbarProps) {
   const rewards = useKidRewards();
 
   return (
@@ -90,7 +91,7 @@ export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
           })}
 
           <button
-            onClick={() => onSelectTab("play")}
+            onClick={onOpenStickers}
             title="Your Bennie Star & Sticker Book"
             className="ml-1 inline-flex items-center gap-1 rounded-full border border-[#e3c376] bg-[#fff5d6] px-2.5 py-1.5 text-xs font-extrabold text-[#7d4910] hover:bg-[#fce9b3]"
           >
