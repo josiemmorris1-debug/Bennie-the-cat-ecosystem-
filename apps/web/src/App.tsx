@@ -17,7 +17,9 @@ export function App() {
 
   const handleNavigate = (tab: AppTab, storyId?: string, printableKind?: PrintableKind) => {
     if (storyId) setFocusedStoryId(storyId);
-    if (printableKind) setFocusedPrintableKind(printableKind);
+    if (tab === "printables") {
+      setFocusedPrintableKind(printableKind ?? "story-map");
+    }
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -27,6 +29,9 @@ export function App() {
       <Navbar
         activeTab={activeTab}
         onSelectTab={(tab) => {
+          if (tab === "printables") {
+            setFocusedPrintableKind("story-map");
+          }
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
