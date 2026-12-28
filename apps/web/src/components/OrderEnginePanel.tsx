@@ -98,8 +98,11 @@ export function OrderEnginePanel({ approvedBooks }: OrderEnginePanelProps) {
     setProcessingFees(ed.sampleFeeCostUsd);
   };
 
+  const isVolumeReady = volumeApprovedCount === 25;
+  const canSimulateOrder = isVolumeOrder ? isVolumeReady : Boolean(selectedBook);
+
   const simulateOrder = () => {
-    if (!isVolumeOrder && !selectedBook) return;
+    if (!canSimulateOrder) return;
     const orderId = `AOE-${String(1001 + simulatedOrders.length)}`;
     const itemLabel = isVolumeOrder
       ? `Volume ${selectedVolume.volumeNumber}: ${selectedVolume.theme} (Books ${selectedVolume.bookRange})`
@@ -309,11 +312,19 @@ export function OrderEnginePanel({ approvedBooks }: OrderEnginePanelProps) {
             <div className="rounded-xl bg-blue-600 p-2.5 text-white">
               <strong>Bennie AI:</strong>{" "}
               {isVolumeOrder ? (
-                <>
-                  Bennie Keeper checked Volume {selectedVolume.volumeNumber} (
-                  {volumeApprovedCount}/25 books approved) and Sales AI confirmed the sample
-                  collection price of <strong>${selectedEdition.samplePriceUsd.toFixed(2)}</strong>.
-                </>
+                isVolumeReady ? (
+                  <>
+                    Bennie Keeper verified all 25/25 approved books in Volume{" "}
+                    {selectedVolume.volumeNumber} and Sales AI confirmed the sample collection price
+                    of <strong>${selectedEdition.samplePriceUsd.toFixed(2)}</strong>.
+                  </>
+                ) : (
+                  <>
+                    Volume {selectedVolume.volumeNumber} currently has{" "}
+                    <strong>{volumeApprovedCount}/25</strong> approved books. All 25 books must be
+                    approved in the Book Registry before simulating a full volume order.
+                  </>
+                )
               ) : selectedBook ? (
                 <>
                   Bennie Keeper verified approved edition BOOK{" "}
@@ -330,7 +341,7 @@ export function OrderEnginePanel({ approvedBooks }: OrderEnginePanelProps) {
 
           <button
             onClick={simulateOrder}
-            disabled={!isVolumeOrder && !selectedBook}
+            disabled={!canSimulateOrder}
             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50"
           >
             <TrendingUp className="h-4 w-4" />

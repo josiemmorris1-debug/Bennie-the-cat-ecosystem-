@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AI_APPROVAL_TIERS,
   BENNIE_BUILDER_AI_AGENTS,
@@ -127,12 +127,29 @@ export function MasterStudio() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  const storageAvailable = useRef(true);
+
   const readLatestBookOverrides = (): Record<number, BookApprovalStatus> => {
+    if (!storageAvailable.current) return bookStatusOverrides;
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_BOOKS);
-      return saved ? (JSON.parse(saved) as Record<number, BookApprovalStatus>) : {};
+      return saved ? (JSON.parse(saved) as Record<number, BookApprovalStatus>) : bookStatusOverrides;
     } catch {
-      return {};
+      storageAvailable.current = false;
+      return bookStatusOverrides;
+    }
+  };
+
+  const readLatestQueue = (): OwnerApprovalTask[] => {
+    if (!storageAvailable.current) return approvalQueue;
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY_QUEUE);
+      return saved
+        ? mergeQueueWithDefaults(JSON.parse(saved) as OwnerApprovalTask[])
+        : approvalQueue;
+    } catch {
+      storageAvailable.current = false;
+      return approvalQueue;
     }
   };
 
@@ -141,7 +158,7 @@ export function MasterStudio() {
     try {
       window.localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(next));
     } catch {
-      // Ignore storage quota errors in restricted environments
+      storageAvailable.current = false;
     }
   };
 
@@ -150,7 +167,7 @@ export function MasterStudio() {
     try {
       window.localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(next));
     } catch {
-      // Ignore storage quota errors in restricted environments
+      storageAvailable.current = false;
     }
   };
 
@@ -187,25 +204,26 @@ export function MasterStudio() {
   }, [mergedBooks, selectedVolume, statusFilter, search]);
 
   const setBookStatus = (bookNumber: number, status: BookApprovalStatus) => {
-    const base = { ...readLatestBookOverrides(), ...bookStatusOverrides };
+    const base = readLatestBookOverrides();
     persistBookOverrides({ ...base, [bookNumber]: status });
   };
 
   const updateTaskStatus = (taskId: string, status: OwnerApprovalTask["status"]) => {
-    const nextQueue = approvalQueue.map((item) =>
+    const latestQueue = readLatestQueue();
+    const nextQueue = latestQueue.map((item) =>
       item.id === taskId ? { ...item, status } : item
     );
     persistQueue(nextQueue);
 
-    // Sync batch title approval task APR-002 (Books 011–100) without clobbering in-production or individual statuses
+    // Sync batch title approval task APR-002 (Books 011–100) while preserving in-production books
     if (taskId === "APR-002" && (status === "approved" || status === "revision-requested")) {
-      const baseBooks = { ...readLatestBookOverrides(), ...bookStatusOverrides };
+      const baseBooks = readLatestBookOverrides();
       const targetBookStatus: BookApprovalStatus =
         status === "approved" ? "approved" : "needs-revision";
       const updatedBooks = { ...baseBooks };
       for (let num = 11; num <= 100; num++) {
         const current = updatedBooks[num] ?? "proposed";
-        if (current === "proposed") {
+        if (current !== "in-production") {
           updatedBooks[num] = targetBookStatus;
         }
       }
@@ -214,8 +232,15 @@ export function MasterStudio() {
   };
 
   const updateTaskOption = (taskId: string, selectedOption: string) => {
-    const nextQueue = approvalQueue.map((item) =>
-      item.id === taskId ? { ...item, selectedOption } : item
+    const latestQueue = readLatestQueue();
+    const nextQueue = latestQueue.map((item) =>
+      item.id === taskId
+        ? {
+            ...item,
+            selectedOption,
+            status: item.selectedOption !== selectedOption ? "pending" : item.status,
+          }
+        : item
     );
     persistQueue(nextQueue);
   };
