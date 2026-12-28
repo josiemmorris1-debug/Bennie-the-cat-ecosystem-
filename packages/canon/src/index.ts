@@ -19,6 +19,15 @@ export {
   INITIAL_OWNER_APPROVAL_QUEUE,
   STANDARD_BOOK_FORMAT_24P,
 } from "./publishing";
+export {
+  AOE_META,
+  COMMERCE_AI_AGENTS,
+  CUSTOMER_JOURNEY_STEPS,
+  ILLUSTRATIVE_CEO_DAILY_SNAPSHOT,
+  PERSONALIZED_BOOK_WORKFLOW,
+  STORE_PRODUCT_EDITIONS,
+  calculateOrderEconomics,
+} from "./commerce";
 
 import { CORE_LOCATIONS } from "./locations-core";
 import { EXPANSION_II_LOCATIONS } from "./locations-expansion";

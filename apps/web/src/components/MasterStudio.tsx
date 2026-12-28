@@ -22,9 +22,11 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
+  ShoppingBag,
 } from "lucide-react";
+import { OrderEnginePanel } from "./OrderEnginePanel";
 
-type StudioTab = "books" | "format" | "agents" | "approvals";
+type StudioTab = "books" | "format" | "agents" | "approvals" | "aoe";
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
@@ -326,6 +328,11 @@ export function MasterStudio() {
               id: "approvals" as const,
               label: `Approval Center (${pendingQueueCount} Pending)`,
               icon: ShieldCheck,
+            },
+            {
+              id: "aoe" as const,
+              label: "Order Engine (AOE)",
+              icon: ShoppingBag,
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -679,6 +686,8 @@ export function MasterStudio() {
           </div>
         </div>
       )}
+      {/* TAB 5: BENNIE AUTONOMOUS ORDER ENGINE (BENNIE-AOE-001) */}
+      {tab === "aoe" && <OrderEnginePanel />}
     </div>
   );
 }

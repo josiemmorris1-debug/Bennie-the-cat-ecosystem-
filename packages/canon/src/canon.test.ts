@@ -2,23 +2,29 @@ import { describe, expect, it } from "vitest";
 import {
   AI_APPROVAL_TIERS,
   ALL_LOCATIONS,
+  AOE_META,
   BENNIE_BUILDER_AI_AGENTS,
   BENNIE_PROTECTED_IDENTITY,
   BOOK_REGISTRY_250,
   BOOK_VOLUMES,
   CHARACTERS,
+  COMMERCE_AI_AGENTS,
   CORE_LOCATIONS,
   CORE_RESIDENTIAL_RULE,
+  CUSTOMER_JOURNEY_STEPS,
   EXPANSION_II_LOCATIONS,
   INITIAL_OWNER_APPROVAL_QUEUE,
   LOCATION_BY_ID,
+  PERSONALIZED_BOOK_WORKFLOW,
   PHONICS_CHALLENGES,
   RESIDENTIAL_ESTATE_LOCATIONS,
   SING_WITH_BENNIE_SONGS,
   STANDARD_BOOK_FORMAT_24P,
   STORIES,
+  STORE_PRODUCT_EDITIONS,
   TRAILS,
   TRANSIT_LOCATIONS,
+  calculateOrderEconomics,
 } from "./index";
 
 describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
@@ -162,5 +168,18 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
       expect(song.locationId).toBe("LOC-016");
       expect(song.melodyNotes.length).toBeGreaterThan(0);
     }
+  });
+
+  it("validates BENNIE-AOE-001 Autonomous Order Engine workflows and profit calculator", () => {
+    expect(AOE_META.componentId).toBe("BENNIE-AOE-001");
+    expect(CUSTOMER_JOURNEY_STEPS).toHaveLength(9);
+    expect(COMMERCE_AI_AGENTS).toHaveLength(9);
+    expect(STORE_PRODUCT_EDITIONS).toHaveLength(9);
+    expect(PERSONALIZED_BOOK_WORKFLOW).toHaveLength(10);
+
+    const econ = calculateOrderEconomics(14.99, 4.1, 3.15, 1.0);
+    expect(econ.directExpenses).toBe(8.25);
+    expect(econ.contribution).toBe(6.74);
+    expect(econ.marginPercent).toBe(45.0);
   });
 });

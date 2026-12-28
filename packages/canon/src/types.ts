@@ -232,3 +232,43 @@ export interface OwnerApprovalTask {
   status: "pending" | "approved" | "revision-requested";
   bookNumber?: number;
 }
+
+export type ProductFormat =
+  | "printed-storybook"
+  | "ebook"
+  | "audiobook"
+  | "coloring-pdf"
+  | "educational-worksheet"
+  | "membership"
+  | "personalized-book"
+  | "merchandise"
+  | "book-volume";
+
+export interface StoreProductEdition {
+  id: string;
+  format: ProductFormat;
+  label: string;
+  fulfillmentType: "print-on-demand" | "digital-instant" | "personalized-pod";
+  automatedAction: string;
+  samplePriceUsd: number;
+  samplePrintingCostUsd: number;
+  sampleShippingCostUsd: number;
+  sampleFeeCostUsd: number;
+}
+
+export interface CommerceAiAgent {
+  id: string;
+  name: string;
+  assignedTask: string;
+  stage: "request" | "verification" | "checkout" | "fulfillment" | "finance" | "supervision";
+}
+
+export interface OrderEconomics {
+  sellingPrice: number;
+  printingCost: number;
+  shippingCost: number;
+  processingFees: number;
+  directExpenses: number;
+  contribution: number;
+  marginPercent: number;
+}

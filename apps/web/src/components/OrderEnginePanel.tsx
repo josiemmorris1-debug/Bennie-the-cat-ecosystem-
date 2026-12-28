@@ -1,0 +1,374 @@
+import { useMemo, useState } from "react";
+import {
+  AOE_META,
+  BOOK_REGISTRY_250,
+  COMMERCE_AI_AGENTS,
+  CUSTOMER_JOURNEY_STEPS,
+  ILLUSTRATIVE_CEO_DAILY_SNAPSHOT,
+  PERSONALIZED_BOOK_WORKFLOW,
+  STORE_PRODUCT_EDITIONS,
+  calculateOrderEconomics,
+} from "@bennie/canon";
+import {
+  Bot,
+  Calculator,
+  CheckCircle2,
+  MessageCircle,
+  Package,
+  ShoppingBag,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
+
+export function OrderEnginePanel() {
+  const approvedBooks = useMemo(
+    () => BOOK_REGISTRY_250.slice(0, 10),
+    []
+  );
+
+  // Interactive Profit Calculator state (defaults to $14.99 / $8.25 / $6.74 / 45.0%)
+  const [sellingPrice, setSellingPrice] = useState(14.99);
+  const [printingCost, setPrintingCost] = useState(4.1);
+  const [shippingCost, setShippingCost] = useState(3.15);
+  const [processingFees, setProcessingFees] = useState(1.0);
+
+  // Interactive Customer Assistant simulator state
+  const [selectedBookNum, setSelectedBookNum] = useState(1);
+  const [selectedEditionId, setSelectedEditionId] = useState(STORE_PRODUCT_EDITIONS[0].id);
+  const [simulatedOrders, setSimulatedOrders] = useState<
+    Array<{ id: string; bookTitle: string; editionLabel: string; price: number; expenses: number; contribution: number; instant: boolean }>
+  >([]);
+
+  const selectedBook =
+    approvedBooks.find((b) => b.bookNumber === selectedBookNum) ?? approvedBooks[0];
+  const selectedEdition =
+    STORE_PRODUCT_EDITIONS.find((e) => e.id === selectedEditionId) ?? STORE_PRODUCT_EDITIONS[0];
+
+  const calc = useMemo(
+    () => calculateOrderEconomics(sellingPrice, printingCost, shippingCost, processingFees),
+    [sellingPrice, printingCost, shippingCost, processingFees]
+  );
+
+  const selectedEditionEcon = useMemo(
+    () =>
+      calculateOrderEconomics(
+        selectedEdition.samplePriceUsd,
+        selectedEdition.samplePrintingCostUsd,
+        selectedEdition.sampleShippingCostUsd,
+        selectedEdition.sampleFeeCostUsd
+      ),
+    [selectedEdition]
+  );
+
+  const ceoSnapshot = useMemo(() => {
+    const extraRevenue = simulatedOrders.reduce((s, o) => s + o.price, 0);
+    const extraExpenses = simulatedOrders.reduce((s, o) => s + o.expenses, 0);
+    const extraContribution = simulatedOrders.reduce((s, o) => s + o.contribution, 0);
+    const extraDelivered = simulatedOrders.filter((o) => o.instant).length;
+    const extraPrepared = simulatedOrders.filter((o) => !o.instant).length;
+    return {
+      todaysOrders: ILLUSTRATIVE_CEO_DAILY_SNAPSHOT.todaysOrders + simulatedOrders.length,
+      grossRevenueUsd: Number((ILLUSTRATIVE_CEO_DAILY_SNAPSHOT.grossRevenueUsd + extraRevenue).toFixed(2)),
+      directExpensesUsd: Number((ILLUSTRATIVE_CEO_DAILY_SNAPSHOT.directExpensesUsd + extraExpenses).toFixed(2)),
+      contributionUsd: Number((ILLUSTRATIVE_CEO_DAILY_SNAPSHOT.contributionUsd + extraContribution).toFixed(2)),
+      ordersDelivered: ILLUSTRATIVE_CEO_DAILY_SNAPSHOT.ordersDelivered + extraDelivered,
+      ordersInTransit: ILLUSTRATIVE_CEO_DAILY_SNAPSHOT.ordersInTransit,
+      ordersBeingPrepared: ILLUSTRATIVE_CEO_DAILY_SNAPSHOT.ordersBeingPrepared + extraPrepared,
+      exceptionsRequiringOwnerAttention:
+        ILLUSTRATIVE_CEO_DAILY_SNAPSHOT.exceptionsRequiringOwnerAttention,
+    };
+  }, [simulatedOrders]);
+
+  const loadEditionIntoCalculator = (editionId: string) => {
+    const ed = STORE_PRODUCT_EDITIONS.find((e) => e.id === editionId);
+    if (!ed) return;
+    setSellingPrice(ed.samplePriceUsd);
+    setPrintingCost(ed.samplePrintingCostUsd);
+    setShippingCost(ed.sampleShippingCostUsd);
+    setProcessingFees(ed.sampleFeeCostUsd);
+  };
+
+  const simulateOrder = () => {
+    const orderId = `AOE-${String(1001 + simulatedOrders.length)}`;
+    setSimulatedOrders((prev) => [
+      {
+        id: orderId,
+        bookTitle: selectedBook.title,
+        editionLabel: selectedEdition.label,
+        price: selectedEditionEcon.sellingPrice,
+        expenses: selectedEditionEcon.directExpenses,
+        contribution: selectedEditionEcon.contribution,
+        instant: selectedEdition.fulfillmentType === "digital-instant",
+      },
+      ...prev,
+    ]);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Banner + CEO Daily Snapshot */}
+      <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 shadow-2xs space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-900">
+              <ShoppingBag className="h-3.5 w-3.5" />
+              {AOE_META.componentId} · {AOE_META.name}
+            </div>
+            <h2 className="mt-2 font-display text-2xl font-bold text-[#2b241d]">
+              CEO Daily Operations Snapshot (Illustrative)
+            </h2>
+            <p className="mt-1 text-xs text-[#6b5d4d] max-w-3xl">{AOE_META.purpose}</p>
+          </div>
+          {simulatedOrders.length > 0 && (
+            <button
+              onClick={() => setSimulatedOrders([])}
+              className="rounded-full border border-[#dfd2bc] bg-white px-3.5 py-1.5 text-xs font-bold text-[#574a3c] hover:bg-[#f3eadb]"
+            >
+              Reset Simulated Orders ({simulatedOrders.length})
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: "Today's Orders", value: String(ceoSnapshot.todaysOrders), sub: `${ceoSnapshot.ordersDelivered} delivered · ${ceoSnapshot.ordersInTransit} transit · ${ceoSnapshot.ordersBeingPrepared} prep` },
+            { label: "Gross Revenue", value: `$${ceoSnapshot.grossRevenueUsd.toFixed(2)}`, sub: "Reconciled via Finance AI" },
+            { label: "Direct Expenses", value: `$${ceoSnapshot.directExpensesUsd.toFixed(2)}`, sub: "POD printing, shipping & fees" },
+            { label: "Contribution", value: `$${ceoSnapshot.contributionUsd.toFixed(2)}`, sub: `${ceoSnapshot.exceptionsRequiringOwnerAttention} owner exceptions` },
+          ].map((kpi) => (
+            <div key={kpi.label} className="rounded-2xl border border-[#ebe0ce] bg-white p-4">
+              <div className="font-display text-2xl font-bold text-[#2b241d]">{kpi.value}</div>
+              <div className="text-xs font-extrabold text-emerald-800">{kpi.label}</div>
+              <div className="mt-0.5 text-[11px] text-[#7c6b58]">{kpi.sub}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Interactive Profit Calculator + Customer Assistant Simulator */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Book Order Profit Calculator */}
+        <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 shadow-2xs space-y-4">
+          <div className="flex items-center gap-2">
+            <Calculator className="h-5 w-5 text-blue-600" />
+            <h3 className="font-display text-xl font-bold text-[#2b241d]">
+              Book Order Profit Calculator
+            </h3>
+          </div>
+          <p className="text-xs text-[#6b5d4d]">
+            Adjust hypothetical prices and costs (or load any catalog edition) to inspect unit
+            contribution before overhead and taxes.
+          </p>
+
+          <div className="flex flex-wrap gap-1.5">
+            {STORE_PRODUCT_EDITIONS.slice(0, 5).map((ed) => (
+              <button
+                key={ed.id}
+                onClick={() => loadEditionIntoCalculator(ed.id)}
+                className="rounded-full border border-[#e3d4bc] bg-white px-2.5 py-1 text-[11px] font-bold text-[#574a3c] hover:bg-[#f3eadb]"
+              >
+                {ed.label.split(" (")[0]} (${ed.samplePriceUsd.toFixed(2)})
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { label: "Book selling price ($)", value: sellingPrice, set: setSellingPrice },
+              { label: "Printing cost ($)", value: printingCost, set: setPrintingCost },
+              { label: "Shipping cost ($)", value: shippingCost, set: setShippingCost },
+              { label: "Processing & fees ($)", value: processingFees, set: setProcessingFees },
+            ].map((field) => (
+              <label key={field.label} className="block">
+                <span className="text-xs font-bold text-[#574a3c]">{field.label}</span>
+                <input
+                  type="number"
+                  step="0.05"
+                  min="0"
+                  value={field.value}
+                  onChange={(e) => field.set(Number(e.target.value) || 0)}
+                  className="mt-1 w-full rounded-xl border border-[#dfd2bc] bg-white px-3 py-2 text-sm font-bold text-[#2b241d] focus:border-blue-500 focus:outline-none"
+                />
+              </label>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 rounded-2xl bg-blue-50/80 border border-blue-200 p-4 text-center">
+            <div>
+              <div className="text-[11px] font-bold text-blue-800">Gross Revenue</div>
+              <div className="font-display text-lg font-bold text-[#2b241d]">
+                ${calc.sellingPrice.toFixed(2)}
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] font-bold text-blue-800">Direct Expenses</div>
+              <div className="font-display text-lg font-bold text-[#2b241d]">
+                ${calc.directExpenses.toFixed(2)}
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] font-bold text-emerald-800">
+                Contribution ({calc.marginPercent.toFixed(1)}%)
+              </div>
+              <div className="font-display text-lg font-bold text-emerald-700">
+                ${calc.contribution.toFixed(2)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bennie Customer Assistant Simulator */}
+        <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 shadow-2xs space-y-4">
+          <div className="flex items-center gap-2">
+            <MessageCircle className="h-5 w-5 text-purple-600" />
+            <h3 className="font-display text-xl font-bold text-[#2b241d]">
+              Bennie Customer Assistant Simulator
+            </h3>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-xs font-bold text-[#574a3c]">Requested Approved Book</span>
+              <select
+                value={selectedBookNum}
+                onChange={(e) => setSelectedBookNum(Number(e.target.value))}
+                className="mt-1 w-full rounded-xl border border-[#dfd2bc] bg-white px-3 py-2 text-xs font-bold text-[#2b241d]"
+              >
+                {approvedBooks.map((b) => (
+                  <option key={b.bookNumber} value={b.bookNumber}>
+                    BOOK {String(b.bookNumber).padStart(3, "0")}: {b.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold text-[#574a3c]">Product Format</span>
+              <select
+                value={selectedEditionId}
+                onChange={(e) => setSelectedEditionId(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-[#dfd2bc] bg-white px-3 py-2 text-xs font-bold text-[#2b241d]"
+              >
+                {STORE_PRODUCT_EDITIONS.map((ed) => (
+                  <option key={ed.id} value={ed.id}>
+                    {ed.label} (${ed.samplePriceUsd.toFixed(2)})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {/* Conversational Preview */}
+          <div className="space-y-2 rounded-2xl border border-[#ebe0ce] bg-[#faf5eb] p-4 text-xs">
+            <div className="rounded-xl bg-white p-2.5 text-[#2b241d]">
+              <strong>Customer:</strong> Hi! I would like to buy <em>{selectedBook.title}</em> in{" "}
+              <strong>{selectedEdition.label}</strong> format.
+            </div>
+            <div className="rounded-xl bg-blue-600 p-2.5 text-white">
+              <strong>Bennie AI:</strong> Bennie Keeper verified approved edition BOOK{" "}
+              {String(selectedBook.bookNumber).padStart(3, "0")} and Sales AI confirmed the sample
+              catalog price of <strong>${selectedEdition.samplePriceUsd.toFixed(2)}</strong>.
+              Automated action: <em>{selectedEdition.automatedAction}</em>.
+            </div>
+          </div>
+
+          <button
+            onClick={simulateOrder}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700"
+          >
+            <TrendingUp className="h-4 w-4" />
+            Simulate Authorized Order (+${selectedEditionEcon.sellingPrice.toFixed(2)} Gross / +$
+            {selectedEditionEcon.contribution.toFixed(2)} Contribution)
+          </button>
+
+          {simulatedOrders.length > 0 && (
+            <div className="space-y-1.5 max-h-28 overflow-y-auto">
+              {simulatedOrders.map((o) => (
+                <div
+                  key={o.id}
+                  className="flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-1.5 text-xs text-emerald-950"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                    {o.id} · {o.bookTitle} ({o.editionLabel.split(" (")[0]})
+                  </span>
+                  <span className="font-mono font-bold">+${o.contribution.toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 9-Step Customer Journey + 9 Commerce AI Agents */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs space-y-3">
+          <div className="flex items-center gap-2">
+            <Package className="h-5 w-5 text-amber-600" />
+            <h3 className="font-display text-lg font-bold text-[#2b241d]">
+              9-Step Autonomous Customer Journey
+            </h3>
+          </div>
+          <ol className="space-y-1.5 text-xs text-[#4f4337]">
+            {CUSTOMER_JOURNEY_STEPS.map((step, i) => (
+              <li
+                key={step}
+                className="flex items-center gap-2.5 rounded-xl border border-[#efe5d5] bg-white px-3 py-2 font-semibold"
+              >
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-extrabold text-white">
+                  {i + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs space-y-3">
+          <div className="flex items-center gap-2">
+            <Bot className="h-5 w-5 text-indigo-600" />
+            <h3 className="font-display text-lg font-bold text-[#2b241d]">
+              9 Commerce &amp; Fulfillment AI Agents
+            </h3>
+          </div>
+          <div className="space-y-2">
+            {COMMERCE_AI_AGENTS.map((agent) => (
+              <div
+                key={agent.id}
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#efe5d5] bg-white px-3 py-2 text-xs"
+              >
+                <div>
+                  <span className="font-extrabold text-[#2b241d]">{agent.name}:</span>{" "}
+                  <span className="text-[#574a3c]">{agent.assignedTask}</span>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#f3eadb] px-2 py-0.5 text-[10px] font-bold uppercase text-[#5c5042]">
+                  {agent.stage}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Personalized Book 10-Step Workflow */}
+      <div className="rounded-3xl border border-purple-200 bg-purple-50/40 p-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-purple-700" />
+          <h3 className="font-display text-lg font-bold text-purple-950">
+            Personalized Bennie Book Pipeline (Owner-Approved Templates &amp; Child-Safety Guardrails)
+          </h3>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {PERSONALIZED_BOOK_WORKFLOW.map((step, i) => (
+            <div
+              key={step}
+              className="rounded-2xl border border-purple-200 bg-white p-3 text-xs text-[#4f4337]"
+            >
+              <div className="font-extrabold text-purple-700">Step {i + 1}</div>
+              <div className="mt-0.5 font-semibold">{step}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
