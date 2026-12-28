@@ -1,18 +1,51 @@
+import { useState, type FormEvent } from "react";
 import { BOOK_REGISTRY_250, ECOSYSTEM_META } from "@bennie/canon";
-import { BookOpen, Gift, Heart, Printer, ShoppingBag, Sparkles } from "lucide-react";
+import {
+  BookOpen,
+  CreditCard,
+  ExternalLink,
+  Gift,
+  Heart,
+  Mail,
+  Printer,
+  ShoppingBag,
+  Sparkles,
+} from "lucide-react";
+import { subscribeParentNewsletter } from "../lib/supabase";
 
 interface BookshopAndAuthorProps {
   onReadBook001: () => void;
+  onReadBook002: () => void;
   onOpenBookplate: () => void;
   onOpenPlayground: () => void;
 }
 
+const BOOK_001_AMAZON_URL = import.meta.env.VITE_BOOK_001_AMAZON_URL as string | undefined;
+const STRIPE_PRINTABLES_URL = import.meta.env.VITE_STRIPE_PRINTABLES_URL as string | undefined;
+
 export function BookshopAndAuthor({
   onReadBook001,
+  onReadBook002,
   onOpenBookplate,
   onOpenPlayground,
 }: BookshopAndAuthorProps) {
   const launchBooks = BOOK_REGISTRY_250.slice(0, 10);
+  const [familyName, setFamilyName] = useState("");
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [newsletterMsg, setNewsletterMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const handleNewsletterSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    const res = await subscribeParentNewsletter(email, familyName);
+    setSubmitting(false);
+    setNewsletterMsg({ ok: res.ok, text: res.message });
+    if (res.ok) {
+      setEmail("");
+      setFamilyName("");
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -60,12 +93,27 @@ export function BookshopAndAuthor({
                 <BookOpen className="h-4 w-4" />
                 Read Book 001 Preview Now
               </button>
+              {BOOK_001_AMAZON_URL ? (
+                <a
+                  href={BOOK_001_AMAZON_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#232f3e] px-5 py-3 text-sm font-extrabold text-[#ff9900] shadow-sm transition hover:brightness-110"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Buy on Amazon KDP
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd0b4] bg-[#fbf2dc] px-4 py-3 text-xs font-extrabold text-[#6c4f37]">
+                  Amazon KDP Link Ready to Connect
+                </span>
+              )}
               <button
                 onClick={onOpenBookplate}
                 className="inline-flex items-center gap-2 rounded-full border-2 border-[#3f9cd8] bg-white px-5 py-3 text-sm font-extrabold text-[#236a99] transition hover:bg-[#eaf6fd]"
               >
                 <Printer className="h-4 w-4" />
-                Free &ldquo;This Book Belongs To&rdquo; Bookplate
+                Free Bookplate
               </button>
             </div>
           </div>
@@ -119,6 +167,13 @@ export function BookshopAndAuthor({
                     >
                       Read Preview
                     </button>
+                  ) : book.bookNumber === 2 ? (
+                    <button
+                      onClick={onReadBook002}
+                      className="rounded-full bg-[#d86838] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#c05427]"
+                    >
+                      Read Book 002
+                    </button>
                   ) : (
                     <span className="rounded-full bg-[#f6ead3] px-3 py-1 text-[11px] font-extrabold text-[#6c4f37]">
                       Amazon KDP Soon
@@ -131,12 +186,43 @@ export function BookshopAndAuthor({
         </div>
       </section>
 
-      {/* Personalized Books & Free Family Club */}
+      {/* Direct Storefront Prep: Digital Pack (Stripe) + Personalized Books (Lulu Direct) */}
       <section className="grid gap-5 md:grid-cols-2">
         <div className="rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff7e2] to-[#fffdf7] p-6 shadow-2xs">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-3 py-1 text-xs font-extrabold text-[#9b441d]">
+            <CreditCard className="h-3.5 w-3.5" />
+            DIGITAL STOREFRONT · STRIPE READY
+          </div>
+          <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
+            Whiskerly Woods Printable &amp; Coloring Bundle
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-[#5c3d24]">
+            Instant-download 24-page watercolor coloring book, sight-word flashcard deck, and
+            Magical Blue Bow feelings poster for home or classroom.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {STRIPE_PRINTABLES_URL ? (
+              <a
+                href={STRIPE_PRINTABLES_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#635bff] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs hover:brightness-110"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Checkout With Stripe ($9.99)
+              </a>
+            ) : (
+              <span className="rounded-full border border-[#d9c096] bg-white px-4 py-2 text-xs font-extrabold text-[#6c4f37]">
+                Stripe Checkout Ready · $9.99 Digital Bundle
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff7e2] to-[#fffdf7] p-6 shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-3 py-1 text-xs font-extrabold text-[#9b441d]">
             <Gift className="h-3.5 w-3.5" />
-            PHASE 2 DIRECT STORE
+            LULU DIRECT POD · PERSONALIZED EDITIONS
           </div>
           <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
             Personalized Bennie Books
@@ -152,6 +238,59 @@ export function BookshopAndAuthor({
             <Sparkles className="h-3.5 w-3.5" />
             Try Name Personalization on Our Free Bookplate
           </button>
+        </div>
+      </section>
+
+      {/* Parent Newsletter Free Printable Club + About Josie M. Morris */}
+      <section className="grid gap-5 md:grid-cols-2">
+        <div className="rounded-3xl border border-[#b5daf0] bg-gradient-to-br from-[#eaf6fd] to-[#fffdf7] p-6 shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#236a99]">
+            <Mail className="h-3.5 w-3.5" />
+            GROWN-UPS · FREE PRINTABLE FAMILY CLUB
+          </div>
+          <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
+            Get Free Bennie Coloring Pages &amp; Launch Alerts
+          </h3>
+          <p className="mt-1 text-sm text-[#4f3d2e]">
+            Join Josie&apos;s parent &amp; teacher list for Book 001–010 Amazon KDP launch alerts
+            and monthly Whiskerly Woods printables.
+          </p>
+          <form onSubmit={handleNewsletterSubmit} className="mt-4 space-y-2.5">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input
+                type="text"
+                value={familyName}
+                onChange={(e) => setFamilyName(e.target.value)}
+                placeholder="Parent or teacher name (optional)"
+                className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#3d2817] focus:border-[#3f9cd8] focus:outline-none"
+              />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="parent@example.com"
+                className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#3d2817] focus:border-[#3f9cd8] focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#49a7e0] to-[#2e85be] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:brightness-105 disabled:opacity-60"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              {submitting ? "Joining..." : "Join Free Printable Club"}
+            </button>
+            {newsletterMsg && (
+              <p
+                className={`text-xs font-extrabold ${
+                  newsletterMsg.ok ? "text-emerald-800" : "text-rose-700"
+                }`}
+              >
+                {newsletterMsg.text}
+              </p>
+            )}
+          </form>
         </div>
 
         {/* About the Author — Josie M. Morris */}

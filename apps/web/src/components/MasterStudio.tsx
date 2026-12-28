@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   AI_APPROVAL_TIERS,
   BENNIE_BUILDER_AI_AGENTS,
@@ -28,7 +28,18 @@ import {
 } from "lucide-react";
 import { AOSCommandPanel } from "./AOSCommandPanel";
 import { OrderEnginePanel } from "./OrderEnginePanel";
-import { checkSupabaseConnection, getSupabaseConfigStatus } from "../lib/supabase";
+import {
+  checkSupabaseConnection,
+  fetchLiveBooks,
+  getStoredOwnerSession,
+  getSupabaseConfigStatus,
+  saveLiveBookStatus,
+  saveLiveBookStatusesBatch,
+  signInSupabaseOwner,
+  signOutSupabaseOwner,
+  upsertLiveApproval,
+  type SupabaseOwnerSession,
+} from "../lib/supabase";
 
 type StudioTab = "books" | "format" | "agents" | "approvals" | "aoe" | "aos";
 
@@ -209,6 +220,19 @@ export function MasterStudio() {
   const setBookStatus = (bookNumber: number, status: BookApprovalStatus) => {
     const base = readLatestBookOverrides();
     persistBookOverrides({ ...base, [bookNumber]: status });
+    if (ownerSession?.isOwnerRole) {
+      void saveLiveBookStatus(ownerSession.accessToken, bookNumber, status).then((res) => {
+        setSyncNotice(res.message);
+      });
+    }
+  };
+
+  const mapTaskStatusToDb = (
+    status: OwnerApprovalTask["status"]
+  ): "pending-owner" | "approved" | "changes-requested" => {
+    if (status === "approved") return "approved";
+    if (status === "revision-requested") return "changes-requested";
+    return "pending-owner";
   };
 
   const updateTaskStatus = (taskId: string, status: OwnerApprovalTask["status"]) => {
@@ -227,19 +251,55 @@ export function MasterStudio() {
     );
     persistQueue(nextQueue);
 
+    const updatedItem = nextQueue.find((item) => item.id === taskId);
+    if (ownerSession?.isOwnerRole && updatedItem) {
+      void upsertLiveApproval(ownerSession.accessToken, {
+        id: updatedItem.id,
+        title: updatedItem.title,
+        category: updatedItem.category,
+        tier: updatedItem.tier,
+        status: mapTaskStatusToDb(updatedItem.status),
+        selected_option: updatedItem.selectedOption ?? null,
+        description: updatedItem.summary,
+      }).then((res) => {
+        setSyncNotice(res.message);
+      });
+    }
+
     // Sync batch title approval task APR-002 (Books 011–100) while preserving in-production books
     if (taskId === "APR-002" && (status === "approved" || status === "revision-requested")) {
       const baseBooks = readLatestBookOverrides();
       const targetBookStatus: BookApprovalStatus =
         status === "approved" ? "approved" : "needs-revision";
       const updatedBooks = { ...baseBooks };
+      const changedBookNumbers: number[] = [];
       for (let num = 11; num <= 100; num++) {
         const current = updatedBooks[num] ?? "proposed";
         if (current !== "in-production") {
           updatedBooks[num] = targetBookStatus;
+          changedBookNumbers.push(num);
         }
       }
       persistBookOverrides(updatedBooks);
+      if (ownerSession?.isOwnerRole && changedBookNumbers.length > 0) {
+        void saveLiveBookStatusesBatch(
+          ownerSession.accessToken,
+          changedBookNumbers,
+          targetBookStatus
+        ).then(async (res) => {
+          setSyncNotice(res.message);
+          if (res.ok) {
+            const liveRows = await fetchLiveBooks();
+            if (liveRows && liveRows.length > 0) {
+              const liveMap: Record<number, BookApprovalStatus> = {};
+              for (const row of liveRows) {
+                liveMap[row.book_number] = row.status;
+              }
+              persistBookOverrides({ ...readLatestBookOverrides(), ...liveMap });
+            }
+          }
+        });
+      }
     }
   };
 
@@ -292,18 +352,57 @@ export function MasterStudio() {
       ? "Checking Supabase connection..."
       : "Local browser autosave active (Supabase env keys not yet configured).",
   }));
+  const [ownerSession, setOwnerSession] = useState<SupabaseOwnerSession | null>(() =>
+    getStoredOwnerSession()
+  );
+  const [showOwnerLogin, setShowOwnerLogin] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     if (getSupabaseConfigStatus().configured) {
-      checkSupabaseConnection().then((res) => {
-        if (active) setDbStatus(res);
+      checkSupabaseConnection().then(async (res) => {
+        if (!active) return;
+        setDbStatus(res);
+        if (res.ok) {
+          const liveRows = await fetchLiveBooks();
+          if (active && liveRows && liveRows.length > 0) {
+            const liveMap: Record<number, BookApprovalStatus> = {};
+            for (const row of liveRows) {
+              liveMap[row.book_number] = row.status;
+            }
+            const merged = { ...readLatestBookOverrides(), ...liveMap };
+            persistBookOverrides(merged);
+          }
+        }
       });
     }
     return () => {
       active = false;
     };
   }, []);
+
+  const handleOwnerLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    const res = await signInSupabaseOwner(loginEmail, loginPassword);
+    setAuthLoading(false);
+    setSyncNotice(res.message);
+    if (res.ok && res.session) {
+      setOwnerSession(res.session);
+      setLoginPassword("");
+      setShowOwnerLogin(false);
+    }
+  };
+
+  const handleOwnerSignOut = () => {
+    signOutSupabaseOwner();
+    setOwnerSession(null);
+    setSyncNotice("Signed out of Supabase Owner session (local browser autosave still active).");
+  };
 
   return (
     <div className="space-y-6">
@@ -344,6 +443,25 @@ export function MasterStudio() {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            {dbStatus.ok && (
+              ownerSession ? (
+                <button
+                  onClick={handleOwnerSignOut}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-900 transition hover:bg-emerald-100"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {ownerSession.isOwnerRole ? "Owner Live Sync On" : "Signed In (Read-Only)"} · Sign Out
+                </button>
+              ) : (
+                <button
+                  onClick={() => setShowOwnerLogin((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-extrabold text-indigo-900 transition hover:bg-indigo-100"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Owner Supabase Sign-In
+                </button>
+              )
+            )}
             <button
               onClick={exportStudioJson}
               className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-blue-700"
@@ -360,6 +478,43 @@ export function MasterStudio() {
             </button>
           </div>
         </div>
+
+        {showOwnerLogin && !ownerSession && (
+          <form
+            onSubmit={handleOwnerLogin}
+            className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-indigo-200 bg-white/90 p-3"
+          >
+            <input
+              type="email"
+              required
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+              placeholder="Owner Supabase email..."
+              className="min-w-[200px] flex-1 rounded-xl border border-[#dfd2bc] px-3 py-2 text-xs font-semibold text-[#2b241d] focus:border-indigo-500 focus:outline-none"
+            />
+            <input
+              type="password"
+              required
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              placeholder="Password..."
+              className="min-w-[160px] flex-1 rounded-xl border border-[#dfd2bc] px-3 py-2 text-xs font-semibold text-[#2b241d] focus:border-indigo-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="rounded-full bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {authLoading ? "Signing in..." : "Enable Live DB Writes"}
+            </button>
+          </form>
+        )}
+
+        {syncNotice && (
+          <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2 text-xs font-bold text-emerald-900">
+            {syncNotice}
+          </div>
+        )}
 
         {/* Summary KPI Strip */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

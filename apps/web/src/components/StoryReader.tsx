@@ -135,7 +135,119 @@ export const BOOK_001_LOST_TOY: StoryBook = {
   ],
 };
 
-const ALL_READ_ALONG_BOOKS: StoryBook[] = [BOOK_001_LOST_TOY, ...STORIES];
+const BOOK_002_PAGE_ART: Record<number, string> = {
+  1: "/art/bennie-surprise-party.jpg",
+  2: "/art/bennie-meadow-rainbow.jpg",
+  3: "/art/bennie-rainbow-mural.jpg",
+  4: "/art/bennie-rainbow-crayons.jpg",
+  5: "/art/bennie-campfire-party.jpg",
+  6: "/art/bennie-sparkle-bear-hug.jpg",
+};
+
+export const BOOK_002_SURPRISE_PARTY: StoryBook = {
+  id: "book-002-surprise-party",
+  bookNumber: 2,
+  title: "Bennie and the Surprise Party",
+  subtitle: "Featured Illustrated Book 002 · By Josie M. Morris",
+  readingLevel: "Early Reader",
+  phonicsFocus: "Long /a/ (rainbow, paint), /ar/ (party, star), & kindness words",
+  emotionalTheme: "Joy, gratitude, teamwork, and celebrating friends",
+  coverColor: "#3f9cd8",
+  coverEmoji: "🎉",
+  geography: {
+    startingLocationId: "LOC-001",
+    travelRouteTrails: ["Bluebell Way", "Sunbeam Path"],
+    travelRoutePoints: [
+      { x: 18, y: 42 },
+      { x: 32, y: 36 },
+      { x: 48, y: 46 },
+    ],
+    primaryLocationId: "LOC-016",
+    interiorStoryAreas: ["Daisy Meadow", "Lantern Campfire Clearing"],
+    meetingPoint: "LOC-016 Music House & Lantern Clearing",
+    returnRouteDescription: "Back to Bennie's Cozy Cottage under firefly light",
+  },
+  sightWords: [
+    { word: "party", phonics: "p-ar-ty", meaning: "A joyful gathering to celebrate a friend.", example: "Everyone planned a surprise party!" },
+    { word: "rainbow", phonics: "r-ain-b-ow", meaning: "A colorful arch of light across the sky.", example: "Bennie painted a bright rainbow banner." },
+    { word: "friend", phonics: "fr-ie-nd", meaning: "Someone who cares for you and shares kind moments.", example: "Every woodland friend helped decorate." },
+    { word: "lantern", phonics: "l-an-tern", meaning: "A glowing lamp that lights the evening.", example: "Warm lanterns shone above the campfire." },
+    { word: "star", phonics: "st-ar", meaning: "A bright twinkle in the sky or on top of a cupcake!", example: "Star cupcakes sparkled on the wooden table." },
+    { word: "grateful", phonics: "gr-ate-ful", meaning: "Feeling thankful for kindness and love.", example: "Bennie's blue bow glowed with a grateful sparkle." },
+  ],
+  pages: [
+    {
+      pageNumber: 1,
+      title: "Bennie and the Surprise Party",
+      illustrationEmoji: "🎉",
+      illustrationCaption: "Bennie and her woodland friends gather for a joyful celebration",
+      focusWords: ["party", "friend"],
+      text: "Welcome to Book 002: Bennie and the Surprise Party! Today in Whiskerly Woods, Bennie, her 4 siblings, and her animal friends are planning a warm celebration full of kindness.",
+    },
+    {
+      pageNumber: 2,
+      title: "A Walk Under the Meadow Rainbow",
+      interiorArea: "Daisy Meadow",
+      illustrationEmoji: "🌈",
+      illustrationCaption: "Bennie strolls through daisies and bluebells beneath a watercolor rainbow",
+      focusWords: ["rainbow", "friend"],
+      text: "Bennie skipped across the daisy meadow beneath a bright watercolor rainbow. Her blue bow sparkled fast with excitement as she invited every friend along the trail.",
+    },
+    {
+      pageNumber: 3,
+      title: "Painting the Rainbow Banner",
+      illustrationEmoji: "🎨",
+      illustrationCaption: "Bennie paints cheerful watercolor stripes for the welcome sign",
+      focusWords: ["rainbow", "party"],
+      text: "Dip, swish, and swirl! Bennie painted a cheerful rainbow mural so every guest would feel welcome the moment they arrived at the party.",
+    },
+    {
+      pageNumber: 4,
+      title: "Handmade Cards With Crayons",
+      illustrationEmoji: "🖍️",
+      illustrationCaption: "Bennie and Sparkle Bear draw kind notes with bright crayons",
+      focusWords: ["friend", "party"],
+      text: "Next, Bennie and Sparkle Bear sat with bright crayons to write kind notes for Brucie, Bear, Phineas, Casper, and Sandy the Dog. Handmade gifts carry extra love!",
+    },
+    {
+      pageNumber: 5,
+      title: "Lanterns, Star Cupcakes & Campfire Songs",
+      interiorArea: "Lantern Campfire Clearing",
+      illustrationEmoji: "🧁",
+      illustrationCaption: "Bennie shares star cupcakes by the lantern-lit campfire with friends",
+      focusWords: ["lantern", "star", "party"],
+      text: "When evening arrived, warm golden lanterns glowed above the clearing. Everyone cheered for star cupcakes, silly puppet laughs, and campfire songs together!",
+    },
+    {
+      pageNumber: 6,
+      title: "Grateful Hearts and a Glowing Blue Bow",
+      illustrationEmoji: "💙",
+      illustrationCaption: "Bennie hugs Sparkle Bear with a warm, grateful smile",
+      focusWords: ["grateful", "friend"],
+      text: "Bennie hugged Sparkle Bear close as fireflies danced overhead. Her sparkly blue bow shone with a gentle blue glow — she felt so grateful for every kind friend in Whiskerly Woods.",
+    },
+  ],
+  comprehensionQuestions: [
+    {
+      question: "What did Bennie paint to welcome everyone to the surprise party?",
+      options: ["A bright rainbow mural", "A snow fort", "A submarine"],
+      correctIndex: 0,
+      hint: "Look back at Page 3 — dip, swish, and swirl!",
+    },
+    {
+      question: "How did Bennie feel at the end of the lantern campfire celebration?",
+      options: ["Grumpy and bored", "Grateful and loved", "Sleepy before breakfast"],
+      correctIndex: 1,
+      hint: "Check Page 6 — her sparkly blue bow shone with a gentle blue glow!",
+    },
+  ],
+};
+
+const ALL_READ_ALONG_BOOKS: StoryBook[] = [
+  BOOK_001_LOST_TOY,
+  BOOK_002_SURPRISE_PARTY,
+  ...STORIES,
+];
 
 interface StoryReaderProps {
   initialStoryId?: string | null;
@@ -156,8 +268,14 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const isQuizPage = pageIdx === book.pages.length;
   const currentPage = !isQuizPage ? book.pages[pageIdx] : null;
   const isBook001 = book.id === BOOK_001_LOST_TOY.id;
-  const currentPageArt =
-    isBook001 && currentPage ? BOOK_001_PAGE_ART[currentPage.pageNumber] : undefined;
+  const isBook002 = book.id === BOOK_002_SURPRISE_PARTY.id;
+  const currentPageArt = currentPage
+    ? isBook001
+      ? BOOK_001_PAGE_ART[currentPage.pageNumber]
+      : isBook002
+        ? BOOK_002_PAGE_ART[currentPage.pageNumber]
+        : undefined
+    : undefined;
 
   useEffect(() => {
     if (initialStoryId && ALL_READ_ALONG_BOOKS.some((s) => s.id === initialStoryId)) {
@@ -232,9 +350,11 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   return (
     <div className="space-y-6">
       {/* Book Shelf Selector */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {ALL_READ_ALONG_BOOKS.map((s) => {
           const active = s.id === book.id;
+          const isFeaturedIllustrated =
+            s.id === BOOK_001_LOST_TOY.id || s.id === BOOK_002_SURPRISE_PARTY.id;
           return (
             <button
               key={s.id}
@@ -248,12 +368,14 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
               <div className="flex items-center justify-between">
                 <span className="text-2xl">{s.coverEmoji}</span>
                 <span className="rounded-full bg-[#f3eadb] px-2.5 py-0.5 text-[11px] font-bold text-[#5c5042]">
-                  {s.id === BOOK_001_LOST_TOY.id ? "Illustrated Book 001" : s.readingLevel}
+                  {isFeaturedIllustrated
+                    ? `Illustrated Book 00${s.bookNumber}`
+                    : s.readingLevel}
                 </span>
               </div>
               <div className="mt-2 font-display text-base font-bold text-[#2b241d]">
-                {s.id === BOOK_001_LOST_TOY.id
-                  ? `Book 001: ${s.title}`
+                {isFeaturedIllustrated
+                  ? `Book 00${s.bookNumber}: ${s.title}`
                   : `Read-Along ${s.bookNumber}: ${s.title}`}
               </div>
               <div className="mt-1 text-xs text-[#6b5d4d]">{s.phonicsFocus}</div>

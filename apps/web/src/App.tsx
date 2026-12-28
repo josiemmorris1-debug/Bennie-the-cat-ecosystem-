@@ -162,8 +162,9 @@ export function App() {
             />
             <BookshopAndAuthor
               onReadBook001={() => handleNavigate("stories", "book-001-lost-toy")}
+              onReadBook002={() => handleNavigate("stories", "book-002-surprise-party")}
               onOpenBookplate={() => handleNavigate("printables", undefined, "bookplate")}
-              onOpenPlayground={() => handleNavigate("play")}
+              onOpenPlayground={() => handleOpenPlayground("feelings")}
             />
           </>
         )}

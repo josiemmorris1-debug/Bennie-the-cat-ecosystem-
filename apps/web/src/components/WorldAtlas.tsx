@@ -10,9 +10,9 @@ import {
   type WorldLocation,
 } from "@bennie/canon";
 import { BookOpen, Compass, MapPin, Search, X } from "lucide-react";
-import { BOOK_001_LOST_TOY } from "./StoryReader";
+import { BOOK_001_LOST_TOY, BOOK_002_SURPRISE_PARTY } from "./StoryReader";
 
-const ATLAS_STORIES: StoryBook[] = [BOOK_001_LOST_TOY, ...STORIES];
+const ATLAS_STORIES: StoryBook[] = [BOOK_001_LOST_TOY, BOOK_002_SURPRISE_PARTY, ...STORIES];
 
 interface WorldAtlasProps {
   initialStoryId?: string | null;
@@ -95,8 +95,8 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               <option value="">All Locations (Full Atlas View)</option>
               {ATLAS_STORIES.map((story) => (
                 <option key={story.id} value={story.id}>
-                  {story.id === BOOK_001_LOST_TOY.id
-                    ? `Book 001: ${story.title}`
+                  {story.id === BOOK_001_LOST_TOY.id || story.id === BOOK_002_SURPRISE_PARTY.id
+                    ? `Book 00${story.bookNumber}: ${story.title}`
                     : `Read-Along ${story.bookNumber}: ${story.title}`}
                 </option>
               ))}
