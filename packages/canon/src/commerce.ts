@@ -1,6 +1,7 @@
 import type {
   CommerceAiAgent,
   OrderEconomics,
+  PodProvider,
   StoreProductEdition,
 } from "./types";
 
@@ -231,3 +232,55 @@ export function calculateOrderEconomics(
     marginPercent,
   };
 }
+
+export const POD_PROVIDERS: PodProvider[] = [
+  {
+    id: "amazon-kdp",
+    name: "Amazon KDP",
+    bestUse: "Amazon marketplace book sales",
+    recommendation: "Launch Provider",
+    printOnDemand: true,
+    independentCheckout: false,
+    personalizedApi: false,
+    brandedFulfillment: "Limited (Amazon marketplace)",
+    notes:
+      "Start with existing KDP account: zero upfront inventory, print costs deducted from royalties. Caution: enrolling an ebook in KDP Select makes digital distribution exclusive to KDP during enrollment (physical editions can still be distributed elsewhere).",
+  },
+  {
+    id: "lulu-direct",
+    name: "Lulu Direct",
+    bestUse: "Direct website, app orders & personalized books",
+    recommendation: "Phase 2 Direct Store",
+    printOnDemand: true,
+    independentCheckout: true,
+    personalizedApi: true,
+    brandedFulfillment: "White-label options",
+    notes:
+      "Supports direct checkout on Bennie's own website/app and a Print API for Personalized Bennie Books. Charges saved payment method per order, so maintain working capital for direct volume.",
+  },
+  {
+    id: "ingramspark",
+    name: "IngramSpark",
+    bestUse: "Bookstores and libraries",
+    recommendation: "Future Expansion",
+    printOnDemand: true,
+    independentCheckout: false,
+    personalizedApi: false,
+    brandedFulfillment: "Wholesale distribution",
+    notes: "Recommended for future bookstore, school, and public library catalog reach.",
+  },
+  {
+    id: "bookvault",
+    name: "Bookvault",
+    bestUse: "Alternative direct book fulfillment",
+    recommendation: "Future Option",
+    printOnDemand: true,
+    independentCheckout: true,
+    personalizedApi: false,
+    brandedFulfillment: "Direct fulfillment options",
+    notes: "Optional secondary direct-to-reader POD partner for regional redundancy.",
+  },
+];
+
+export const KDP_SELECT_CAUTION =
+  "KDP Select caution: enrolling an ebook in KDP Select makes its digital distribution exclusive to Amazon during the enrollment period. Physical editions can still be distributed through Lulu Direct and other channels.";

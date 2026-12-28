@@ -5,6 +5,7 @@ import type {
   BookPlanEntry,
   BookVolume,
   OwnerApprovalTask,
+  PrintSpecCheck,
 } from "./types";
 
 export const ECOSYSTEM_META = {
@@ -351,5 +352,43 @@ export const INITIAL_OWNER_APPROVAL_QUEUE: OwnerApprovalTask[] = [
     summary:
       "Automated Vitest verification confirming zero duplicate location IDs, valid trail segments, and Bennie's Protected Identity lock.",
     status: "approved",
+  },
+  {
+    id: "APR-007",
+    title: "Resolve KDP Paperback Trim Size (8.25×11.25 Portrait vs. 11.25×8.25 Landscape)",
+    agentId: "page",
+    tier: "RED",
+    category: "Publishing & IP",
+    summary:
+      "Amazon KDP caps custom paperback width at 8.5 inches and requires Premium Color for 24-page books. Confirm portrait 8.25×11.25 for KDP or separate landscape editions via Lulu Direct before formatting all 250 books.",
+    status: "pending",
+  },
+];
+
+export const KDP_PRINT_COMPATIBILITY_SPECS: PrintSpecCheck[] = [
+  {
+    spec: "24 interior pages",
+    kdpStatus: "requires-premium-color",
+    detail: "Supported on KDP with Premium Color (Standard Color requires at least 72 pages).",
+  },
+  {
+    spec: "Premium color printing",
+    kdpStatus: "compatible",
+    detail: "Fully supported on KDP for 24-page children's picture books.",
+  },
+  {
+    spec: "Full-page watercolor illustrations",
+    kdpStatus: "compatible",
+    detail: "Supported with full-bleed PDF export and bleed margin checks.",
+  },
+  {
+    spec: "8.25 × 11.25-inch portrait",
+    kdpStatus: "compatible",
+    detail: "Within KDP's 8.5-inch maximum custom paperback width.",
+  },
+  {
+    spec: "11.25 × 8.25-inch landscape",
+    kdpStatus: "incompatible",
+    detail: "Exceeds KDP's 8.5-inch maximum paperback width; use portrait for KDP or Lulu Direct for landscape.",
   },
 ];

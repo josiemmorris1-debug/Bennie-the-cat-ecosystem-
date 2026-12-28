@@ -6,6 +6,7 @@ import {
   BOOK_VOLUMES,
   ECOSYSTEM_META,
   INITIAL_OWNER_APPROVAL_QUEUE,
+  KDP_PRINT_COMPATIBILITY_SPECS,
   STANDARD_BOOK_FORMAT_24P,
   type ApprovalTier,
   type BookApprovalStatus,
@@ -30,6 +31,11 @@ type StudioTab = "books" | "format" | "agents" | "approvals" | "aoe";
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
+
+function mergeQueueWithDefaults(saved: OwnerApprovalTask[]): OwnerApprovalTask[] {
+  const byId = new Map(saved.map((item) => [item.id, item]));
+  return INITIAL_OWNER_APPROVAL_QUEUE.map((def) => byId.get(def.id) ?? def);
+}
 
 const TIER_STYLES: Record<ApprovalTier, { badge: string; border: string; bg: string }> = {
   GREEN: {
@@ -78,7 +84,9 @@ export function MasterStudio() {
   const [approvalQueue, setApprovalQueue] = useState<OwnerApprovalTask[]>(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_QUEUE);
-      return saved ? (JSON.parse(saved) as OwnerApprovalTask[]) : INITIAL_OWNER_APPROVAL_QUEUE;
+      return saved
+        ? mergeQueueWithDefaults(JSON.parse(saved) as OwnerApprovalTask[])
+        : INITIAL_OWNER_APPROVAL_QUEUE;
     } catch {
       return INITIAL_OWNER_APPROVAL_QUEUE;
     }
@@ -98,7 +106,9 @@ export function MasterStudio() {
       } else if (e.key === STORAGE_KEY_QUEUE) {
         try {
           setApprovalQueue(
-            e.newValue ? (JSON.parse(e.newValue) as OwnerApprovalTask[]) : INITIAL_OWNER_APPROVAL_QUEUE
+            e.newValue
+              ? mergeQueueWithDefaults(JSON.parse(e.newValue) as OwnerApprovalTask[])
+              : INITIAL_OWNER_APPROVAL_QUEUE
           );
         } catch {
           // ignore malformed storage value
@@ -121,7 +131,9 @@ export function MasterStudio() {
   const readLatestQueue = (): OwnerApprovalTask[] => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_QUEUE);
-      return saved ? (JSON.parse(saved) as OwnerApprovalTask[]) : INITIAL_OWNER_APPROVAL_QUEUE;
+      return saved
+        ? mergeQueueWithDefaults(JSON.parse(saved) as OwnerApprovalTask[])
+        : INITIAL_OWNER_APPROVAL_QUEUE;
     } catch {
       return INITIAL_OWNER_APPROVAL_QUEUE;
     }
@@ -551,6 +563,50 @@ export function MasterStudio() {
             <span className="font-display text-xl">
               {STANDARD_BOOK_FORMAT_24P.reduce((sum, s) => sum + s.pageCount, 0)} Pages
             </span>
+          </div>
+
+          {/* KDP Print Dimension Compatibility Check */}
+          <div className="rounded-2xl border-2 border-amber-200 bg-amber-50/60 p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-600" />
+              <h3 className="font-display text-lg font-bold text-amber-950">
+                Amazon KDP Print Dimension Compatibility Check
+              </h3>
+            </div>
+            <p className="text-xs text-amber-900">
+              KDP caps custom paperback width at <strong>8.5 inches</strong> and requires{" "}
+              <strong>Premium Color</strong> for 24-page books (Standard Color requires 72+ pages).
+              Resolve the landscape trim-size decision (<code>APR-007</code>) before formatting all
+              250 books.
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {KDP_PRINT_COMPATIBILITY_SPECS.map((item) => (
+                <div
+                  key={item.spec}
+                  className="rounded-xl border border-amber-200 bg-white p-3 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-[#2b241d]">{item.spec}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                        item.kdpStatus === "compatible"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : item.kdpStatus === "requires-premium-color"
+                            ? "bg-amber-100 text-amber-900"
+                            : "bg-rose-100 text-rose-800"
+                      }`}
+                    >
+                      {item.kdpStatus === "compatible"
+                        ? "KDP Compatible"
+                        : item.kdpStatus === "requires-premium-color"
+                          ? "Premium Color Only"
+                          : "Exceeds 8.5\" KDP Max"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[#574a3c]">{item.detail}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

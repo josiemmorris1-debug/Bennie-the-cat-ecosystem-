@@ -14,9 +14,11 @@ import {
   CUSTOMER_JOURNEY_STEPS,
   EXPANSION_II_LOCATIONS,
   INITIAL_OWNER_APPROVAL_QUEUE,
+  KDP_PRINT_COMPATIBILITY_SPECS,
   LOCATION_BY_ID,
   PERSONALIZED_BOOK_WORKFLOW,
   PHONICS_CHALLENGES,
+  POD_PROVIDERS,
   RESIDENTIAL_ESTATE_LOCATIONS,
   SING_WITH_BENNIE_SONGS,
   STANDARD_BOOK_FORMAT_24P,
@@ -181,5 +183,17 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
     expect(econ.directExpenses).toBe(8.25);
     expect(econ.contribution).toBe(6.74);
     expect(econ.marginPercent).toBe(45.0);
+
+    // Dual POD providers and KDP print dimension compatibility checks
+    expect(POD_PROVIDERS.map((p) => p.name)).toEqual([
+      "Amazon KDP",
+      "Lulu Direct",
+      "IngramSpark",
+      "Bookvault",
+    ]);
+    expect(KDP_PRINT_COMPATIBILITY_SPECS).toHaveLength(5);
+    expect(
+      KDP_PRINT_COMPATIBILITY_SPECS.find((s) => s.spec.includes("landscape"))?.kdpStatus
+    ).toBe("incompatible");
   });
 });

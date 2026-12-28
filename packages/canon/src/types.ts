@@ -272,3 +272,21 @@ export interface OrderEconomics {
   contribution: number;
   marginPercent: number;
 }
+
+export interface PodProvider {
+  id: string;
+  name: string;
+  bestUse: string;
+  recommendation: "Launch Provider" | "Phase 2 Direct Store" | "Future Expansion" | "Future Option";
+  printOnDemand: boolean;
+  independentCheckout: boolean;
+  personalizedApi: boolean;
+  brandedFulfillment: string;
+  notes: string;
+}
+
+export interface PrintSpecCheck {
+  spec: string;
+  kdpStatus: "compatible" | "requires-premium-color" | "incompatible";
+  detail: string;
+}

@@ -5,7 +5,9 @@ import {
   COMMERCE_AI_AGENTS,
   CUSTOMER_JOURNEY_STEPS,
   ILLUSTRATIVE_CEO_DAILY_SNAPSHOT,
+  KDP_SELECT_CAUTION,
   PERSONALIZED_BOOK_WORKFLOW,
+  POD_PROVIDERS,
   STORE_PRODUCT_EDITIONS,
   calculateOrderEconomics,
 } from "@bennie/canon";
@@ -346,6 +348,56 @@ export function OrderEnginePanel() {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Dual Print-on-Demand Providers (KDP + Lulu Direct + Future) */}
+      <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs space-y-4">
+        <div>
+          <h3 className="font-display text-lg font-bold text-[#2b241d]">
+            Print-on-Demand Fulfillment Strategy (Amazon KDP + Lulu Direct)
+          </h3>
+          <p className="mt-1 text-xs text-[#6b5d4d]">
+            Launch on Amazon KDP using your existing account for zero-inventory Amazon marketplace
+            sales, then activate Lulu Direct for independent Bennie website/app checkout and
+            API-powered personalized book orders.
+          </p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {POD_PROVIDERS.map((p) => (
+            <div key={p.id} className="rounded-2xl border border-[#ebe0ce] bg-white p-4 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display text-base font-bold text-[#2b241d]">{p.name}</span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                    p.recommendation === "Launch Provider"
+                      ? "bg-emerald-100 text-emerald-800"
+                      : p.recommendation === "Phase 2 Direct Store"
+                        ? "bg-blue-100 text-blue-800"
+                        : "bg-[#f3eadb] text-[#5c5042]"
+                  }`}
+                >
+                  {p.recommendation}
+                </span>
+              </div>
+              <div className="mt-1 font-bold text-blue-700">{p.bestUse}</div>
+              <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-[#574a3c]">
+                <span className="rounded-full bg-[#faf4e8] px-2 py-0.5 font-semibold">
+                  Direct Checkout: {p.independentCheckout ? "Yes" : "No"}
+                </span>
+                <span className="rounded-full bg-[#faf4e8] px-2 py-0.5 font-semibold">
+                  Personalized API: {p.personalizedApi ? "Yes" : "No"}
+                </span>
+                <span className="rounded-full bg-[#faf4e8] px-2 py-0.5 font-semibold">
+                  {p.brandedFulfillment}
+                </span>
+              </div>
+              <p className="mt-2 text-[#574a3c] leading-relaxed">{p.notes}</p>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-950">
+          {KDP_SELECT_CAUTION}
         </div>
       </div>
 
