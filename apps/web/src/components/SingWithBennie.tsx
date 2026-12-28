@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { LOCATION_BY_ID, SING_WITH_BENNIE_SONGS, type SingAlongSong } from "@bennie/canon";
 import { Music, Play, Square, Volume2 } from "lucide-react";
-import { playNote } from "../utils/audio";
-import { speakText } from "../utils/speech";
+import { playNote, stopAllAudio } from "../utils/audio";
+import { speakText, stopSpeaking } from "../utils/speech";
 
 const RHYTHM_PADS = [
   { label: "Silver Bell", emoji: "🔔", freq: 523.25, color: "bg-blue-100 text-blue-900 border-blue-300" },
@@ -24,6 +24,8 @@ export function SingWithBennie() {
   const stopSong = () => {
     timersRef.current.forEach((t) => window.clearTimeout(t));
     timersRef.current = [];
+    stopAllAudio();
+    stopSpeaking();
     setIsPlaying(false);
     setActiveNoteIdx(null);
   };

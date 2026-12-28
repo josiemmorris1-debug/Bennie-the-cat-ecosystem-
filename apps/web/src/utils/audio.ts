@@ -2,6 +2,7 @@
  * Gentle Web Audio API chime & melody helper for Sing With Bennie and Phonics Games.
  */
 let audioCtx: AudioContext | null = null;
+const activeNodes = new Set<{ osc: OscillatorNode; gain: GainNode }>();
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -34,8 +35,30 @@ export function playNote(freq: number, durationSec = 0.35, startOffsetSec = 0): 
   osc.connect(gain);
   gain.connect(ctx.destination);
 
+  const entry = { osc, gain };
+  activeNodes.add(entry);
+  osc.onended = () => {
+    activeNodes.delete(entry);
+    osc.disconnect();
+    gain.disconnect();
+  };
+
   osc.start(now);
   osc.stop(now + durationSec + 0.02);
+}
+
+export function stopAllAudio(): void {
+  for (const entry of activeNodes) {
+    try {
+      entry.osc.onended = null;
+      entry.osc.stop();
+      entry.osc.disconnect();
+      entry.gain.disconnect();
+    } catch {
+      // Oscillator may already have stopped
+    }
+  }
+  activeNodes.clear();
 }
 
 export function playSuccessChime(): void {
