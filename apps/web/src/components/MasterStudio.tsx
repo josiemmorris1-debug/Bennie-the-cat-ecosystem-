@@ -17,6 +17,7 @@ import {
   BookMarked,
   Bot,
   CheckCircle2,
+  Cpu,
   Crown,
   Download,
   FileText,
@@ -25,9 +26,10 @@ import {
   ShieldCheck,
   ShoppingBag,
 } from "lucide-react";
+import { AOSCommandPanel } from "./AOSCommandPanel";
 import { OrderEnginePanel } from "./OrderEnginePanel";
 
-type StudioTab = "books" | "format" | "agents" | "approvals" | "aoe";
+type StudioTab = "books" | "format" | "agents" | "approvals" | "aoe" | "aos";
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
@@ -209,9 +211,18 @@ export function MasterStudio() {
   };
 
   const updateTaskStatus = (taskId: string, status: OwnerApprovalTask["status"]) => {
+    const visibleTask = approvalQueue.find((item) => item.id === taskId);
     const latestQueue = readLatestQueue();
     const nextQueue = latestQueue.map((item) =>
-      item.id === taskId ? { ...item, status } : item
+      item.id === taskId
+        ? {
+            ...item,
+            status,
+            ...(visibleTask?.selectedOption !== undefined
+              ? { selectedOption: visibleTask.selectedOption }
+              : {}),
+          }
+        : item
     );
     persistQueue(nextQueue);
 
@@ -376,6 +387,11 @@ export function MasterStudio() {
               id: "aoe" as const,
               label: "Order Engine (AOE)",
               icon: ShoppingBag,
+            },
+            {
+              id: "aos" as const,
+              label: "Executive Command (AOS)",
+              icon: Cpu,
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -797,6 +813,9 @@ export function MasterStudio() {
           approvedBooks={mergedBooks.filter((b) => b.status === "approved")}
         />
       )}
+
+      {/* TAB 6: BENNIE EXECUTIVE COMMAND CENTER (BENNIE-AOS-001) */}
+      {tab === "aos" && <AOSCommandPanel />}
     </div>
   );
 }

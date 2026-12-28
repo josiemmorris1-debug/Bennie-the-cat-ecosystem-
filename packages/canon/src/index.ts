@@ -31,6 +31,15 @@ export {
   STORE_PRODUCT_EDITIONS,
   calculateOrderEconomics,
 } from "./commerce";
+export {
+  AI_OPERATING_RULES_10,
+  AOS_AI_WORKFORCE_30,
+  AOS_DEPARTMENTS_10,
+  AOS_META,
+  AOS_PROGRAM_ROADMAP_12,
+  BIBLE_DIVISIONS,
+  BOOK_PRODUCTION_PIPELINE_14,
+} from "./operations";
 
 import { CORE_LOCATIONS } from "./locations-core";
 import { EXPANSION_II_LOCATIONS } from "./locations-expansion";

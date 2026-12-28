@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   AI_APPROVAL_TIERS,
+  AI_OPERATING_RULES_10,
   ALL_LOCATIONS,
   AOE_META,
+  AOS_AI_WORKFORCE_30,
+  AOS_DEPARTMENTS_10,
+  AOS_META,
+  AOS_PROGRAM_ROADMAP_12,
   BENNIE_BUILDER_AI_AGENTS,
   BENNIE_PROTECTED_IDENTITY,
+  BIBLE_DIVISIONS,
+  BOOK_PRODUCTION_PIPELINE_14,
   BOOK_REGISTRY_250,
   BOOK_VOLUMES,
   CHARACTERS,
@@ -195,5 +202,18 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
     expect(
       KDP_PRINT_COMPATIBILITY_SPECS.find((s) => s.spec.includes("landscape"))?.kdpStatus
     ).toBe("incompatible");
+  });
+
+  it("validates BENNIE-AOS-001 (12 Bible divisions, 30 AI roles, 14-step book pipeline, 10 rules, 12 programs)", () => {
+    expect(AOS_META.standardId).toBe("BENNIE-AOS-001");
+    expect(BIBLE_DIVISIONS).toHaveLength(12);
+    expect(AOS_AI_WORKFORCE_30).toHaveLength(30);
+    expect(new Set(AOS_AI_WORKFORCE_30.map((a) => a.number)).size).toBe(30);
+    expect(BOOK_PRODUCTION_PIPELINE_14).toHaveLength(14);
+    expect(AOS_DEPARTMENTS_10).toHaveLength(10);
+    expect(AI_OPERATING_RULES_10).toHaveLength(10);
+    expect(AOS_PROGRAM_ROADMAP_12).toHaveLength(12);
+    expect(AOS_PROGRAM_ROADMAP_12[0].code).toBe("BENNIE-001");
+    expect(AOS_PROGRAM_ROADMAP_12[0].priority).toBe("Priority 1");
   });
 });

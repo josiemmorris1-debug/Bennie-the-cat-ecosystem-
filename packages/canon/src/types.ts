@@ -292,3 +292,52 @@ export interface PrintSpecCheck {
   kdpStatus: "compatible" | "requires-premium-color" | "incompatible";
   detail: string;
 }
+
+export interface BibleDivision {
+  id: string;
+  name: string;
+  governs: string;
+  status: "active-canon" | "planned-expansion";
+}
+
+export type AosDepartment =
+  | "Management"
+  | "Publishing"
+  | "Illustration"
+  | "Education"
+  | "Website & App"
+  | "Sales"
+  | "Customer Service"
+  | "Marketing"
+  | "Fulfillment"
+  | "Finance"
+  | "Security & Compliance";
+
+export interface AosAgentRole {
+  number: number;
+  id: string;
+  name: string;
+  department: AosDepartment;
+  responsibility: string;
+  readsBibleDivisions: string[];
+}
+
+export interface BookProductionStep {
+  step: number;
+  title: string;
+  ownerAgent: string;
+  detail: string;
+  qaGate?: boolean;
+}
+
+export interface AosDepartmentSummary {
+  department: string;
+  responsibilities: string;
+}
+
+export interface AosProgramItem {
+  code: string;
+  system: string;
+  priority: "Priority 1" | "Core Foundation" | "Planned Live Automation";
+  foundationStatus: "in-repo-foundation" | "planned";
+}
