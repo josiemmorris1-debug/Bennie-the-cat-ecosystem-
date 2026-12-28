@@ -341,3 +341,16 @@ export interface AosProgramItem {
   priority: "Priority 1" | "Core Foundation" | "Planned Live Automation";
   foundationStatus: "in-repo-foundation" | "planned";
 }
+
+export interface EmotionalLearningEntry {
+  number: number;
+  id: string;
+  emotion: string;
+  category: "Joy & Connection" | "Big Feelings" | "Growth & Courage" | "Calm & Reflection";
+  blueBowExpression: string;
+  accentColor: string;
+  affirmation: string;
+  copingStrategy: string;
+  pawsPageActivity: string;
+  status: "identified-in-plans" | "proposed-expansion";
+}

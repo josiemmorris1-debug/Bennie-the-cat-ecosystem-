@@ -40,6 +40,10 @@ export {
   BIBLE_DIVISIONS,
   BOOK_PRODUCTION_PIPELINE_14,
 } from "./operations";
+export {
+  BENNIE_EMOTIONS_25,
+  EMOTIONAL_LEARNING_BIBLE_META,
+} from "./emotions";
 
 import { CORE_LOCATIONS } from "./locations-core";
 import { EXPANSION_II_LOCATIONS } from "./locations-expansion";

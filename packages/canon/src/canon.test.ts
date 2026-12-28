@@ -9,6 +9,7 @@ import {
   AOS_META,
   AOS_PROGRAM_ROADMAP_12,
   BENNIE_BUILDER_AI_AGENTS,
+  BENNIE_EMOTIONS_25,
   BENNIE_PROTECTED_IDENTITY,
   BIBLE_DIVISIONS,
   BOOK_PRODUCTION_PIPELINE_14,
@@ -19,6 +20,7 @@ import {
   CORE_LOCATIONS,
   CORE_RESIDENTIAL_RULE,
   CUSTOMER_JOURNEY_STEPS,
+  EMOTIONAL_LEARNING_BIBLE_META,
   EXPANSION_II_LOCATIONS,
   INITIAL_OWNER_APPROVAL_QUEUE,
   KDP_PRINT_COMPATIBILITY_SPECS,
@@ -215,5 +217,16 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
     expect(AOS_PROGRAM_ROADMAP_12).toHaveLength(12);
     expect(AOS_PROGRAM_ROADMAP_12[0].code).toBe("BENNIE-001");
     expect(AOS_PROGRAM_ROADMAP_12[0].priority).toBe("Priority 1");
+  });
+
+  it("validates the Bennie Emotional Learning Bible (25 identified emotions + proposed 50-experience target)", () => {
+    expect(BENNIE_EMOTIONS_25).toHaveLength(25);
+    expect(new Set(BENNIE_EMOTIONS_25.map((e) => e.emotion)).size).toBe(25);
+    expect(BENNIE_EMOTIONS_25[0].emotion).toBe("Happiness");
+    expect(BENNIE_EMOTIONS_25[24].emotion).toBe("Impatience");
+    expect(EMOTIONAL_LEARNING_BIBLE_META.identifiedEmotionCount).toBe(25);
+    expect(EMOTIONAL_LEARNING_BIBLE_META.proposedTargetCount).toBe(50);
+    expect(EMOTIONAL_LEARNING_BIBLE_META.targetStatus).toBe("proposed-recommendation");
+    expect(INITIAL_OWNER_APPROVAL_QUEUE.some((q) => q.id === "APR-008")).toBe(true);
   });
 });

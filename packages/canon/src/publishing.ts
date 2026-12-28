@@ -368,6 +368,21 @@ export const INITIAL_OWNER_APPROVAL_QUEUE: OwnerApprovalTask[] = [
     ],
     selectedOption: "8.25×11.25 Portrait (Unified KDP + Lulu Direct)",
   },
+  {
+    id: "APR-008",
+    title: "Approve Bennie Emotional Learning Bible Scope (25 Identified vs. 50-Experience Target)",
+    agentId: "bennie-keeper",
+    tier: "YELLOW",
+    category: "Character Canon",
+    summary:
+      "25 emotional experiences are identified across existing story plans. Decide whether to lock the 25-emotion set or approve the recommended expansion to 50 emotional & learning experiences (with Blue Bow expressions, affirmations, coping strategies, and Paws Pages) across all 250 books.",
+    status: "pending",
+    options: [
+      "Approve 50-Experience Master Emotional Learning Bible (Recommended)",
+      "Keep 25 Identified Emotions for Phase 1",
+    ],
+    selectedOption: "Approve 50-Experience Master Emotional Learning Bible (Recommended)",
+  },
 ];
 
 export const KDP_PRINT_COMPATIBILITY_SPECS: PrintSpecCheck[] = [

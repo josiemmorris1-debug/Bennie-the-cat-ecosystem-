@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
 import {
   ALL_LOCATIONS,
+  BENNIE_EMOTIONS_25,
   BENNIE_PROTECTED_IDENTITY,
   CHARACTERS,
   CORE_RESIDENTIAL_RULE,
+  EMOTIONAL_LEARNING_BIBLE_META,
   LOCATION_BY_ID,
   TRAILS,
+  type EmotionalLearningEntry,
   type LocationBlock,
 } from "@bennie/canon";
 import { BookMarked, Compass, Home, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
@@ -17,8 +20,22 @@ export function WorldBible() {
   const [selectedEmotion, setSelectedEmotion] = useState(
     BENNIE_PROTECTED_IDENTITY.magicalBlueBowSystem[0]
   );
+  const [selectedBibleEmotion, setSelectedBibleEmotion] = useState<EmotionalLearningEntry>(
+    BENNIE_EMOTIONS_25[0]
+  );
+  const [emotionCategory, setEmotionCategory] = useState<
+    EmotionalLearningEntry["category"] | "All"
+  >("All");
   const [blockFilter, setBlockFilter] = useState<LocationBlock | "all">("all");
   const [query, setQuery] = useState("");
+
+  const filteredEmotions = useMemo(
+    () =>
+      emotionCategory === "All"
+        ? BENNIE_EMOTIONS_25
+        : BENNIE_EMOTIONS_25.filter((e) => e.category === emotionCategory),
+    [emotionCategory]
+  );
 
   const filteredLocations = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -83,7 +100,8 @@ export function WorldBible() {
 
       {/* BENNIE'S PROTECTED IDENTITY & MAGICAL BLUE BOW */}
       {section === "bennie-identity" && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-3xl border-2 border-blue-200 bg-gradient-to-br from-[#eff6ff] to-[#fffdf8] p-6 space-y-4">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 text-xs font-extrabold text-white">
               🎀 PROTECTED CHARACTER IDENTITY (CANON LOCK)
@@ -168,6 +186,102 @@ export function WorldBible() {
                 </span>
               </div>
               <p className="mt-2 text-sm text-[#4f4337]">{selectedEmotion.storyCue}</p>
+            </div>
+          </div>
+          </div>
+
+          {/* BENNIE EMOTIONAL LEARNING BIBLE (25 IDENTIFIED + 50 TARGET PROPOSAL) */}
+          <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 shadow-2xs space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-extrabold text-indigo-900">
+                  Emotional Learning Bible · {EMOTIONAL_LEARNING_BIBLE_META.identifiedEmotionCount}{" "}
+                  Identified Emotions
+                </div>
+                <h2 className="mt-2 font-display text-2xl font-bold text-[#2b241d]">
+                  Bennie&apos;s 25 Emotional Experiences
+                </h2>
+                <p className="mt-1 text-xs text-[#6b5d4d] max-w-3xl">
+                  {EMOTIONAL_LEARNING_BIBLE_META.governanceNote}
+                </p>
+              </div>
+              <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-900">
+                Proposed Target: {EMOTIONAL_LEARNING_BIBLE_META.proposedTargetCount} Experiences (APR-008)
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                ["All", "Joy & Connection", "Big Feelings", "Growth & Courage", "Calm & Reflection"] as const
+              ).map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setEmotionCategory(cat)}
+                  className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                    emotionCategory === cat
+                      ? "bg-[#2b241d] text-white"
+                      : "border border-[#e3d4bc] bg-white text-[#574a3c] hover:bg-[#f3eadb]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+              <div className="flex flex-wrap gap-2 content-start">
+                {filteredEmotions.map((item) => {
+                  const active = selectedBibleEmotion.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setSelectedBibleEmotion(item)}
+                      className={`rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
+                        active
+                          ? "text-white shadow-sm"
+                          : "border border-[#e3d4bc] bg-white text-[#4f4337] hover:bg-[#f3eadb]"
+                      }`}
+                      style={active ? { backgroundColor: item.accentColor } : undefined}
+                    >
+                      {item.number}. {item.emotion}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                className="rounded-2xl border-2 p-5 space-y-3"
+                style={{
+                  borderColor: selectedBibleEmotion.accentColor,
+                  backgroundColor: `${selectedBibleEmotion.accentColor}10`,
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-xl font-bold text-[#2b241d]">
+                    #{selectedBibleEmotion.number} {selectedBibleEmotion.emotion}
+                  </span>
+                  <span
+                    className="rounded-full px-3 py-1 text-[11px] font-extrabold text-white"
+                    style={{ backgroundColor: selectedBibleEmotion.accentColor }}
+                  >
+                    Bow: {selectedBibleEmotion.blueBowExpression}
+                  </span>
+                </div>
+                <div className="space-y-2 text-xs text-[#3f352b]">
+                  <div className="rounded-xl bg-white/90 p-3">
+                    <div className="font-extrabold text-blue-800">Child-Friendly Affirmation</div>
+                    <p className="mt-0.5 italic">&ldquo;{selectedBibleEmotion.affirmation}&rdquo;</p>
+                  </div>
+                  <div className="rounded-xl bg-white/90 p-3">
+                    <div className="font-extrabold text-emerald-800">Healthy Coping Strategy</div>
+                    <p className="mt-0.5">{selectedBibleEmotion.copingStrategy}</p>
+                  </div>
+                  <div className="rounded-xl bg-white/90 p-3">
+                    <div className="font-extrabold text-indigo-800">Paws Page Activity</div>
+                    <p className="mt-0.5">{selectedBibleEmotion.pawsPageActivity}</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
