@@ -31,7 +31,7 @@ export const TRANSIT_LOCATIONS: WorldLocation[] = [
       "Learning about maps, passports, and distant places",
     ],
     emotionalPurpose: "Big dreams, brave curiosity, safe preparation and welcoming homecomings.",
-    coords: { x: 875, y: 690 },
+    coords: { x: 440, y: 725 },
   },
   {
     id: "LOC-052",
