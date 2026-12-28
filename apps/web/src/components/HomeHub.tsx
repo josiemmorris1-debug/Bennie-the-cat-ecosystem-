@@ -274,8 +274,8 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
             {
               src: "/art/bennie-bedroom-search.jpg",
               title: "Searching High & Low",
-              caption: "Bennie peeks under pillows and sheets searching for Sparkle Bear.",
-              tab: "stories" as const,
+              caption: "Bennie peeks under pillows and sheets searching for Sparkle Bear (Book 001).",
+              tab: "studio" as const,
             },
             {
               src: "/art/bennie-big-feelings.jpg",
