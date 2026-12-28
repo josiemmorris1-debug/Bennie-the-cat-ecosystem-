@@ -286,8 +286,18 @@ export function MasterStudio() {
           ownerSession.accessToken,
           changedBookNumbers,
           targetBookStatus
-        ).then((res) => {
+        ).then(async (res) => {
           setSyncNotice(res.message);
+          if (res.ok) {
+            const liveRows = await fetchLiveBooks();
+            if (liveRows && liveRows.length > 0) {
+              const liveMap: Record<number, BookApprovalStatus> = {};
+              for (const row of liveRows) {
+                liveMap[row.book_number] = row.status;
+              }
+              persistBookOverrides({ ...readLatestBookOverrides(), ...liveMap });
+            }
+          }
         });
       }
     }
