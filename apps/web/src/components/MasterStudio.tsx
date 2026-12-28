@@ -34,6 +34,7 @@ import {
   getStoredOwnerSession,
   getSupabaseConfigStatus,
   saveLiveBookStatus,
+  saveLiveBookStatusesBatch,
   signInSupabaseOwner,
   signOutSupabaseOwner,
   upsertLiveApproval,
@@ -271,13 +272,24 @@ export function MasterStudio() {
       const targetBookStatus: BookApprovalStatus =
         status === "approved" ? "approved" : "needs-revision";
       const updatedBooks = { ...baseBooks };
+      const changedBookNumbers: number[] = [];
       for (let num = 11; num <= 100; num++) {
         const current = updatedBooks[num] ?? "proposed";
         if (current !== "in-production") {
           updatedBooks[num] = targetBookStatus;
+          changedBookNumbers.push(num);
         }
       }
       persistBookOverrides(updatedBooks);
+      if (ownerSession?.isOwnerRole && changedBookNumbers.length > 0) {
+        void saveLiveBookStatusesBatch(
+          ownerSession.accessToken,
+          changedBookNumbers,
+          targetBookStatus
+        ).then((res) => {
+          setSyncNotice(res.message);
+        });
+      }
     }
   };
 
@@ -352,7 +364,8 @@ export function MasterStudio() {
             for (const row of liveRows) {
               liveMap[row.book_number] = row.status;
             }
-            setBookStatusOverrides((prev) => ({ ...liveMap, ...prev }));
+            const merged = { ...readLatestBookOverrides(), ...liveMap };
+            persistBookOverrides(merged);
           }
         }
       });
