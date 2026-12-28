@@ -105,7 +105,7 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
               className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
             >
               <Compass className="h-4 w-4" />
-              Explore Book 1 on the Atlas
+              Explore Read-Along 1 on the Atlas
             </button>
             <button
               onClick={() => onNavigate("stories", STORIES[0].id)}

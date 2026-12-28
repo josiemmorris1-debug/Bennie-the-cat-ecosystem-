@@ -54,7 +54,7 @@ export function PrintablesStudio() {
             >
               {STORIES.map((s) => (
                 <option key={s.id} value={s.id}>
-                  Book {s.bookNumber}: {s.title}
+                  Read-Along {s.bookNumber}: {s.title}
                 </option>
               ))}
             </select>
@@ -78,7 +78,7 @@ export function PrintablesStudio() {
                 Bennie the Cat · Back-of-Book Story Geography Record
               </div>
               <h2 className="mt-1 font-display text-3xl font-bold text-[#2b241d]">
-                Book {book.bookNumber}: {book.title}
+                Read-Along {book.bookNumber}: {book.title}
               </h2>
             </div>
             <div className="text-4xl">{book.coverEmoji}</div>
@@ -279,7 +279,7 @@ export function PrintablesStudio() {
                 <div className="mt-1 h-6 w-6 shrink-0 rounded-md border-2 border-[#8c7559]" />
                 <div>
                   <div className="font-display text-lg font-bold text-[#2b241d]">
-                    {s.coverEmoji} Book {s.bookNumber}: {s.title}
+                    {s.coverEmoji} Read-Along {s.bookNumber}: {s.title}
                   </div>
                   <div className="text-xs text-[#6b5d4d]">
                     Primary Stop: {s.geography.primaryLocationId} · {s.readingLevel}

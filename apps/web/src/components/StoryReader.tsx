@@ -118,7 +118,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                 </span>
               </div>
               <div className="mt-2 font-display text-base font-bold text-[#2b241d]">
-                Book {s.bookNumber}: {s.title}
+                Read-Along {s.bookNumber}: {s.title}
               </div>
               <div className="mt-1 text-xs text-[#6b5d4d]">{s.phonicsFocus}</div>
             </button>
@@ -133,7 +133,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efe4d2] pb-4">
             <div>
               <div className="text-xs font-extrabold uppercase tracking-wide text-blue-700">
-                Book {book.bookNumber} · {book.readingLevel} · {primaryLoc?.id} {primaryLoc?.name}
+                Read-Along {book.bookNumber} · {book.readingLevel} · {primaryLoc?.id} {primaryLoc?.name}
               </div>
               <h1 className="font-display text-2xl font-bold text-[#2b241d]">
                 {book.title}

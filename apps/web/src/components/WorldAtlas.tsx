@@ -92,7 +92,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               <option value="">All Locations (Full Atlas View)</option>
               {STORIES.map((story) => (
                 <option key={story.id} value={story.id}>
-                  Book {story.bookNumber}: {story.title}
+                  Read-Along {story.bookNumber}: {story.title}
                 </option>
               ))}
             </select>
@@ -436,7 +436,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
             <div className="rounded-3xl border-2 border-blue-200 bg-blue-50/70 p-5 shadow-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                  Book {activeStory.bookNumber} Story Geography
+                  Read-Along {activeStory.bookNumber} Story Geography
                 </span>
                 {onOpenStory && (
                   <button
