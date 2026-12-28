@@ -62,10 +62,10 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
       tab: "sing" as const,
       title: "Sing With Bennie (Music House)",
       description:
-        "Visit LOC-016 Music House with Maestro Melody for glowing sing-along songs, rhythm pads, and joyful rainbow moments.",
+        "Visit LOC-016 Music House with Maestro Melody for glowing sing-along songs, rhythm pads, and joyful campfire celebrations.",
       icon: Music,
-      art: "/art/bennie-rainbow-mural.jpg",
-      artAlt: "Bennie and friends painting a bright watercolor rainbow mural together",
+      art: "/art/bennie-campfire-party.jpg",
+      artAlt: "Bennie the Cat at a whimsical lantern-lit campfire party with star cupcakes, puppets, bear, and friends",
       pillClass: "bg-[#e4f3fc] text-[#1e608a] border-[#b5daf0]",
       cta: "Visit Music House",
     },
