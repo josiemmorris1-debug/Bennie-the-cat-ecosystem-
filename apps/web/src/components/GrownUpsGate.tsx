@@ -71,7 +71,7 @@ export function GrownUpsGate({ children }: GrownUpsGateProps) {
         />
         {error && (
           <p className="text-xs font-extrabold text-rose-700">
-            Not quite — ask a grown-up for help (hint: 4 + 7 = 11).
+            Not quite — please ask a grown-up to help unlock Master Studio.
           </p>
         )}
         <button
