@@ -4,6 +4,31 @@ import { CheckCircle2, RotateCcw, Sparkles, Star, Volume2 } from "lucide-react";
 import { speakText } from "../utils/speech";
 import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
 
+const PHONETIC_TILE_SPEECH: Record<string, string> = {
+  b: "buh",
+  d: "duh",
+  k: "kuh",
+  l: "lll",
+  m: "mmm",
+  p: "puh",
+  r: "rrr",
+  s: "sss",
+  t: "tuh",
+  w: "wuh",
+  i: "ih",
+  oo: "ooh",
+  ea: "eee",
+  ai: "ay",
+  ar: "ar",
+  igh: "eye",
+  sh: "shhh",
+  ch: "chuh",
+  th: "thhh",
+  ng: "ng",
+  st: "stuh",
+  tr: "truh",
+};
+
 export function PhonicsGames() {
   const [challengeIdx, setChallengeIdx] = useState(0);
   const [pickedTiles, setPickedTiles] = useState<string[]>([]);
@@ -27,7 +52,6 @@ export function PhonicsGames() {
 
   const handleTilePick = (tile: string) => {
     if (status === "correct") return;
-    speakText(tile, { rate: 0.85 });
     const next = [...pickedTiles, tile];
     setPickedTiles(next);
 
@@ -43,8 +67,10 @@ export function PhonicsGames() {
     } else if (next.length >= challenge.tiles.length) {
       setStatus("retry");
       playGentleTryAgain();
+      speakText(PHONETIC_TILE_SPEECH[tile] ?? tile, { rate: 0.85 });
     } else {
       setStatus("playing");
+      speakText(PHONETIC_TILE_SPEECH[tile] ?? tile, { rate: 0.85 });
     }
   };
 
