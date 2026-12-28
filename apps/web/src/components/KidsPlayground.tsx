@@ -89,9 +89,16 @@ export function KidsPlayground() {
     return () => stopSpeaking();
   }, []);
 
+  // Pause breathing timer when leaving the Feelings activity
+  useEffect(() => {
+    if (subTab !== "feelings" && breathingActive) {
+      setBreathingActive(false);
+    }
+  }, [subTab, breathingActive]);
+
   // 4-4-4 Breathing timer
   useEffect(() => {
-    if (!breathingActive) return;
+    if (!breathingActive || subTab !== "feelings") return;
     const phases: Array<"inhale" | "hold" | "exhale"> = ["inhale", "hold", "exhale"];
     let idx = 0;
     setBreathPhase("inhale");
@@ -110,7 +117,7 @@ export function KidsPlayground() {
       }
     }, 4000);
     return () => window.clearInterval(timer);
-  }, [breathingActive]);
+  }, [breathingActive, subTab]);
 
   // Initialize watercolor paper canvas when coloring tab opens
   useEffect(() => {
