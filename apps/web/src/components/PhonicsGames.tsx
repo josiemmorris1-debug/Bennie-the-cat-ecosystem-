@@ -16,7 +16,7 @@ const PHONETIC_TILE_SPEECH: Record<string, string> = {
   t: "tuh",
   w: "wuh",
   i: "ih",
-  oo: "ooh",
+  oo: "uh",
   ea: "eee",
   ai: "ay",
   ar: "ar",
