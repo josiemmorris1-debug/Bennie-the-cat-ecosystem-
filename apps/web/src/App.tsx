@@ -7,15 +7,17 @@ import { PhonicsGames } from "./components/PhonicsGames";
 import { SingWithBennie } from "./components/SingWithBennie";
 import { WorldBible } from "./components/WorldBible";
 import { MasterStudio } from "./components/MasterStudio";
-import { PrintablesStudio } from "./components/PrintablesStudio";
+import { PrintablesStudio, type PrintableKind } from "./components/PrintablesStudio";
 import { StorybookBanner } from "./components/StorybookBanner";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>("home");
   const [focusedStoryId, setFocusedStoryId] = useState<string | null>(null);
+  const [focusedPrintableKind, setFocusedPrintableKind] = useState<PrintableKind>("story-map");
 
-  const handleNavigate = (tab: AppTab, storyId?: string) => {
+  const handleNavigate = (tab: AppTab, storyId?: string, printableKind?: PrintableKind) => {
     if (storyId) setFocusedStoryId(storyId);
+    if (printableKind) setFocusedPrintableKind(printableKind);
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -133,7 +135,7 @@ export function App() {
               subtitle="Print back-of-book Story Geography maps, sight-word flashcards, and Young Reader Passports."
               tone="terracotta"
             />
-            <PrintablesStudio />
+            <PrintablesStudio initialKind={focusedPrintableKind} />
           </>
         )}
       </main>

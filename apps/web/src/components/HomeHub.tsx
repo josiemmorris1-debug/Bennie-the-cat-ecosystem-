@@ -17,9 +17,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { AppTab } from "./Navbar";
+import type { PrintableKind } from "./PrintablesStudio";
 
 interface HomeHubProps {
-  onNavigate: (tab: AppTab, storyId?: string) => void;
+  onNavigate: (tab: AppTab, storyId?: string, printableKind?: PrintableKind) => void;
 }
 
 export function HomeHub({ onNavigate }: HomeHubProps) {
@@ -248,7 +249,7 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
             </p>
           </div>
           <button
-            onClick={() => onNavigate("printables")}
+            onClick={() => onNavigate("printables", undefined, "bookplate")}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#d6b681] bg-[#fff9ec] px-4 py-2 text-xs font-extrabold text-[#5c3d24] transition hover:bg-[#f7e7c2]"
           >
             <Printer className="h-3.5 w-3.5 text-[#c85628]" />
@@ -275,11 +276,12 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
               title: "This Book Belongs To:",
               caption: "Add your name in every color you love most on the rainbow path!",
               tab: "printables" as const,
+              printableKind: "bookplate" as const,
             },
           ].map((plate) => (
             <button
               key={plate.title}
-              onClick={() => onNavigate(plate.tab)}
+              onClick={() => onNavigate(plate.tab, undefined, "printableKind" in plate ? plate.printableKind : undefined)}
               className="group overflow-hidden rounded-2xl border border-[#e3cba0] bg-[#fffdf7] p-2.5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-[#3f9cd8] hover:shadow-md"
             >
               <div className="overflow-hidden rounded-xl">
