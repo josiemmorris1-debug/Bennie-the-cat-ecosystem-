@@ -351,7 +351,7 @@ export const CHARACTERS: Character[] = [
     species: "Fish",
     group: "friend",
     relationship: "animal-friend",
-    homeLocationId: "LOC-039",
+    homeLocationId: "LOC-005",
     appearance: "Shimmering friendly pond fish with gentle fins.",
     personality: "Peaceful, curious, and welcoming.",
     emotionalRole: "Bennie's pond friend who appears in water-themed and calm-reflection stories.",
