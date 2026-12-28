@@ -17,19 +17,6 @@ interface StoryReaderProps {
   onShowOnAtlas: (storyId: string) => void;
 }
 
-const STORYBOOK_ART_PLATES = [
-  "/art/bennie-hello-friend.jpg",
-  "/art/bennie-bedroom-search.jpg",
-  "/art/bennie-big-feelings.jpg",
-  "/art/bennie-garden-friends.jpg",
-  "/art/bennie-sparkle-bear-hug.jpg",
-  "/art/bennie-woodland-tree-friends.jpg",
-  "/art/bennie-meadow-rainbow.jpg",
-  "/art/bennie-morning-joy.jpg",
-  "/art/bennie-rainbow-mural.jpg",
-  "/art/bennie-surprise-party.jpg",
-];
-
 export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReaderProps) {
   const [selectedBookId, setSelectedBookId] = useState<string>(
     initialStoryId ?? STORIES[0].id
@@ -188,27 +175,13 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
             <div className="mt-6 space-y-6">
               {/* Storybook Illustration Card */}
               <div
-                className="overflow-hidden rounded-3xl border border-[#e3cba0] p-3 text-center shadow-xs"
+                className="flex flex-col items-center justify-center rounded-3xl border border-[#e3cba0] p-8 text-center"
                 style={{ backgroundColor: `${book.coverColor}14` }}
               >
-                <div className="art-plate overflow-hidden rounded-2xl bg-[#fff9ec]">
-                  <img
-                    src={
-                      STORYBOOK_ART_PLATES[
-                        (STORIES.findIndex((s) => s.id === book.id) * 3 + pageIdx) %
-                          STORYBOOK_ART_PLATES.length
-                      ]
-                    }
-                    alt={currentPage.illustrationCaption}
-                    className="mx-auto max-h-72 w-full object-cover"
-                  />
-                </div>
-                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
-                  <span>{currentPage.illustrationEmoji}</span>
-                  <span>
-                    {currentPage.interiorArea ? `Interior Area: ${currentPage.interiorArea} · ` : ""}
-                    {currentPage.illustrationCaption}
-                  </span>
+                <div className="text-7xl">{currentPage.illustrationEmoji}</div>
+                <div className="mt-3 rounded-full bg-white/95 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
+                  {currentPage.interiorArea ? `Interior Area: ${currentPage.interiorArea} · ` : ""}
+                  {currentPage.illustrationCaption}
                 </div>
               </div>
 
