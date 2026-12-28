@@ -391,9 +391,16 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                           <button
                             key={opt}
                             onClick={() => {
+                              const alreadyRight = quizAnswers[qIdx] === q.correctIndex;
                               setQuizAnswers((prev) => ({ ...prev, [qIdx]: oIdx }));
-                              if (right) playSuccessChime();
-                              else playGentleTryAgain();
+                              if (right) {
+                                playSuccessChime();
+                                if (!alreadyRight) {
+                                  awardKidStar("story-explorer", 2);
+                                }
+                              } else {
+                                playGentleTryAgain();
+                              }
                             }}
                             className={`rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition ${
                               picked && right
