@@ -1,0 +1,236 @@
+import { useMemo, useState } from "react";
+import { LOCATION_BY_ID, PHONICS_CHALLENGES, STORIES } from "@bennie/canon";
+import { CheckCircle2, RotateCcw, Sparkles, Star, Volume2 } from "lucide-react";
+import { speakText } from "../utils/speech";
+import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
+
+const PHONETIC_TILE_SPEECH: Record<string, string> = {
+  b: "buh",
+  d: "duh",
+  k: "kuh",
+  l: "lll",
+  m: "mmm",
+  p: "puh",
+  r: "rrr",
+  s: "sss",
+  t: "tuh",
+  w: "wuh",
+  i: "ih",
+  oo: "uh",
+  ea: "eee",
+  ai: "ay",
+  ar: "ar",
+  igh: "eye",
+  sh: "shhh",
+  ch: "chuh",
+  th: "thhh",
+  ng: "ng",
+  st: "stuh",
+  tr: "truh",
+};
+
+export function PhonicsGames() {
+  const [challengeIdx, setChallengeIdx] = useState(0);
+  const [pickedTiles, setPickedTiles] = useState<string[]>([]);
+  const [status, setStatus] = useState<"playing" | "correct" | "retry">("playing");
+  const [stars, setStars] = useState(0);
+  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+
+  const challenge = PHONICS_CHALLENGES[challengeIdx];
+  const loc = LOCATION_BY_ID[challenge.locationId];
+
+  // Deterministic shuffled bank per challenge
+  const tileBank = useMemo(() => {
+    const all = [...challenge.tiles, ...challenge.distractors];
+    return all.sort((a, b) => a.localeCompare(b));
+  }, [challenge]);
+
+  const allSightWords = useMemo(
+    () => STORIES.flatMap((s) => s.sightWords),
+    []
+  );
+
+  const handleTilePick = (tile: string) => {
+    if (status === "correct") return;
+    const next = [...pickedTiles, tile];
+    setPickedTiles(next);
+
+    const built = next.join("");
+    if (built === challenge.targetWord) {
+      setStatus("correct");
+      playSuccessChime();
+      speakText(`Wonderful! ${challenge.targetWord}!`, { rate: 0.9 });
+      if (!completedIds.has(challenge.id)) {
+        setCompletedIds((prev) => new Set(prev).add(challenge.id));
+        setStars((s) => s + 1);
+      }
+    } else if (next.length >= challenge.tiles.length) {
+      setStatus("retry");
+      playGentleTryAgain();
+      speakText(PHONETIC_TILE_SPEECH[tile] ?? tile, { rate: 0.85 });
+    } else {
+      setStatus("playing");
+      speakText(PHONETIC_TILE_SPEECH[tile] ?? tile, { rate: 0.85 });
+    }
+  };
+
+  const resetChallenge = () => {
+    setPickedTiles([]);
+    setStatus("playing");
+  };
+
+  const nextChallenge = () => {
+    setChallengeIdx((i) => (i + 1) % PHONICS_CHALLENGES.length);
+    setPickedTiles([]);
+    setStatus("playing");
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-sm">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+            <Sparkles className="h-3.5 w-3.5" />
+            Whiskerly Woods Schoolhouse · Phonics &amp; Reading Games
+          </div>
+          <h1 className="mt-2 font-display text-2xl font-bold text-[#2b241d] sm:text-3xl">
+            Bennie&apos;s Word Builder
+          </h1>
+          <p className="mt-1 text-sm text-[#6b5d4d]">
+            Tap the phonics sound tiles in order to build words from across Whiskerly Woods!
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-amber-900">
+          <Star className="h-6 w-6 fill-amber-400 text-amber-500" />
+          <div>
+            <div className="font-display text-xl font-bold leading-none">
+              {stars} / {PHONICS_CHALLENGES.length}
+            </div>
+            <div className="text-xs font-bold">Reading Stars</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Word Builder Game Card */}
+      <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">
+            Word {challengeIdx + 1} of {PHONICS_CHALLENGES.length} · Pattern: {challenge.phonicsPattern}
+          </span>
+          {loc && (
+            <span className="text-xs font-bold text-[#6b5d4d]">
+              {loc.icon} Connected Location: {loc.id} {loc.name}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-5 text-center">
+          <p className="text-base font-bold text-[#4f4337]">{challenge.hint}</p>
+          <button
+            onClick={() => speakText(challenge.targetWord, { rate: 0.8 })}
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-blue-700"
+          >
+            <Volume2 className="h-4 w-4" />
+            Hear the Word
+          </button>
+
+          {/* Word Slots */}
+          <div className="mt-6 flex items-center justify-center gap-3">
+            {challenge.tiles.map((_, idx) => {
+              const filled = pickedTiles[idx];
+              return (
+                <div
+                  key={idx}
+                  className={`flex h-16 min-w-[68px] items-center justify-center rounded-2xl border-2 px-4 font-display text-3xl font-bold transition ${
+                    status === "correct"
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+                      : filled
+                        ? "border-blue-400 bg-blue-50 text-blue-900"
+                        : "border-dashed border-[#cbb89d] bg-[#fdf8ef] text-[#b4a18a]"
+                  }`}
+                >
+                  {filled ?? "?"}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Feedback */}
+          {status === "correct" && (
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-1.5 text-sm font-bold text-emerald-800">
+              <CheckCircle2 className="h-4 w-4" />
+              You built &ldquo;{challenge.targetWord}&rdquo;!
+            </div>
+          )}
+          {status === "retry" && (
+            <div className="mt-4 text-sm font-bold text-amber-700">
+              Almost! Tap Reset and listen to each sound again.
+            </div>
+          )}
+
+          {/* Tile Bank */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {tileBank.map((tile, i) => (
+              <button
+                key={`${tile}-${i}`}
+                onClick={() => handleTilePick(tile)}
+                disabled={status === "correct"}
+                className="rounded-2xl border-2 border-[#e3d4bc] bg-white px-6 py-3 font-display text-2xl font-bold text-[#2b241d] shadow-xs transition hover:-translate-y-0.5 hover:border-blue-400 hover:bg-blue-50 disabled:opacity-40"
+              >
+                {tile}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <button
+              onClick={resetChallenge}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-2 text-sm font-bold text-[#4f4337] hover:bg-[#f3eadb]"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Reset
+            </button>
+            <button
+              onClick={nextChallenge}
+              className="rounded-full bg-[#2b241d] px-5 py-2 text-sm font-bold text-white hover:bg-[#44392e]"
+            >
+              Next Word →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Sight Word Sound Wall */}
+      <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 shadow-sm">
+        <h2 className="font-display text-xl font-bold text-[#2b241d]">
+          Whiskerly Woods Sight-Word Sound Wall
+        </h2>
+        <p className="mt-1 text-sm text-[#6b5d4d]">
+          Tap any card to hear the word and practice its phonics chunks.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {allSightWords.map((sw) => (
+            <button
+              key={sw.word}
+              onClick={() => speakText(`${sw.word}. ${sw.example}`, { rate: 0.9 })}
+              className="rounded-2xl border border-[#e8dcc8] bg-[#fdfaf3] p-4 text-left transition hover:border-amber-400 hover:bg-amber-50"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-display text-xl font-bold text-[#2b241d]">
+                  {sw.word}
+                </span>
+                <Volume2 className="h-4 w-4 text-amber-700" />
+              </div>
+              <div className="mt-0.5 font-mono text-xs font-bold text-blue-700">
+                {sw.phonics}
+              </div>
+              <div className="mt-1.5 text-xs text-[#5c5042]">{sw.meaning}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
