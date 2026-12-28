@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ALL_LOCATIONS,
+  BENNIE_ANIMAL_FRIENDS_18,
   BENNIE_EMOTIONS_25,
   BENNIE_PROTECTED_IDENTITY,
+  BENNIE_SIBLINGS,
   CHARACTERS,
   CORE_RESIDENTIAL_RULE,
   EMOTIONAL_LEARNING_BIBLE_META,
   LOCATION_BY_ID,
   TRAILS,
+  WORLD_CREATURES,
   type EmotionalLearningEntry,
   type LocationBlock,
   type OwnerApprovalTask,
@@ -38,6 +41,9 @@ export function WorldBible() {
     }
   });
   const [blockFilter, setBlockFilter] = useState<LocationBlock | "all">("all");
+  const [characterFilter, setCharacterFilter] = useState<
+    "all" | "siblings" | "family" | "friends-18" | "guides"
+  >("all");
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -428,45 +434,138 @@ export function WorldBible() {
 
       {/* CHARACTERS SECTION */}
       {section === "characters" && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CHARACTERS.map((c) => {
-            const loc = c.homeLocationId
-              ? LOCATION_BY_ID[c.homeLocationId]
-              : c.workLocationId
-                ? LOCATION_BY_ID[c.workLocationId]
-                : null;
-            return (
-              <div
-                key={c.id}
-                className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs"
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className="rounded-full px-3 py-0.5 text-xs font-bold text-white"
-                    style={{ backgroundColor: c.color }}
-                  >
-                    {c.species} · {c.group.replace("-", " ")}
-                  </span>
-                  <span className="text-xs font-bold text-[#7c6b58]">
-                    {c.signatureItem}
-                  </span>
-                </div>
-                <h2 className="mt-2 font-display text-xl font-bold text-[#2b241d]">
-                  {c.name}
-                </h2>
-                <div className="text-xs font-bold text-blue-700">{c.role}</div>
-                <p className="mt-2 text-sm text-[#4f4337]">{c.personality}</p>
-                <div className="mt-3 rounded-xl bg-[#f7f1e5] p-2.5 text-xs text-[#4f4337]">
-                  <strong>Reading Trait:</strong> {c.readingTrait}
-                </div>
-                {loc && (
-                  <div className="mt-2 text-xs font-bold text-emerald-800">
-                    {loc.icon} {loc.id} — {loc.name}
+        <div className="space-y-6">
+          {/* Character Filter Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-4 shadow-2xs">
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: "all" as const, label: `All Characters (${CHARACTERS.length})` },
+                { id: "siblings" as const, label: `4 Siblings (${BENNIE_SIBLINGS.length})` },
+                {
+                  id: "family" as const,
+                  label: `All Family (${CHARACTERS.filter((c) => c.group === "family").length})`,
+                },
+                {
+                  id: "friends-18" as const,
+                  label: `18 Animal Friends (${BENNIE_ANIMAL_FRIENDS_18.length})`,
+                },
+                {
+                  id: "guides" as const,
+                  label: `Village Guides (${CHARACTERS.filter((c) => c.group === "village-guide").length})`,
+                },
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  onClick={() => setCharacterFilter(pill.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                    characterFilter === pill.id
+                      ? "bg-[#3f9cd8] text-white shadow-xs"
+                      : "bg-[#f6ead3] text-[#5c3d24] hover:bg-[#ecd8b4]"
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+            <div className="text-xs font-bold text-[#7c5f43]">
+              Canonical Character Bible · Siblings, 18 Friends &amp; World Creatures
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {CHARACTERS.filter((c) => {
+              if (characterFilter === "siblings") return c.relationship === "sibling";
+              if (characterFilter === "family") return c.group === "family";
+              if (characterFilter === "friends-18") return c.relationship === "animal-friend";
+              if (characterFilter === "guides") return c.group === "village-guide";
+              return true;
+            }).map((c) => {
+              const loc = c.homeLocationId
+                ? LOCATION_BY_ID[c.homeLocationId]
+                : c.workLocationId
+                  ? LOCATION_BY_ID[c.workLocationId]
+                  : null;
+              return (
+                <div
+                  key={c.id}
+                  className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className="rounded-full px-3 py-0.5 text-xs font-bold text-white"
+                      style={{ backgroundColor: c.color }}
+                    >
+                      {c.species} ·{" "}
+                      {c.relationship === "sibling"
+                        ? "Sibling"
+                        : c.relationship === "animal-friend"
+                          ? "Animal Friend"
+                          : c.group.replace("-", " ")}
+                    </span>
+                    <span className="text-xs font-bold text-[#7c6b58]">
+                      {c.signatureItem}
+                    </span>
                   </div>
-                )}
+                  <h2 className="mt-2 font-display text-xl font-bold text-[#2b241d]">
+                    {c.name}
+                  </h2>
+                  <div className="text-xs font-bold text-blue-700">{c.role}</div>
+                  {c.appearance && (
+                    <p className="mt-2 rounded-xl bg-[#fff6e3] px-3 py-2 text-xs leading-relaxed text-[#5c3d24]">
+                      <strong>Appearance:</strong> {c.appearance}
+                    </p>
+                  )}
+                  <p className="mt-2 text-sm text-[#4f4337]">{c.personality}</p>
+                  {c.emotionalRole && (
+                    <p className="mt-1.5 text-xs font-semibold text-[#8c4b23]">
+                      <strong>Emotional Role:</strong> {c.emotionalRole}
+                    </p>
+                  )}
+                  <div className="mt-3 rounded-xl bg-[#f7f1e5] p-2.5 text-xs text-[#4f4337]">
+                    <strong>Reading Trait:</strong> {c.readingTrait}
+                  </div>
+                  {loc && (
+                    <div className="mt-2 text-xs font-bold text-emerald-800">
+                      {loc.icon} {loc.id} — {loc.name}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Bonus: World Creatures (Background Scenes) */}
+          <div className="rounded-3xl border border-[#d6e2d7] bg-gradient-to-r from-[#eff7f1] via-[#fffdf7] to-[#fff6dc] p-5 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                  Bonus · Background Watercolor Scenes
+                </div>
+                <h3 className="mt-0.5 font-display text-xl font-bold text-[#3d2817]">
+                  Whiskerly Woods World Creatures ({WORLD_CREATURES.length})
+                </h3>
               </div>
-            );
-          })}
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {WORLD_CREATURES.map((creature) => (
+                <div
+                  key={creature.id}
+                  className="rounded-2xl border border-[#e3d4bc] bg-white/95 p-4"
+                >
+                  <div className="text-2xl">{creature.icon}</div>
+                  <div className="mt-1 font-display text-base font-bold text-[#3d2817]">
+                    {creature.name}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#5c3d24]">
+                    {creature.description}
+                  </p>
+                  <p className="mt-2 text-[11px] font-semibold text-emerald-800">
+                    {creature.sceneRole}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
