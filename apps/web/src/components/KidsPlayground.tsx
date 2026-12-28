@@ -467,9 +467,14 @@ export function KidsPlayground() {
         </div>
       )}
 
-      {/* 2. ON-SCREEN WATERCOLOR COLORING PAD */}
-      {subTab === "coloring" && (
-        <div className="space-y-4 rounded-3xl border border-[#e3cba0] bg-[#fffdf7] p-6 shadow-xs">
+      {/* 2. ON-SCREEN WATERCOLOR COLORING PAD (kept mounted so switching activities preserves painting) */}
+      <div
+        className={
+          subTab === "coloring"
+            ? "space-y-4 rounded-3xl border border-[#e3cba0] bg-[#fffdf7] p-6 shadow-xs"
+            : "hidden"
+        }
+      >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-2xl font-bold text-[#3d2817]">
@@ -571,7 +576,6 @@ export function KidsPlayground() {
             />
           </div>
         </div>
-      )}
 
       {/* 3. WHISKERLY WOODS CHARACTER MEMORY MATCH */}
       {subTab === "memory" && (
