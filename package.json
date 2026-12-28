@@ -1,0 +1,13 @@
+{
+  "name": "bennie-the-cat-ecosystem",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bennie the Cat — Whiskerly Woods World Atlas, Canon Registry, Learning-to-Read App, Sing With Bennie, and Printables Studio",
+  "scripts": {
+    "dev": "pnpm --filter @bennie/web dev",
+    "build": "pnpm --filter @bennie/canon build && pnpm --filter @bennie/web build",
+    "test": "pnpm --filter @bennie/canon test",
+    "typecheck": "pnpm --filter @bennie/canon typecheck && pnpm --filter @bennie/web typecheck"
+  },
+  "packageManager": "pnpm@10.11.0"
+}

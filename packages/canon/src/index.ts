@@ -1,0 +1,84 @@
+export * from "./types";
+export { CORE_LOCATIONS } from "./locations-core";
+export { EXPANSION_II_LOCATIONS } from "./locations-expansion";
+export {
+  CORE_RESIDENTIAL_RULE,
+  RESIDENTIAL_ESTATE_LOCATIONS,
+} from "./locations-estates";
+export { CHARACTERS } from "./characters";
+export { TRAILS } from "./trails";
+export { STORIES } from "./stories";
+export { PHONICS_CHALLENGES, SING_WITH_BENNIE_SONGS } from "./phonics";
+
+import { CORE_LOCATIONS } from "./locations-core";
+import { EXPANSION_II_LOCATIONS } from "./locations-expansion";
+import { RESIDENTIAL_ESTATE_LOCATIONS } from "./locations-estates";
+import type { DistrictId, WorldLocation } from "./types";
+
+export const ALL_LOCATIONS: WorldLocation[] = [
+  ...CORE_LOCATIONS,
+  ...EXPANSION_II_LOCATIONS,
+  ...RESIDENTIAL_ESTATE_LOCATIONS,
+];
+
+export const LOCATION_BY_ID: Record<string, WorldLocation> = Object.fromEntries(
+  ALL_LOCATIONS.map((loc) => [loc.id, loc])
+);
+
+export const DISTRICTS: Array<{
+  id: DistrictId;
+  label: string;
+  color: string;
+  bgTint: string;
+  description: string;
+}> = [
+  {
+    id: "village-center",
+    label: "Village Center",
+    color: "#d97706",
+    bgTint: "#fef3c7",
+    description: "Friendship Square, Great Oak Library, civic halls, cafés, and village shops.",
+  },
+  {
+    id: "school-cultural",
+    label: "School & Cultural District",
+    color: "#7c3aed",
+    bgTint: "#ede9fe",
+    description: "Whiskerly Woods Schoolhouse, Music House, Art Cottage, and Acorn Park.",
+  },
+  {
+    id: "bluebell-hollow",
+    label: "Bluebell Hollow",
+    color: "#2563eb",
+    bgTint: "#dbeafe",
+    description: "Health Cottage, Petal's Garden Shop, Button's Sewing Cottage, Bumble's Honey Shop, and Silverbrook Stream.",
+  },
+  {
+    id: "blue-bow-woods",
+    label: "Blue Bow Woods",
+    color: "#059669",
+    bgTint: "#d1fae5",
+    description: "Ancient forest home to the Wishing Tree, Crystal Caves, Enchanted Grove, Sunbeam Meadow, and Moonlight Lake.",
+  },
+  {
+    id: "starview-mountains",
+    label: "Starview Mountains",
+    color: "#4f46e5",
+    bgTint: "#e0e7ff",
+    description: "Whisper Falls, Starview Lookout, mountain ridges, and Camping Meadow.",
+  },
+  {
+    id: "coastal-shore",
+    label: "Coastal Shore",
+    color: "#ea580c",
+    bgTint: "#ffedd5",
+    description: "Sunset Beach, Seashell Trail, and Lighthouse Point.",
+  },
+  {
+    id: "residential-estates",
+    label: "Residential Estates",
+    color: "#15803d",
+    bgTint: "#dcfce7",
+    description: "Spacious, individually designed character estates separated by woodland, meadows, and streams.",
+  },
+];
