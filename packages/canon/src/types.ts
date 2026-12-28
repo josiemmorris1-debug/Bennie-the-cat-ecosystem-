@@ -231,6 +231,8 @@ export interface OwnerApprovalTask {
   summary: string;
   status: "pending" | "approved" | "revision-requested";
   bookNumber?: number;
+  options?: string[];
+  selectedOption?: string;
 }
 
 export type ProductFormat =

@@ -34,7 +34,15 @@ const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
 
 function mergeQueueWithDefaults(saved: OwnerApprovalTask[]): OwnerApprovalTask[] {
   const byId = new Map(saved.map((item) => [item.id, item]));
-  return INITIAL_OWNER_APPROVAL_QUEUE.map((def) => byId.get(def.id) ?? def);
+  return INITIAL_OWNER_APPROVAL_QUEUE.map((def) => {
+    const existing = byId.get(def.id);
+    if (!existing) return def;
+    return {
+      ...def,
+      status: existing.status,
+      selectedOption: existing.selectedOption ?? def.selectedOption,
+    };
+  });
 }
 
 const TIER_STYLES: Record<ApprovalTier, { badge: string; border: string; bg: string }> = {
@@ -128,17 +136,6 @@ export function MasterStudio() {
     }
   };
 
-  const readLatestQueue = (): OwnerApprovalTask[] => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY_QUEUE);
-      return saved
-        ? mergeQueueWithDefaults(JSON.parse(saved) as OwnerApprovalTask[])
-        : INITIAL_OWNER_APPROVAL_QUEUE;
-    } catch {
-      return INITIAL_OWNER_APPROVAL_QUEUE;
-    }
-  };
-
   const persistBookOverrides = (next: Record<number, BookApprovalStatus>) => {
     setBookStatusOverrides(next);
     try {
@@ -190,28 +187,37 @@ export function MasterStudio() {
   }, [mergedBooks, selectedVolume, statusFilter, search]);
 
   const setBookStatus = (bookNumber: number, status: BookApprovalStatus) => {
-    const latest = readLatestBookOverrides();
-    persistBookOverrides({ ...latest, [bookNumber]: status });
+    const base = { ...readLatestBookOverrides(), ...bookStatusOverrides };
+    persistBookOverrides({ ...base, [bookNumber]: status });
   };
 
   const updateTaskStatus = (taskId: string, status: OwnerApprovalTask["status"]) => {
-    const latestQueue = readLatestQueue();
-    const nextQueue = latestQueue.map((item) =>
+    const nextQueue = approvalQueue.map((item) =>
       item.id === taskId ? { ...item, status } : item
     );
     persistQueue(nextQueue);
 
-    // Sync batch title approval task APR-002 (Books 011–100) with the book registry
+    // Sync batch title approval task APR-002 (Books 011–100) without clobbering in-production or individual statuses
     if (taskId === "APR-002" && (status === "approved" || status === "revision-requested")) {
-      const latestBooks = readLatestBookOverrides();
+      const baseBooks = { ...readLatestBookOverrides(), ...bookStatusOverrides };
       const targetBookStatus: BookApprovalStatus =
         status === "approved" ? "approved" : "needs-revision";
-      const updatedBooks = { ...latestBooks };
+      const updatedBooks = { ...baseBooks };
       for (let num = 11; num <= 100; num++) {
-        updatedBooks[num] = targetBookStatus;
+        const current = updatedBooks[num] ?? "proposed";
+        if (current === "proposed") {
+          updatedBooks[num] = targetBookStatus;
+        }
       }
       persistBookOverrides(updatedBooks);
     }
+  };
+
+  const updateTaskOption = (taskId: string, selectedOption: string) => {
+    const nextQueue = approvalQueue.map((item) =>
+      item.id === taskId ? { ...item, selectedOption } : item
+    );
+    persistQueue(nextQueue);
   };
 
   const resetStudioData = () => {
@@ -705,6 +711,24 @@ export function MasterStudio() {
                         {task.title}
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-[#574a3c]">{task.summary}</p>
+                      {task.options && task.options.length > 0 && (
+                        <label className="mt-2.5 block max-w-md">
+                          <span className="text-[11px] font-extrabold text-[#574a3c]">
+                            Recorded Production Choice:
+                          </span>
+                          <select
+                            value={task.selectedOption ?? task.options[0]}
+                            onChange={(e) => updateTaskOption(task.id, e.target.value)}
+                            className="mt-1 w-full rounded-xl border border-[#dfd2bc] bg-[#faf5eb] px-3 py-1.5 text-xs font-bold text-[#2b241d]"
+                          >
+                            {task.options.map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
@@ -743,7 +767,11 @@ export function MasterStudio() {
         </div>
       )}
       {/* TAB 5: BENNIE AUTONOMOUS ORDER ENGINE (BENNIE-AOE-001) */}
-      {tab === "aoe" && <OrderEnginePanel />}
+      {tab === "aoe" && (
+        <OrderEnginePanel
+          approvedBooks={mergedBooks.filter((b) => b.status === "approved")}
+        />
+      )}
     </div>
   );
 }

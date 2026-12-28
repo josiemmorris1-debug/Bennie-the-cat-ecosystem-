@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   AOE_META,
-  BOOK_REGISTRY_250,
+  BOOK_VOLUMES,
   COMMERCE_AI_AGENTS,
   CUSTOMER_JOURNEY_STEPS,
   ILLUSTRATIVE_CEO_DAILY_SNAPSHOT,
@@ -10,6 +10,7 @@ import {
   POD_PROVIDERS,
   STORE_PRODUCT_EDITIONS,
   calculateOrderEconomics,
+  type BookPlanEntry,
 } from "@bennie/canon";
 import {
   Bot,
@@ -22,12 +23,11 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-export function OrderEnginePanel() {
-  const approvedBooks = useMemo(
-    () => BOOK_REGISTRY_250.slice(0, 10),
-    []
-  );
+interface OrderEnginePanelProps {
+  approvedBooks: BookPlanEntry[];
+}
 
+export function OrderEnginePanel({ approvedBooks }: OrderEnginePanelProps) {
   // Interactive Profit Calculator state (defaults to $14.99 / $8.25 / $6.74 / 45.0%)
   const [sellingPrice, setSellingPrice] = useState(14.99);
   const [printingCost, setPrintingCost] = useState(4.1);
@@ -35,16 +35,24 @@ export function OrderEnginePanel() {
   const [processingFees, setProcessingFees] = useState(1.0);
 
   // Interactive Customer Assistant simulator state
-  const [selectedBookNum, setSelectedBookNum] = useState(1);
+  const [selectedBookNum, setSelectedBookNum] = useState(approvedBooks[0]?.bookNumber ?? 1);
+  const [selectedVolumeNum, setSelectedVolumeNum] = useState(1);
   const [selectedEditionId, setSelectedEditionId] = useState(STORE_PRODUCT_EDITIONS[0].id);
   const [simulatedOrders, setSimulatedOrders] = useState<
-    Array<{ id: string; bookTitle: string; editionLabel: string; price: number; expenses: number; contribution: number; instant: boolean }>
+    Array<{ id: string; itemLabel: string; editionLabel: string; price: number; expenses: number; contribution: number; instant: boolean }>
   >([]);
 
   const selectedBook =
-    approvedBooks.find((b) => b.bookNumber === selectedBookNum) ?? approvedBooks[0];
+    approvedBooks.find((b) => b.bookNumber === selectedBookNum) ?? approvedBooks[0] ?? null;
+  const selectedVolume =
+    BOOK_VOLUMES.find((v) => v.volumeNumber === selectedVolumeNum) ?? BOOK_VOLUMES[0];
   const selectedEdition =
     STORE_PRODUCT_EDITIONS.find((e) => e.id === selectedEditionId) ?? STORE_PRODUCT_EDITIONS[0];
+  const isVolumeOrder = selectedEdition.format === "book-volume";
+  const volumeApprovedCount = useMemo(
+    () => approvedBooks.filter((b) => b.volumeNumber === selectedVolume.volumeNumber).length,
+    [approvedBooks, selectedVolume.volumeNumber]
+  );
 
   const calc = useMemo(
     () => calculateOrderEconomics(sellingPrice, printingCost, shippingCost, processingFees),
@@ -91,11 +99,15 @@ export function OrderEnginePanel() {
   };
 
   const simulateOrder = () => {
+    if (!isVolumeOrder && !selectedBook) return;
     const orderId = `AOE-${String(1001 + simulatedOrders.length)}`;
+    const itemLabel = isVolumeOrder
+      ? `Volume ${selectedVolume.volumeNumber}: ${selectedVolume.theme} (Books ${selectedVolume.bookRange})`
+      : selectedBook!.title;
     setSimulatedOrders((prev) => [
       {
         id: orderId,
-        bookTitle: selectedBook.title,
+        itemLabel,
         editionLabel: selectedEdition.label,
         price: selectedEditionEcon.sellingPrice,
         expenses: selectedEditionEcon.directExpenses,
@@ -163,7 +175,7 @@ export function OrderEnginePanel() {
           </p>
 
           <div className="flex flex-wrap gap-1.5">
-            {STORE_PRODUCT_EDITIONS.slice(0, 5).map((ed) => (
+            {STORE_PRODUCT_EDITIONS.map((ed) => (
               <button
                 key={ed.id}
                 onClick={() => loadEditionIntoCalculator(ed.id)}
@@ -229,20 +241,44 @@ export function OrderEnginePanel() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-xs font-bold text-[#574a3c]">Requested Approved Book</span>
-              <select
-                value={selectedBookNum}
-                onChange={(e) => setSelectedBookNum(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-[#dfd2bc] bg-white px-3 py-2 text-xs font-bold text-[#2b241d]"
-              >
-                {approvedBooks.map((b) => (
-                  <option key={b.bookNumber} value={b.bookNumber}>
-                    BOOK {String(b.bookNumber).padStart(3, "0")}: {b.title}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {isVolumeOrder ? (
+              <label className="block">
+                <span className="text-xs font-bold text-[#574a3c]">Requested 25-Book Volume</span>
+                <select
+                  value={selectedVolumeNum}
+                  onChange={(e) => setSelectedVolumeNum(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-[#dfd2bc] bg-white px-3 py-2 text-xs font-bold text-[#2b241d]"
+                >
+                  {BOOK_VOLUMES.map((v) => (
+                    <option key={v.volumeNumber} value={v.volumeNumber}>
+                      Vol {v.volumeNumber} ({v.bookRange}): {v.theme}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label className="block">
+                <span className="text-xs font-bold text-[#574a3c]">
+                  Requested Approved Book ({approvedBooks.length} Approved)
+                </span>
+                <select
+                  value={selectedBook?.bookNumber ?? ""}
+                  onChange={(e) => setSelectedBookNum(Number(e.target.value))}
+                  disabled={approvedBooks.length === 0}
+                  className="mt-1 w-full rounded-xl border border-[#dfd2bc] bg-white px-3 py-2 text-xs font-bold text-[#2b241d] disabled:opacity-50"
+                >
+                  {approvedBooks.length === 0 ? (
+                    <option value="">No approved books in registry</option>
+                  ) : (
+                    approvedBooks.map((b) => (
+                      <option key={b.bookNumber} value={b.bookNumber}>
+                        BOOK {String(b.bookNumber).padStart(3, "0")}: {b.title}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </label>
+            )}
             <label className="block">
               <span className="text-xs font-bold text-[#574a3c]">Product Format</span>
               <select
@@ -262,20 +298,40 @@ export function OrderEnginePanel() {
           {/* Conversational Preview */}
           <div className="space-y-2 rounded-2xl border border-[#ebe0ce] bg-[#faf5eb] p-4 text-xs">
             <div className="rounded-xl bg-white p-2.5 text-[#2b241d]">
-              <strong>Customer:</strong> Hi! I would like to buy <em>{selectedBook.title}</em> in{" "}
-              <strong>{selectedEdition.label}</strong> format.
+              <strong>Customer:</strong> Hi! I would like to buy{" "}
+              <em>
+                {isVolumeOrder
+                  ? `Volume ${selectedVolume.volumeNumber}: ${selectedVolume.theme} (Books ${selectedVolume.bookRange})`
+                  : (selectedBook?.title ?? "a Bennie book")}
+              </em>{" "}
+              in <strong>{selectedEdition.label}</strong> format.
             </div>
             <div className="rounded-xl bg-blue-600 p-2.5 text-white">
-              <strong>Bennie AI:</strong> Bennie Keeper verified approved edition BOOK{" "}
-              {String(selectedBook.bookNumber).padStart(3, "0")} and Sales AI confirmed the sample
-              catalog price of <strong>${selectedEdition.samplePriceUsd.toFixed(2)}</strong>.
+              <strong>Bennie AI:</strong>{" "}
+              {isVolumeOrder ? (
+                <>
+                  Bennie Keeper checked Volume {selectedVolume.volumeNumber} (
+                  {volumeApprovedCount}/25 books approved) and Sales AI confirmed the sample
+                  collection price of <strong>${selectedEdition.samplePriceUsd.toFixed(2)}</strong>.
+                </>
+              ) : selectedBook ? (
+                <>
+                  Bennie Keeper verified approved edition BOOK{" "}
+                  {String(selectedBook.bookNumber).padStart(3, "0")} and Sales AI confirmed the
+                  sample catalog price of{" "}
+                  <strong>${selectedEdition.samplePriceUsd.toFixed(2)}</strong>.
+                </>
+              ) : (
+                <>No approved book edition is currently available in the registry.</>
+              )}{" "}
               Automated action: <em>{selectedEdition.automatedAction}</em>.
             </div>
           </div>
 
           <button
             onClick={simulateOrder}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700"
+            disabled={!isVolumeOrder && !selectedBook}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50"
           >
             <TrendingUp className="h-4 w-4" />
             Simulate Authorized Order (+${selectedEditionEcon.sellingPrice.toFixed(2)} Gross / +$
@@ -291,7 +347,7 @@ export function OrderEnginePanel() {
                 >
                   <span className="inline-flex items-center gap-1.5 font-bold">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    {o.id} · {o.bookTitle} ({o.editionLabel.split(" (")[0]})
+                    {o.id} · {o.itemLabel} ({o.editionLabel.split(" (")[0]})
                   </span>
                   <span className="font-mono font-bold">+${o.contribution.toFixed(2)}</span>
                 </div>
