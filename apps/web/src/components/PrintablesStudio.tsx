@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LOCATION_BY_ID, STORIES } from "@bennie/canon";
+import { ALL_LOCATIONS, LOCATION_BY_ID, STORIES, TRAILS } from "@bennie/canon";
 import { Printer } from "lucide-react";
 
 type PrintableKind = "story-map" | "flashcards" | "passport";
@@ -82,6 +82,90 @@ export function PrintablesStudio() {
               </h2>
             </div>
             <div className="text-4xl">{book.coverEmoji}</div>
+          </div>
+
+          {/* Printable Back-of-Book Whiskerly Woods Map */}
+          <div className="mt-5 overflow-hidden rounded-2xl border border-[#d9cab3] bg-[#f7faf2]">
+            <svg
+              viewBox="0 0 1200 800"
+              className="h-auto w-full"
+              role="img"
+              aria-label={`Printable back-of-book map for ${book.title}`}
+            >
+              <rect width="1200" height="800" fill="#f5faee" />
+              <ellipse cx="785" cy="205" rx="58" ry="34" fill="#bae6fd" stroke="#38bdf8" strokeWidth="2" />
+              <path
+                d="M 0,680 Q 160,695 270,735 T 430,800 L 0,800 Z"
+                fill="#93c5fd"
+                opacity="0.7"
+              />
+              {/* Fixed trails (quiet) */}
+              {TRAILS.map((trail) => (
+                <polyline
+                  key={trail.id}
+                  points={trail.points.map((p) => `${p.x},${p.y}`).join(" ")}
+                  fill="none"
+                  stroke="#b59d7d"
+                  strokeWidth="3"
+                  strokeDasharray="6 6"
+                  opacity="0.45"
+                />
+              ))}
+              {/* Highlighted story route */}
+              <polyline
+                points={book.geography.travelRoutePoints.map((p) => `${p.x},${p.y}`).join(" ")}
+                fill="none"
+                stroke="#2563eb"
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {/* All 50 fixed locations (quieter unless featured) */}
+              {ALL_LOCATIONS.map((loc) => {
+                const isStart = book.geography.startingLocationId === loc.id;
+                const isPrimary = book.geography.primaryLocationId === loc.id;
+                const featured = isStart || isPrimary;
+                return (
+                  <g
+                    key={loc.id}
+                    transform={`translate(${loc.coords.x}, ${loc.coords.y})`}
+                    opacity={featured ? 1 : 0.35}
+                  >
+                    <circle
+                      r={isPrimary ? 22 : isStart ? 19 : 9}
+                      fill={isPrimary ? "#f59e0b" : isStart ? "#2563eb" : "#ffffff"}
+                      stroke={isPrimary ? "#b45309" : isStart ? "#1d4ed8" : "#8c7559"}
+                      strokeWidth={featured ? 3 : 1.5}
+                    />
+                    {featured && (
+                      <>
+                        <text textAnchor="middle" dominantBaseline="central" fontSize="16">
+                          {isPrimary ? "★" : "🎀"}
+                        </text>
+                        <rect
+                          x={-Math.max(54, loc.name.length * 3.8)}
+                          y="24"
+                          width={Math.max(108, loc.name.length * 7.6)}
+                          height="20"
+                          rx="10"
+                          fill="#1e3a8a"
+                        />
+                        <text
+                          y="34"
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fill="#ffffff"
+                          fontSize="11.5"
+                          fontWeight="700"
+                        >
+                          {loc.name}
+                        </text>
+                      </>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
           </div>
 
           <div className="mt-6 grid gap-6 md:grid-cols-2">
