@@ -252,7 +252,15 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
                 strokeWidth="1.5"
                 strokeDasharray="8 6"
               />
-              <text x="905" y="105" fill="#15803d" fontSize="14" fontWeight="800" opacity="0.8">
+              <text
+                x="1160"
+                y="112"
+                textAnchor="end"
+                fill="#15803d"
+                fontSize="13.5"
+                fontWeight="800"
+                opacity="0.8"
+              >
                 RESIDENTIAL ESTATES (SPACIOUS WOODLAND)
               </text>
 
