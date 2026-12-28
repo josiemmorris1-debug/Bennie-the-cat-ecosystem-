@@ -1,29 +1,38 @@
 import { describe, expect, it } from "vitest";
 import {
+  AI_APPROVAL_TIERS,
   ALL_LOCATIONS,
+  BENNIE_BUILDER_AI_AGENTS,
+  BENNIE_PROTECTED_IDENTITY,
+  BOOK_REGISTRY_250,
+  BOOK_VOLUMES,
   CHARACTERS,
   CORE_LOCATIONS,
   CORE_RESIDENTIAL_RULE,
   EXPANSION_II_LOCATIONS,
+  INITIAL_OWNER_APPROVAL_QUEUE,
   LOCATION_BY_ID,
   PHONICS_CHALLENGES,
   RESIDENTIAL_ESTATE_LOCATIONS,
   SING_WITH_BENNIE_SONGS,
+  STANDARD_BOOK_FORMAT_24P,
   STORIES,
   TRAILS,
+  TRANSIT_LOCATIONS,
 } from "./index";
 
 describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
-  it("contains continuous location IDs LOC-001 through LOC-050 with no duplicates", () => {
+  it("contains continuous location IDs LOC-001 through LOC-052 with no duplicates", () => {
     expect(CORE_LOCATIONS).toHaveLength(13);
     expect(EXPANSION_II_LOCATIONS).toHaveLength(27);
     expect(RESIDENTIAL_ESTATE_LOCATIONS).toHaveLength(10);
-    expect(ALL_LOCATIONS).toHaveLength(50);
+    expect(TRANSIT_LOCATIONS).toHaveLength(2);
+    expect(ALL_LOCATIONS).toHaveLength(52);
 
     const ids = ALL_LOCATIONS.map((l) => l.id);
-    expect(new Set(ids).size).toBe(50);
+    expect(new Set(ids).size).toBe(52);
 
-    for (let i = 1; i <= 50; i++) {
+    for (let i = 1; i <= 52; i++) {
       const expected = `LOC-${String(i).padStart(3, "0")}`;
       expect(LOCATION_BY_ID[expected]).toBeDefined();
     }
@@ -56,6 +65,52 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
         expect(dist).toBeGreaterThanOrEqual(55);
       }
+    }
+  });
+
+  it("protects Bennie's character identity and Magical Blue Bow System (BENNIE-ARCH-002)", () => {
+    expect(BENNIE_PROTECTED_IDENTITY.pronouns).toBe("she/her");
+    expect(BENNIE_PROTECTED_IDENTITY.species.toLowerCase()).toContain("black tuxedo cat");
+    expect(BENNIE_PROTECTED_IDENTITY.protectedTraits).toContain("Gold pendant necklace");
+    expect(BENNIE_PROTECTED_IDENTITY.protectedTraits).toContain("One centered, sparkly blue bow");
+    expect(BENNIE_PROTECTED_IDENTITY.magicalBlueBowSystem).toHaveLength(7);
+
+    // Ensure all 28 named characters from the Ecosystem Review + 9 village guides are registered
+    expect(CHARACTERS.length).toBe(37);
+    const names = new Set(CHARACTERS.map((c) => c.name));
+    for (const requiredName of [
+      "Bennie", "Brucie", "Bear", "Phineas", "Casper", "Sandy",
+      "Mama Bella", "Papa Benjamin", "Grandma Mae", "Grandpa Theo",
+      "Maple", "Sunny", "Hazel", "Bluebell", "Pip", "Dottie",
+      "Fern", "Willow", "Ollie", "Coral", "Luna", "Peanut",
+      "Clover", "Rusty", "Ember", "Tilly", "River", "Rico",
+    ]) {
+      expect(names.has(requiredName)).toBe(true);
+    }
+  });
+
+  it("validates the 250-book 10-volume publishing registry, 24-page format, and AI approval system", () => {
+    expect(BOOK_VOLUMES).toHaveLength(10);
+    expect(BOOK_REGISTRY_250).toHaveLength(250);
+
+    const totalPages = STANDARD_BOOK_FORMAT_24P.reduce((sum, s) => sum + s.pageCount, 0);
+    expect(totalPages).toBe(24);
+
+    // Books 001-010 are approved
+    for (let i = 0; i < 10; i++) {
+      expect(BOOK_REGISTRY_250[i].bookNumber).toBe(i + 1);
+      expect(BOOK_REGISTRY_250[i].status).toBe("approved");
+    }
+    expect(BOOK_REGISTRY_250[0].title).toBe("Bennie and the Lost Toy");
+    expect(BOOK_REGISTRY_250[0].revisionNote).toContain("ball or little bear");
+
+    // 7 Bennie Builder AI agents and 3 GREEN/YELLOW/RED approval tiers
+    expect(BENNIE_BUILDER_AI_AGENTS).toHaveLength(7);
+    expect(AI_APPROVAL_TIERS.map((t) => t.tier)).toEqual(["GREEN", "YELLOW", "RED"]);
+
+    const agentIds = new Set(BENNIE_BUILDER_AI_AGENTS.map((a) => a.id));
+    for (const task of INITIAL_OWNER_APPROVAL_QUEUE) {
+      expect(agentIds.has(task.agentId)).toBe(true);
     }
   });
 

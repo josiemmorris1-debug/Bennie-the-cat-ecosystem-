@@ -261,10 +261,10 @@ export const RESIDENTIAL_ESTATE_LOCATIONS: WorldLocation[] = [
       privateGarden: "Climbing pink roses, chamomile lawn, and heritage pear trees",
       woodlandSection: "Sweet-chestnut and beech woodland below the hill",
       privatePath: "Brick-edged garden lane curving up Rosehill Slope",
-      mainTrailConnection: "Joins Acorn Trail near Whiskerly Train Stop",
+      mainTrailConnection: "Joins Acorn Trail near Whiskerly Rails Station",
       outdoorMeetingLocation: "Rose Trellis Veranda tea table",
       activityArea: "Grandpa Theo's storytelling bench and sundial lawn",
-      nearbyLandmarks: ["Whiskerly Train Stop", "Phineas's Willow Bend Cottage"],
+      nearbyLandmarks: ["Whiskerly Rails Station", "Phineas's Willow Bend Cottage"],
       continuityRestrictions: [
         "Always positioned on a gentle rise with a view toward Village Center",
         "Climbing roses remain a signature feature in every season",
@@ -303,7 +303,7 @@ export const RESIDENTIAL_ESTATE_LOCATIONS: WorldLocation[] = [
       mainTrailConnection: "Connects south-west toward Seashell Trail",
       outdoorMeetingLocation: "Letter-Writing Gazebo",
       activityArea: "Outdoor postcard painting and kite-flying launch hill",
-      nearbyLandmarks: ["Whiskerly Train Stop", "Grandma Mae & Grandpa Theo's Rosehill Manor"],
+      nearbyLandmarks: ["Whiskerly Rails Station", "Grandma Mae & Grandpa Theo's Rosehill Manor"],
       continuityRestrictions: [
         "Surrounded by open meadow grasses rather than dense suburban fencing",
       ],

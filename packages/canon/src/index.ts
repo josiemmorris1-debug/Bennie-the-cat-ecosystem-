@@ -5,20 +5,32 @@ export {
   CORE_RESIDENTIAL_RULE,
   RESIDENTIAL_ESTATE_LOCATIONS,
 } from "./locations-estates";
-export { CHARACTERS } from "./characters";
+export { TRANSIT_LOCATIONS } from "./locations-transit";
+export { BENNIE_PROTECTED_IDENTITY, CHARACTERS } from "./characters";
 export { TRAILS } from "./trails";
 export { STORIES } from "./stories";
 export { PHONICS_CHALLENGES, SING_WITH_BENNIE_SONGS } from "./phonics";
+export {
+  AI_APPROVAL_TIERS,
+  BENNIE_BUILDER_AI_AGENTS,
+  BOOK_REGISTRY_250,
+  BOOK_VOLUMES,
+  ECOSYSTEM_META,
+  INITIAL_OWNER_APPROVAL_QUEUE,
+  STANDARD_BOOK_FORMAT_24P,
+} from "./publishing";
 
 import { CORE_LOCATIONS } from "./locations-core";
 import { EXPANSION_II_LOCATIONS } from "./locations-expansion";
 import { RESIDENTIAL_ESTATE_LOCATIONS } from "./locations-estates";
+import { TRANSIT_LOCATIONS } from "./locations-transit";
 import type { DistrictId, WorldLocation } from "./types";
 
 export const ALL_LOCATIONS: WorldLocation[] = [
   ...CORE_LOCATIONS,
   ...EXPANSION_II_LOCATIONS,
   ...RESIDENTIAL_ESTATE_LOCATIONS,
+  ...TRANSIT_LOCATIONS,
 ];
 
 export const LOCATION_BY_ID: Record<string, WorldLocation> = Object.fromEntries(

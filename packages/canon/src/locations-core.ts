@@ -169,17 +169,17 @@ export const CORE_LOCATIONS: WorldLocation[] = [
   },
   {
     id: "LOC-007",
-    name: "Acorn Bakery",
+    name: "Muffin's Bluebell Bakery",
     block: "core",
     category: "shop",
     districtId: "village-center",
     districtLabel: "Village Center",
     type: "Bakery",
-    primaryCharacters: ["Baker Barnaby"],
-    mapSymbol: "Warm Loaf + Acorn",
+    primaryCharacters: ["Muffin"],
+    mapSymbol: "Warm Loaf + Bluebell",
     icon: "🥐",
     summary:
-      "A cozy brick-oven bakery filling Village Center with the scent of cinnamon rolls, berry scones, and fresh morning bread.",
+      "A cozy brick-oven bakery filling Village Center with the scent of bluebell muffins, cinnamon rolls, berry scones, and fresh morning bread.",
     permanentAreas: [
       "Bread Counter",
       "Pastry Window",
@@ -279,16 +279,16 @@ export const CORE_LOCATIONS: WorldLocation[] = [
   },
   {
     id: "LOC-012",
-    name: "Whiskerly Train Stop",
+    name: "Whiskerly Rails Station",
     block: "core",
     category: "civic",
     districtId: "village-center",
     districtLabel: "Village Center",
-    type: "Small Woodland Station",
+    type: "Woodland Rail Station",
     mapSymbol: "Bell Lantern + Track",
     icon: "🚂",
     summary:
-      "A storybook miniature rail stop at the edge of the village used for special seasonal excursions and welcoming visiting relatives.",
+      "A storybook miniature rail station at the edge of the village used for seasonal excursions, regional adventures, and welcoming visiting relatives.",
     permanentAreas: [
       "Ticket Window",
       "Covered Platform",

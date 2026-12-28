@@ -69,7 +69,7 @@ export const STORIES: StoryBook[] = [
       {
         pageNumber: 1,
         title: "Morning at Bennie's Cottage",
-        text: "Bennie tied his bright blue bow and tucked his library bag over his shoulder. Today he would walk down Bennie's Bow Trail to Acorn Trail to visit Great Oak Library.",
+        text: "Bennie adjusted her sparkly blue bow and gold pendant necklace, then tucked her library bag over her shoulder. Today she would walk down Bennie's Bow Trail to Acorn Trail to visit Great Oak Library.",
         interiorArea: "Front Entrance",
         illustrationEmoji: "🎀",
         illustrationCaption: "Bennie sets out from LOC-001 Bennie's Cottage.",
@@ -87,7 +87,7 @@ export const STORIES: StoryBook[] = [
       {
         pageNumber: 3,
         title: "The Children's Reading Room",
-        text: "Bennie tiptoed into the Children's Reading Room. Sunlight danced across wooden shelves. He sounded out a title slowly: 'S-t-a-r-s in the Woods!' Every word clicked into place.",
+        text: "Bennie tiptoed into the Children's Reading Room. Sunlight danced across wooden shelves. She sounded out a title slowly: 'S-t-a-r-s in the Woods!' Every word clicked into place.",
         interiorArea: "Children's Reading Room",
         illustrationEmoji: "📖",
         illustrationCaption: "Sunlit shelves inside the Children's Reading Room.",
@@ -96,7 +96,7 @@ export const STORIES: StoryBook[] = [
       {
         pageNumber: 4,
         title: "Story Circle Together",
-        text: "Soon Brucie and Phineas arrived at the Story Circle. Bennie held up his book so everyone could see the pictures. Taking turns to read aloud made the story twice as fun.",
+        text: "Soon Brucie and Phineas arrived at the Story Circle. Bennie held up her book so everyone could see the pictures. Taking turns to read aloud made the story twice as fun.",
         interiorArea: "Story Circle",
         illustrationEmoji: "🐾",
         illustrationCaption: "Friends gather around the rug in Story Circle.",
@@ -105,7 +105,7 @@ export const STORIES: StoryBook[] = [
       {
         pageNumber: 5,
         title: "Meeting in the Library Garden",
-        text: "After storytime, they met Mama Bella in the Library Garden under the swaying oak leaves. Bennie beamed—he could not wait to walk Acorn Trail home and share his new book at bedtime.",
+        text: "After storytime, they met Mama Bella in the Library Garden under the swaying oak leaves. Bennie beamed—she could not wait to walk Acorn Trail home and share her new book at bedtime.",
         interiorArea: "Library Garden",
         illustrationEmoji: "🌳",
         illustrationCaption: "Character meeting point: the sunny Library Garden.",
@@ -341,7 +341,7 @@ export const STORIES: StoryBook[] = [
       {
         pageNumber: 3,
         title: "Tying a Thoughtful Ribbon",
-        text: "Bennie tied a blue ribbon to the Wish Ribbon Branches. His wish was simple: 'I wish to read a whole chapter book to Grandma Mae—and I will practice every day!'",
+        text: "Bennie tied a blue ribbon to the Wish Ribbon Branches. Her wish was simple: 'I wish to read a whole chapter book to Grandma Mae—and I will practice every day!'",
         interiorArea: "Wish Ribbon Branches",
         illustrationEmoji: "🎀",
         illustrationCaption: "A wish paired with patience and practice.",
@@ -455,7 +455,7 @@ export const STORIES: StoryBook[] = [
       {
         pageNumber: 3,
         title: "Treasures on Seashell Walk",
-        text: "Along Seashell Walk, Bennie spelled his name in the wet sand with smooth pebbles and a tiny pink shell.",
+        text: "Along Seashell Walk, Bennie spelled her name in the wet sand with smooth pebbles and a tiny pink shell.",
         interiorArea: "Seashell Walk",
         illustrationEmoji: "🐚",
         illustrationCaption: "Writing words in the sand on Seashell Walk.",
@@ -477,7 +477,7 @@ export const STORIES: StoryBook[] = [
         options: [
           "The Lifeguard/Safety Point",
           "The Crystal Caves",
-          "The Acorn Bakery",
+          "Muffin's Bluebell Bakery",
         ],
         correctIndex: 0,
         hint: "Look at page 2!",

@@ -1,7 +1,8 @@
 export type LocationBlock =
   | "core"          // LOC-001 through LOC-013
   | "expansion-ii"  // LOC-014 through LOC-040 (from PR #1)
-  | "estates";      // LOC-041 onward (Residential Estates)
+  | "estates"       // LOC-041 through LOC-050 (Residential Estates)
+  | "transit";      // LOC-051 through LOC-052 (Transit Hubs from BENNIE-ARCH-002)
 
 export type LocationCategory =
   | "civic"
@@ -150,4 +151,84 @@ export interface PhonicsChallenge {
   phonicsPattern: string;
   tiles: string[]; // ordered sound chunks e.g. ["b", "oo", "k"]
   distractors: string[];
+}
+
+export interface BlueBowEmotion {
+  emotion: "Peaceful" | "Happy" | "Excited" | "Loved" | "Sad" | "Uncertain" | "Brave";
+  bowEffect: string;
+  accentColor: string;
+  storyCue: string;
+}
+
+export interface ProtectedCharacterIdentity {
+  characterId: string;
+  name: string;
+  pronouns: string;
+  species: string;
+  protectedTraits: string[];
+  personality: string;
+  illustrationStyle: string;
+  magicalBlueBowSystem: BlueBowEmotion[];
+}
+
+export type BookApprovalStatus =
+  | "approved"
+  | "proposed"
+  | "in-production"
+  | "needs-revision";
+
+export interface BookVolume {
+  volumeNumber: number;
+  bookRange: string;
+  startBook: number;
+  endBook: number;
+  theme: string;
+  verified: boolean;
+}
+
+export interface BookPlanEntry {
+  bookNumber: number;
+  volumeNumber: number;
+  title: string;
+  status: BookApprovalStatus;
+  theme: string;
+  primaryLocationId?: string;
+  revisionNote?: string;
+}
+
+export interface BookPageAllocation {
+  pages: string;
+  section: string;
+  pageCount: number;
+  description: string;
+}
+
+export type ApprovalTier = "GREEN" | "YELLOW" | "RED";
+
+export interface ApprovalTierRule {
+  tier: ApprovalTier;
+  label: string;
+  authority: string;
+  description: string;
+  examples: string[];
+}
+
+export interface AiAgent {
+  id: string;
+  name: string;
+  responsibility: string;
+  defaultTier: ApprovalTier;
+  focusArea: string;
+  status: "active-foundation" | "planned-live-ai";
+}
+
+export interface OwnerApprovalTask {
+  id: string;
+  title: string;
+  agentId: string;
+  tier: ApprovalTier;
+  category: "Book Production" | "Character Canon" | "Atlas & Geography" | "Publishing & IP";
+  summary: string;
+  status: "pending" | "approved" | "revision-requested";
+  bookNumber?: number;
 }

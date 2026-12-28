@@ -1,18 +1,22 @@
 import { useMemo, useState } from "react";
 import {
   ALL_LOCATIONS,
+  BENNIE_PROTECTED_IDENTITY,
   CHARACTERS,
   CORE_RESIDENTIAL_RULE,
   LOCATION_BY_ID,
   TRAILS,
   type LocationBlock,
 } from "@bennie/canon";
-import { BookMarked, Compass, Home, Search, ShieldCheck, Users } from "lucide-react";
+import { BookMarked, Compass, Home, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
 
-type BibleSection = "locations" | "characters" | "residential-rule" | "trails";
+type BibleSection = "bennie-identity" | "locations" | "characters" | "residential-rule" | "trails";
 
 export function WorldBible() {
   const [section, setSection] = useState<BibleSection>("locations");
+  const [selectedEmotion, setSelectedEmotion] = useState(
+    BENNIE_PROTECTED_IDENTITY.magicalBlueBowSystem[0]
+  );
   const [blockFilter, setBlockFilter] = useState<LocationBlock | "all">("all");
   const [query, setQuery] = useState("");
 
@@ -43,13 +47,15 @@ export function WorldBible() {
           Whiskerly Woods World Bible
         </h1>
         <p className="mt-1 text-sm text-[#6b5d4d]">
-          Single source of truth for all 50 canonical locations (LOC-001–LOC-050), characters,
-          trails, and Residential Estate continuity rules.
+          Single source of truth for Bennie&apos;s Protected Identity, all {ALL_LOCATIONS.length}{" "}
+          canonical locations (LOC-001–LOC-052), {CHARACTERS.length} characters, trails, and
+          Residential Estate continuity rules.
         </p>
 
         {/* Sub-tabs */}
         <div className="mt-4 flex flex-wrap gap-2">
           {[
+            { id: "bennie-identity" as const, label: "Bennie & Blue Bow", icon: Sparkles },
             { id: "locations" as const, label: `Locations (${ALL_LOCATIONS.length})`, icon: Compass },
             { id: "characters" as const, label: `Characters (${CHARACTERS.length})`, icon: Users },
             { id: "residential-rule" as const, label: "Core Residential Rule", icon: ShieldCheck },
@@ -75,6 +81,98 @@ export function WorldBible() {
         </div>
       </div>
 
+      {/* BENNIE'S PROTECTED IDENTITY & MAGICAL BLUE BOW */}
+      {section === "bennie-identity" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="rounded-3xl border-2 border-blue-200 bg-gradient-to-br from-[#eff6ff] to-[#fffdf8] p-6 space-y-4">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 text-xs font-extrabold text-white">
+              🎀 PROTECTED CHARACTER IDENTITY (CANON LOCK)
+            </div>
+            <div>
+              <h2 className="font-display text-2xl font-bold text-[#2b241d]">
+                {BENNIE_PROTECTED_IDENTITY.name} ({BENNIE_PROTECTED_IDENTITY.pronouns})
+              </h2>
+              <p className="mt-1 text-sm font-semibold text-blue-800">
+                {BENNIE_PROTECTED_IDENTITY.species}
+              </p>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-2">
+              {BENNIE_PROTECTED_IDENTITY.protectedTraits.map((trait) => (
+                <div
+                  key={trait}
+                  className="rounded-xl border border-blue-100 bg-white px-3 py-2 text-xs font-bold text-[#2b241d]"
+                >
+                  ✓ {trait}
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-2xl bg-white/90 border border-blue-100 p-4 text-xs space-y-1.5 text-[#4f4337]">
+              <div>
+                <strong>Personality:</strong> {BENNIE_PROTECTED_IDENTITY.personality}
+              </div>
+              <div>
+                <strong>Illustration Style:</strong> {BENNIE_PROTECTED_IDENTITY.illustrationStyle}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 space-y-4">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-[#2b241d]">
+                The Magical Blue Bow System
+              </h2>
+              <p className="mt-1 text-xs text-[#6b5d4d]">
+                Tap an emotion to see how Bennie&apos;s centered sparkly blue bow expresses her
+                feelings across stories.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {BENNIE_PROTECTED_IDENTITY.magicalBlueBowSystem.map((item) => {
+                const active = selectedEmotion.emotion === item.emotion;
+                return (
+                  <button
+                    key={item.emotion}
+                    onClick={() => setSelectedEmotion(item)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                      active
+                        ? "text-white shadow-sm"
+                        : "border border-[#e3d4bc] bg-white text-[#574a3c] hover:bg-[#f3eadb]"
+                    }`}
+                    style={active ? { backgroundColor: item.accentColor } : undefined}
+                  >
+                    {item.emotion}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="rounded-2xl border-2 p-5 transition"
+              style={{
+                borderColor: selectedEmotion.accentColor,
+                backgroundColor: `${selectedEmotion.accentColor}12`,
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-display text-xl font-bold text-[#2b241d]">
+                  {selectedEmotion.emotion}
+                </span>
+                <span
+                  className="rounded-full px-3 py-1 text-xs font-extrabold text-white"
+                  style={{ backgroundColor: selectedEmotion.accentColor }}
+                >
+                  ✨ {selectedEmotion.bowEffect}
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-[#4f4337]">{selectedEmotion.storyCue}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* LOCATIONS SECTION */}
       {section === "locations" && (
         <div className="space-y-4">
@@ -91,10 +189,11 @@ export function WorldBible() {
             </div>
 
             {[
-              { id: "all" as const, label: "All (50)" },
+              { id: "all" as const, label: `All (${ALL_LOCATIONS.length})` },
               { id: "core" as const, label: "Core LOC-001–013 (13)" },
               { id: "expansion-ii" as const, label: "Expansion II LOC-014–040 (27)" },
               { id: "estates" as const, label: "Estates LOC-041–050 (10)" },
+              { id: "transit" as const, label: "Transit LOC-051–052 (2)" },
             ].map((b) => (
               <button
                 key={b.id}

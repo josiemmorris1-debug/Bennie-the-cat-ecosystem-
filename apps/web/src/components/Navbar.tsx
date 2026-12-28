@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Compass,
+  Crown,
   Home,
   Library,
   Music,
@@ -15,6 +16,7 @@ export type AppTab =
   | "phonics"
   | "sing"
   | "bible"
+  | "studio"
   | "printables";
 
 interface NavbarProps {
@@ -29,6 +31,7 @@ const NAV_ITEMS: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
   { id: "phonics", label: "Phonics Games", icon: Sparkles },
   { id: "sing", label: "Sing With Bennie", icon: Music },
   { id: "bible", label: "World Bible", icon: Library },
+  { id: "studio", label: "Master Studio", icon: Crown },
   { id: "printables", label: "Printables", icon: Printer },
 ];
 

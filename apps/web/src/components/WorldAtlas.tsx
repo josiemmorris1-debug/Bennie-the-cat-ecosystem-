@@ -61,7 +61,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
               <Compass className="h-3.5 w-3.5" />
-              Fixed World Atlas · LOC-001 through LOC-050
+              Fixed World Atlas · LOC-001 through LOC-052
             </div>
             <h1 className="mt-2 font-display text-2xl font-bold text-[#2b241d] sm:text-3xl">
               Whiskerly Woods World Atlas

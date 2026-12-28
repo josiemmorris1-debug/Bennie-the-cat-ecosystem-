@@ -1,8 +1,9 @@
-import { ALL_LOCATIONS, CHARACTERS, STORIES, TRAILS } from "@bennie/canon";
+import { ALL_LOCATIONS, BOOK_REGISTRY_250, CHARACTERS, STORIES } from "@bennie/canon";
 import {
   ArrowRight,
   BookOpen,
   Compass,
+  Crown,
   Library,
   Music,
   Printer,
@@ -20,7 +21,7 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
       tab: "atlas" as const,
       title: "Whiskerly Woods World Atlas",
       description:
-        "Explore all 50 fixed locations (LOC-001–LOC-050) and highlight any book's Story Geography Record without moving the world.",
+        "Explore all 52 fixed locations (LOC-001–LOC-052) and highlight any book's Story Geography Record without moving the world.",
       icon: Compass,
       accent: "bg-emerald-100 text-emerald-800",
       cta: "Open Atlas",
@@ -60,6 +61,15 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
       icon: Library,
       accent: "bg-indigo-100 text-indigo-800",
       cta: "Browse Canon",
+    },
+    {
+      tab: "studio" as const,
+      title: "Bennie Master Studio",
+      description:
+        "Manage the 250-Book Publishing Empire (10 Volumes), 24-page book format, 7 AI agents, and GREEN / YELLOW / RED owner approvals.",
+      icon: Crown,
+      accent: "bg-sky-100 text-sky-800",
+      cta: "Open Master Studio",
     },
     {
       tab: "printables" as const,
@@ -110,10 +120,10 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
         {/* Ecosystem Canon Stats */}
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: "Fixed Locations", value: `${ALL_LOCATIONS.length}`, sub: "LOC-001 to LOC-050" },
+            { label: "Fixed Locations", value: `${ALL_LOCATIONS.length}`, sub: "LOC-001 to LOC-052" },
             { label: "Canon Characters", value: `${CHARACTERS.length}`, sub: "Family, Guides & Friends" },
-            { label: "Read-Along Books", value: `${STORIES.length}`, sub: "With Story Geography" },
-            { label: "Mapped Trails", value: `${TRAILS.length}`, sub: "Geographically Fixed" },
+            { label: "250-Book Empire", value: `${BOOK_REGISTRY_250.length}`, sub: "10 Volumes · 10 Approved" },
+            { label: "Read-Along Books", value: `${STORIES.length}`, sub: "Interactive Story Geography" },
           ].map((stat) => (
             <div
               key={stat.label}

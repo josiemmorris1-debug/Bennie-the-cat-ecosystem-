@@ -10,10 +10,10 @@
 - **LOC-004 — Whiskerly Woods Schoolhouse** (School/Cultural District): Miss Maple. Phonics & Reading Room, Alphabet Carpet Circle.
 - **LOC-005 — Moonlight Lake** (Blue Bow Woods): Tranquil twilight lake with Willow Dock and Reflection Bench.
 - **LOC-006 — Friendship Square** (Village Center): Cobblestone heart of the village around Bluebell Fountain.
-- **LOC-007 — Acorn Bakery** (Village Center): Baker Barnaby's brick-oven bakery.
+- **LOC-007 — Muffin's Bluebell Bakery** (Village Center): Muffin's brick-oven bakery.
 - **LOC-008 — Whiskerly Post Office** (Village Center): Postman Pip's timber post office.
 - **LOC-009 — Bluebell Bridge** (Bluebell Hollow): Curved stone footbridge over Silverbrook Stream.
 - **LOC-010 — Silverbrook Stream** (Bluebell Hollow): Babbling stream flowing from Whisper Falls toward the coast.
 - **LOC-011 — Acorn Park & Playground** (School/Cultural District): Wooden swings, balance log path, and Story Shade Oak.
-- **LOC-012 — Whiskerly Train Stop** (Village Center): Miniature woodland station for seasonal excursions.
+- **LOC-012 — Whiskerly Rails Station** (Village Center): Miniature woodland rail station for seasonal excursions and regional travel.
 - **LOC-013 — Lantern Hill** (Blue Bow Woods): Grassy hilltop for firefly nights and lantern walks.

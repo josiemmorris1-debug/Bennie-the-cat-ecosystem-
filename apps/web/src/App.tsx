@@ -6,6 +6,7 @@ import { StoryReader } from "./components/StoryReader";
 import { PhonicsGames } from "./components/PhonicsGames";
 import { SingWithBennie } from "./components/SingWithBennie";
 import { WorldBible } from "./components/WorldBible";
+import { MasterStudio } from "./components/MasterStudio";
 import { PrintablesStudio } from "./components/PrintablesStudio";
 
 export function App() {
@@ -45,6 +46,7 @@ export function App() {
         {activeTab === "phonics" && <PhonicsGames />}
         {activeTab === "sing" && <SingWithBennie />}
         {activeTab === "bible" && <WorldBible />}
+        {activeTab === "studio" && <MasterStudio />}
         {activeTab === "printables" && <PrintablesStudio />}
       </main>
     </div>

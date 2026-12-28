@@ -1,0 +1,624 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  AI_APPROVAL_TIERS,
+  BENNIE_BUILDER_AI_AGENTS,
+  BOOK_REGISTRY_250,
+  BOOK_VOLUMES,
+  ECOSYSTEM_META,
+  INITIAL_OWNER_APPROVAL_QUEUE,
+  STANDARD_BOOK_FORMAT_24P,
+  type ApprovalTier,
+  type BookApprovalStatus,
+  type OwnerApprovalTask,
+} from "@bennie/canon";
+import {
+  AlertTriangle,
+  BookMarked,
+  Bot,
+  CheckCircle2,
+  Crown,
+  Download,
+  FileText,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
+
+type StudioTab = "books" | "format" | "agents" | "approvals";
+
+const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
+const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
+
+const TIER_STYLES: Record<ApprovalTier, { badge: string; border: string; bg: string }> = {
+  GREEN: {
+    badge: "bg-emerald-600 text-white",
+    border: "border-emerald-200",
+    bg: "bg-emerald-50/70",
+  },
+  YELLOW: {
+    badge: "bg-amber-500 text-white",
+    border: "border-amber-200",
+    bg: "bg-amber-50/70",
+  },
+  RED: {
+    badge: "bg-rose-600 text-white",
+    border: "border-rose-200",
+    bg: "bg-rose-50/70",
+  },
+};
+
+const BOOK_STATUS_STYLES: Record<BookApprovalStatus, string> = {
+  approved: "bg-emerald-100 text-emerald-800",
+  proposed: "bg-amber-100 text-amber-900",
+  "in-production": "bg-blue-100 text-blue-800",
+  "needs-revision": "bg-rose-100 text-rose-800",
+};
+
+export function MasterStudio() {
+  const [tab, setTab] = useState<StudioTab>("books");
+  const [selectedVolume, setSelectedVolume] = useState<number | "all">(1);
+  const [statusFilter, setStatusFilter] = useState<BookApprovalStatus | "all">("all");
+  const [search, setSearch] = useState("");
+
+  // Browser-autosaved overrides for book approval status
+  const [bookStatusOverrides, setBookStatusOverrides] = useState<
+    Record<number, BookApprovalStatus>
+  >(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY_BOOKS);
+      return saved ? (JSON.parse(saved) as Record<number, BookApprovalStatus>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  // Browser-autosaved owner approval queue
+  const [approvalQueue, setApprovalQueue] = useState<OwnerApprovalTask[]>(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY_QUEUE);
+      return saved ? (JSON.parse(saved) as OwnerApprovalTask[]) : INITIAL_OWNER_APPROVAL_QUEUE;
+    } catch {
+      return INITIAL_OWNER_APPROVAL_QUEUE;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(bookStatusOverrides));
+    } catch {
+      // Ignore storage quota errors in restricted environments
+    }
+  }, [bookStatusOverrides]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(approvalQueue));
+    } catch {
+      // Ignore storage quota errors in restricted environments
+    }
+  }, [approvalQueue]);
+
+  const mergedBooks = useMemo(
+    () =>
+      BOOK_REGISTRY_250.map((b) => ({
+        ...b,
+        status: bookStatusOverrides[b.bookNumber] ?? b.status,
+      })),
+    [bookStatusOverrides]
+  );
+
+  const approvedCount = useMemo(
+    () => mergedBooks.filter((b) => b.status === "approved").length,
+    [mergedBooks]
+  );
+  const pendingQueueCount = useMemo(
+    () => approvalQueue.filter((q) => q.status === "pending").length,
+    [approvalQueue]
+  );
+
+  const filteredBooks = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return mergedBooks.filter((b) => {
+      if (selectedVolume !== "all" && b.volumeNumber !== selectedVolume) return false;
+      if (statusFilter !== "all" && b.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        b.title.toLowerCase().includes(q) ||
+        b.theme.toLowerCase().includes(q) ||
+        String(b.bookNumber).padStart(3, "0").includes(q)
+      );
+    });
+  }, [mergedBooks, selectedVolume, statusFilter, search]);
+
+  const setBookStatus = (bookNumber: number, status: BookApprovalStatus) => {
+    setBookStatusOverrides((prev) => ({ ...prev, [bookNumber]: status }));
+  };
+
+  const updateTaskStatus = (taskId: string, status: OwnerApprovalTask["status"]) => {
+    setApprovalQueue((prev) =>
+      prev.map((item) => (item.id === taskId ? { ...item, status } : item))
+    );
+  };
+
+  const resetStudioData = () => {
+    setBookStatusOverrides({});
+    setApprovalQueue(INITIAL_OWNER_APPROVAL_QUEUE);
+  };
+
+  const exportStudioJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      ecosystem: ECOSYSTEM_META,
+      approvedBookCount: approvedCount,
+      bookRegistry: mergedBooks,
+      approvalQueue,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bennie-master-studio-snapshot.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const agentNameById = useMemo(
+    () => Object.fromEntries(BENNIE_BUILDER_AI_AGENTS.map((a) => [a.id, a.name])),
+    []
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Owner Command Center Header */}
+      <div className="rounded-3xl border border-[#e8dcc8] bg-gradient-to-br from-[#fffdf8] via-[#f8f5ff] to-[#eff6ff] p-6 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1 text-xs font-extrabold text-white">
+              <Crown className="h-3.5 w-3.5" />
+              {ECOSYSTEM_META.architectureId} · {ECOSYSTEM_META.parentCompany} →{" "}
+              {ECOSYSTEM_META.mediaCompany}
+            </div>
+            <h1 className="mt-2 font-display text-2xl font-bold text-[#2b241d] sm:text-3xl">
+              Bennie Master Studio
+            </h1>
+            <p className="mt-1 text-sm text-[#574a3c]">
+              Owner Command Center for the 250-Book Publishing Empire (10 Volumes), 24-Page Book
+              Production Format, 7 Bennie Builder AI Agents, and GREEN / YELLOW / RED Approval
+              Center. Changes autosave locally in your browser.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={exportStudioJson}
+              className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-blue-700"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export Studio JSON
+            </button>
+            <button
+              onClick={resetStudioData}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd2bc] bg-white px-3.5 py-2 text-xs font-bold text-[#574a3c] transition hover:bg-[#f3eadb]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset Local Overrides
+            </button>
+          </div>
+        </div>
+
+        {/* Summary KPI Strip */}
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl border border-[#e8dcc8] bg-white p-3.5">
+            <div className="font-display text-2xl font-bold text-[#2b241d]">
+              {ECOSYSTEM_META.plannedBooks}
+            </div>
+            <div className="text-xs font-extrabold text-indigo-700">
+              Planned Storybooks ({ECOSYSTEM_META.plannedVolumes} Volumes)
+            </div>
+            <div className="text-[11px] text-[#7c6b58]">
+              {approvedCount} Approved · {ECOSYSTEM_META.plannedInteriorPages.toLocaleString()} pages
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#e8dcc8] bg-white p-3.5">
+            <div className="font-display text-2xl font-bold text-[#2b241d]">
+              {ECOSYSTEM_META.plannedTotalStories.toLocaleString()}
+            </div>
+            <div className="text-xs font-extrabold text-blue-700">
+              Main &amp; Short Stories
+            </div>
+            <div className="text-[11px] text-[#7c6b58]">
+              1 main + 3 short stories per book
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#e8dcc8] bg-white p-3.5">
+            <div className="font-display text-2xl font-bold text-[#2b241d]">
+              {BENNIE_BUILDER_AI_AGENTS.length}
+            </div>
+            <div className="text-xs font-extrabold text-purple-700">
+              Bennie Builder AI Agents
+            </div>
+            <div className="text-[11px] text-[#7c6b58]">
+              Supervised GREEN / YELLOW / RED gates
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#e8dcc8] bg-white p-3.5">
+            <div className="font-display text-2xl font-bold text-[#2b241d]">
+              {pendingQueueCount}
+            </div>
+            <div className="text-xs font-extrabold text-amber-700">
+              Pending Owner Approvals
+            </div>
+            <div className="text-[11px] text-[#7c6b58]">
+              YouTube: {ECOSYSTEM_META.youtubeBrand}
+            </div>
+          </div>
+        </div>
+
+        {/* Sub-navigation */}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {[
+            { id: "books" as const, label: "250-Book Registry (10 Volumes)", icon: BookMarked },
+            { id: "format" as const, label: "24-Page Book Format", icon: FileText },
+            { id: "agents" as const, label: "7 AI Agents", icon: Bot },
+            {
+              id: "approvals" as const,
+              label: `Approval Center (${pendingQueueCount} Pending)`,
+              icon: ShieldCheck,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setTab(item.id)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition ${
+                  active
+                    ? "bg-[#2b241d] text-white"
+                    : "bg-[#f3eadb] text-[#574a3c] hover:bg-[#e8dcc8]"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* TAB 1: 250-BOOK REGISTRY */}
+      {tab === "books" && (
+        <div className="space-y-4">
+          {/* 10 Volume Selector Cards */}
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+            {BOOK_VOLUMES.map((vol) => {
+              const active = selectedVolume === vol.volumeNumber;
+              return (
+                <button
+                  key={vol.volumeNumber}
+                  onClick={() => setSelectedVolume(active ? "all" : vol.volumeNumber)}
+                  className={`rounded-2xl border p-3 text-left transition ${
+                    active
+                      ? "border-blue-600 bg-blue-50/80 ring-2 ring-blue-200"
+                      : "border-[#e8dcc8] bg-[#fffdf8] hover:border-blue-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs font-extrabold">
+                    <span className="text-blue-700">Vol {vol.volumeNumber}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] ${
+                        vol.verified
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {vol.verified ? "Verified" : "Consolidate"}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-[#2b241d]">{vol.theme}</div>
+                  <div className="mt-0.5 text-[11px] text-[#7c6b58]">Books {vol.bookRange}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Search & Status Filters */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8c7b68]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search book # (e.g. 001), title, or volume theme..."
+                className="w-full rounded-full border border-[#dfd2bc] bg-white py-2 pr-4 pl-9 text-sm focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <button
+              onClick={() => setSelectedVolume("all")}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                selectedVolume === "all"
+                  ? "bg-blue-600 text-white"
+                  : "border border-[#e3d4bc] bg-[#fffdf8] text-[#574a3c] hover:bg-[#f3eadb]"
+              }`}
+            >
+              All 250 Books
+            </button>
+
+            {(["all", "approved", "proposed", "in-production", "needs-revision"] as const).map(
+              (st) => (
+                <button
+                  key={st}
+                  onClick={() => setStatusFilter(st)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold capitalize transition ${
+                    statusFilter === st
+                      ? "bg-[#2b241d] text-white"
+                      : "border border-[#e3d4bc] bg-[#fffdf8] text-[#574a3c] hover:bg-[#f3eadb]"
+                  }`}
+                >
+                  {st.replace("-", " ")}
+                </button>
+              )
+            )}
+          </div>
+
+          {/* Book List */}
+          <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] overflow-hidden shadow-2xs">
+            <div className="border-b border-[#efe5d5] bg-[#faf4e8] px-5 py-3 text-xs font-extrabold text-[#574a3c] flex items-center justify-between">
+              <span>
+                Showing {filteredBooks.length} of {BOOK_REGISTRY_250.length} Books
+                {selectedVolume !== "all" ? ` · Volume ${selectedVolume}` : ""}
+              </span>
+              <span>Owner Title-Approval Center</span>
+            </div>
+            <div className="divide-y divide-[#f1e8d9] max-h-[540px] overflow-y-auto">
+              {filteredBooks.map((book) => (
+                <div
+                  key={book.bookNumber}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#fdf9f2]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-extrabold text-blue-700">
+                        BOOK {String(book.bookNumber).padStart(3, "0")}
+                      </span>
+                      <span className="rounded-full bg-[#f3eadb] px-2 py-0.5 text-[11px] font-bold text-[#5c5042]">
+                        Vol {book.volumeNumber}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${BOOK_STATUS_STYLES[book.status]}`}
+                      >
+                        {book.status.replace("-", " ")}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-display text-base font-bold text-[#2b241d]">
+                      {book.title}
+                    </div>
+                    {book.revisionNote && (
+                      <div className="mt-1.5 inline-flex items-start gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs text-amber-950">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600" />
+                        <span>{book.revisionNote}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      onClick={() => setBookStatus(book.bookNumber, "approved")}
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                        book.status === "approved"
+                          ? "bg-emerald-600 text-white"
+                          : "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                      }`}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => setBookStatus(book.bookNumber, "in-production")}
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                        book.status === "in-production"
+                          ? "bg-blue-600 text-white"
+                          : "border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100"
+                      }`}
+                    >
+                      In Production
+                    </button>
+                    <button
+                      onClick={() => setBookStatus(book.bookNumber, "needs-revision")}
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                        book.status === "needs-revision"
+                          ? "bg-rose-600 text-white"
+                          : "border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                      }`}
+                    >
+                      Revise
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: 24-PAGE BOOK FORMAT */}
+      {tab === "format" && (
+        <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 shadow-2xs space-y-5">
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#2b241d]">
+              Standard 24-Page Storybook Layout (Proposed)
+            </h2>
+            <p className="mt-1 text-sm text-[#574a3c]">
+              Every storybook pairs one main story, three 3-page short stories, two interactive Paws
+              Pages, and five Whiskerly Woods Atlas pages with full-color watercolor artwork and text
+              over artwork. Note: The 6-page main story allocation is a proposal awaiting final
+              owner confirmation across all 250 books.
+            </p>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2">
+            {STANDARD_BOOK_FORMAT_24P.map((slot) => (
+              <div
+                key={slot.pages}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-[#ebe0ce] bg-white p-4"
+              >
+                <div>
+                  <div className="text-xs font-extrabold text-blue-700">Pages {slot.pages}</div>
+                  <div className="mt-0.5 font-display text-base font-bold text-[#2b241d]">
+                    {slot.section}
+                  </div>
+                  <p className="mt-1 text-xs text-[#6b5d4d]">{slot.description}</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#f3eadb] px-3 py-1 text-xs font-extrabold text-[#2b241d]">
+                  {slot.pageCount}p
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-950">
+            <span>Total Interior Pages per Book</span>
+            <span className="font-display text-xl">
+              {STANDARD_BOOK_FORMAT_24P.reduce((sum, s) => sum + s.pageCount, 0)} Pages
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: 7 BENNIE BUILDER AI AGENTS */}
+      {tab === "agents" && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {BENNIE_BUILDER_AI_AGENTS.map((agent) => {
+            const tierStyle = TIER_STYLES[agent.defaultTier];
+            return (
+              <div
+                key={agent.id}
+                className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${tierStyle.badge}`}>
+                      Default: {agent.defaultTier}
+                    </span>
+                    <span className="rounded-full bg-[#f3eadb] px-2.5 py-0.5 text-[11px] font-bold text-[#5c5042]">
+                      {agent.status === "active-foundation"
+                        ? "Foundation Active"
+                        : "Live AI Planned"}
+                    </span>
+                  </div>
+                  <h2 className="mt-3 font-display text-xl font-bold text-[#2b241d]">
+                    {agent.name}
+                  </h2>
+                  <div className="text-xs font-bold text-blue-700">{agent.responsibility}</div>
+                  <p className="mt-2 text-sm text-[#4f4337]">{agent.focusArea}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* TAB 4: GREEN / YELLOW / RED APPROVAL CENTER */}
+      {tab === "approvals" && (
+        <div className="space-y-6">
+          {/* Governance Tiers */}
+          <div className="grid gap-4 md:grid-cols-3">
+            {AI_APPROVAL_TIERS.map((rule) => {
+              const style = TIER_STYLES[rule.tier];
+              return (
+                <div
+                  key={rule.tier}
+                  className={`rounded-3xl border-2 p-5 ${style.border} ${style.bg}`}
+                >
+                  <span className={`inline-block rounded-full px-3 py-1 text-xs font-extrabold ${style.badge}`}>
+                    {rule.tier} · {rule.label}
+                  </span>
+                  <div className="mt-2.5 text-xs font-extrabold text-[#2b241d]">
+                    {rule.authority}
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#4f4337]">
+                    {rule.description}
+                  </p>
+                  <ul className="mt-3 space-y-1 text-xs text-[#4f4337]">
+                    {rule.examples.map((ex) => (
+                      <li key={ex}>• {ex}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Interactive Owner Approval Queue */}
+          <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs space-y-3">
+            <h2 className="font-display text-xl font-bold text-[#2b241d]">
+              Owner Approval Queue
+            </h2>
+            <div className="space-y-3">
+              {approvalQueue.map((task) => {
+                const style = TIER_STYLES[task.tier];
+                return (
+                  <div
+                    key={task.id}
+                    className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-[#ebe0ce] bg-white p-4"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${style.badge}`}>
+                          {task.tier}
+                        </span>
+                        <span className="font-mono text-xs font-bold text-[#7c6b58]">{task.id}</span>
+                        <span className="rounded-full bg-[#f3eadb] px-2.5 py-0.5 text-[11px] font-bold text-[#5c5042]">
+                          {task.category}
+                        </span>
+                        <span className="text-xs font-semibold text-blue-700">
+                          Agent: {agentNameById[task.agentId] ?? task.agentId}
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 font-display text-base font-bold text-[#2b241d]">
+                        {task.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#574a3c]">{task.summary}</p>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold capitalize ${
+                          task.status === "approved"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : task.status === "revision-requested"
+                              ? "bg-rose-100 text-rose-800"
+                              : "bg-amber-100 text-amber-900"
+                        }`}
+                      >
+                        {task.status === "approved" && <CheckCircle2 className="h-3.5 w-3.5" />}
+                        {task.status.replace("-", " ")}
+                      </span>
+                      <div className="flex gap-1.5">
+                        <button
+                          onClick={() => updateTaskStatus(task.id, "approved")}
+                          className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => updateTaskStatus(task.id, "revision-requested")}
+                          className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800 hover:bg-rose-100"
+                        >
+                          Request Revision
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
