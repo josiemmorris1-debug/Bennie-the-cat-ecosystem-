@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { Navbar, type AppTab } from "./components/Navbar";
 import { HomeHub } from "./components/HomeHub";
+import { KidsPlayground } from "./components/KidsPlayground";
 import { WorldAtlas } from "./components/WorldAtlas";
 import { StoryReader } from "./components/StoryReader";
 import { PhonicsGames } from "./components/PhonicsGames";
 import { SingWithBennie } from "./components/SingWithBennie";
 import { WorldBible } from "./components/WorldBible";
+import { BookshopAndAuthor } from "./components/BookshopAndAuthor";
 import { MasterStudio } from "./components/MasterStudio";
+import { GrownUpsGate } from "./components/GrownUpsGate";
 import { PrintablesStudio, type PrintableKind } from "./components/PrintablesStudio";
 import { StorybookBanner } from "./components/StorybookBanner";
 
@@ -40,6 +43,20 @@ export function App() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {activeTab === "home" && <HomeHub onNavigate={handleNavigate} />}
 
+        {activeTab === "play" && (
+          <>
+            <StorybookBanner
+              imageSrc="/art/bennie-rainbow-mural.jpg"
+              imageAlt="Bennie the Cat painting a cheerful watercolor rainbow"
+              badge="Kids Interactive Playground"
+              title="Play, Breathe & Paint With Bennie"
+              subtitle="Check in with Bennie's Magical Blue Bow, practice gentle breathing, paint on the Watercolor Pad, match Bennie's 4 siblings, and collect stars!"
+              tone="sky"
+            />
+            <KidsPlayground />
+          </>
+        )}
+
         {activeTab === "atlas" && (
           <>
             <StorybookBanner
@@ -64,7 +81,7 @@ export function App() {
               imageAlt="Bennie and the Surprise Party watercolor scene"
               badge="Early-Reader Storytime"
               title="Read-Along Storybooks"
-              subtitle="Listen along, tap glowing sight words to hear phonics tips, and trace Bennie's journey on the World Atlas."
+              subtitle="Read Book 001 (Bennie and the Lost Toy) with Josie's watercolor pages, tap glowing sight words, and explore Whiskerly Woods stories."
               tone="terracotta"
             />
             <StoryReader
@@ -116,8 +133,26 @@ export function App() {
           </>
         )}
 
-        {activeTab === "studio" && (
+        {activeTab === "shop" && (
           <>
+            <StorybookBanner
+              imageSrc="/art/bennie-lost-toy-cover.jpg"
+              imageAlt="Bennie and the Lost Toy official watercolor cover"
+              badge="Official Bennie Bookshop"
+              title="Books, Personalized Editions & About Josie"
+              subtitle="Explore Volume 1 (Books 001–010), read Book 001 right here, and meet creator Josie M. Morris."
+              tone="terracotta"
+            />
+            <BookshopAndAuthor
+              onReadBook001={() => handleNavigate("stories", "book-001-lost-toy")}
+              onOpenBookplate={() => handleNavigate("printables", undefined, "bookplate")}
+              onOpenPlayground={() => handleNavigate("play")}
+            />
+          </>
+        )}
+
+        {activeTab === "studio" && (
+          <GrownUpsGate>
             <StorybookBanner
               imageSrc="/art/bennie-lost-toy-cover.jpg"
               imageAlt="Bennie and the Lost Toy cover by Josie M. Morris"
@@ -127,7 +162,7 @@ export function App() {
               tone="sage"
             />
             <MasterStudio />
-          </>
+          </GrownUpsGate>
         )}
 
         {activeTab === "printables" && (
@@ -155,7 +190,21 @@ export function App() {
             <span>·</span>
             <span>Created by Josie M. Morris</span>
           </div>
-          <div>Whiskerly Woods · Soft Whimsical Watercolor Storybook Ecosystem</div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => handleNavigate("shop")}
+              className="underline decoration-[#c85628]/50 underline-offset-2 hover:text-[#3d2817]"
+            >
+              Bookshop &amp; About Josie
+            </button>
+            <span>·</span>
+            <button
+              onClick={() => handleNavigate("studio")}
+              className="underline decoration-[#2f5b4e]/50 underline-offset-2 hover:text-[#3d2817]"
+            >
+              Grown-Ups / Master Studio
+            </button>
+          </div>
         </div>
       </footer>
     </div>
