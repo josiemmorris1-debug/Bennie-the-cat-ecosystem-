@@ -281,6 +281,7 @@ export async function subscribeParentNewsletter(
           email: cleanEmail,
           family_name: familyName?.trim() || null,
           source: "bookshop-free-printable-club",
+          status: "pending_confirmation",
         }),
       });
       if (res.ok || res.status === 409) {
@@ -288,9 +289,7 @@ export async function subscribeParentNewsletter(
           ok: true,
           savedToSupabase: true,
           message:
-            res.status === 409
-              ? "You're already in Bennie's Free Printable Family Club!"
-              : "Welcome to Bennie's Free Printable Family Club! Saved to Supabase.",
+            "Thanks! Your request to join Bennie's Free Printable Family Club has been received (pending email confirmation).",
         };
       }
     } catch {

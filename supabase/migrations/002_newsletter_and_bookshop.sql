@@ -10,8 +10,13 @@ create table if not exists public.bennie_newsletter_subscribers (
   email text not null unique,
   family_name text,
   source text not null default 'bookshop-free-printable-club',
+  status text not null default 'pending_confirmation'
+    check (status in ('pending_confirmation', 'confirmed', 'unsubscribed')),
   created_at timestamptz not null default now()
 );
+
+alter table public.bennie_newsletter_subscribers
+  add column if not exists status text not null default 'pending_confirmation';
 
 alter table public.bennie_newsletter_subscribers enable row level security;
 
@@ -23,7 +28,10 @@ drop policy if exists "Public can join Bennie newsletter" on public.bennie_newsl
 create policy "Public can join Bennie newsletter"
   on public.bennie_newsletter_subscribers for insert
   to anon, authenticated
-  with check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  with check (
+    email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    and status = 'pending_confirmation'
+  );
 
 drop policy if exists "Owner can read Bennie newsletter subscribers" on public.bennie_newsletter_subscribers;
 create policy "Owner can read Bennie newsletter subscribers"
