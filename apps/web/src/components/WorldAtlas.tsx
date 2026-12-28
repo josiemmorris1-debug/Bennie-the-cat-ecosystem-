@@ -315,12 +315,13 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               {ALL_LOCATIONS.map((loc) => {
                 const isSelected = selectedLocation?.id === loc.id;
                 const matchesFilter = matchingLocationIds.has(loc.id);
+                const hasActiveFilter = districtFilter !== "all" || search.trim().length > 0;
                 const isStoryStart = activeStory?.geography.startingLocationId === loc.id;
                 const isStoryPrimary = activeStory?.geography.primaryLocationId === loc.id;
                 const isStoryFeatured = isStoryStart || isStoryPrimary;
 
                 const dimmed = activeStory
-                  ? !isStoryFeatured
+                  ? !(isStoryFeatured || (hasActiveFilter && matchesFilter))
                   : !matchesFilter;
 
                 const pinRadius = isStoryPrimary ? 21 : isStoryStart || isSelected ? 18 : 13;
@@ -330,7 +331,16 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
                     key={loc.id}
                     transform={`translate(${loc.coords.x}, ${loc.coords.y})`}
                     onClick={() => setSelectedLocation(loc)}
-                    className="cursor-pointer transition-opacity"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedLocation(loc);
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${loc.id} ${loc.name}, ${loc.districtLabel}`}
+                    className="cursor-pointer transition-opacity focus:outline-none"
                     opacity={dimmed ? 0.25 : 1}
                   >
                     {(isSelected || isStoryFeatured) && (
@@ -364,13 +374,17 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
                       textAnchor="middle"
                       dominantBaseline="central"
                       fontSize={isStoryFeatured ? 16 : 12}
+                      pointerEvents="none"
                     >
                       {isStoryPrimary ? "★" : isStoryStart ? "🎀" : loc.icon}
                     </text>
 
-                    {/* Label for featured, selected, or core landmark pins */}
-                    {(isSelected || isStoryFeatured || (!activeStory && loc.block === "core")) && (
-                      <g transform={`translate(0, ${pinRadius + 13})`}>
+                    {/* Label for featured, selected, filter-matched, or core landmark pins (never steals clicks) */}
+                    {(isSelected ||
+                      isStoryFeatured ||
+                      (hasActiveFilter && matchesFilter) ||
+                      (!activeStory && loc.block === "core")) && (
+                      <g transform={`translate(0, ${pinRadius + 13})`} pointerEvents="none">
                         <rect
                           x={-Math.max(48, loc.name.length * 3.4)}
                           y="-9"
