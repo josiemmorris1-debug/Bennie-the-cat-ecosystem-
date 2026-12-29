@@ -346,8 +346,10 @@ function getPageImageSrc(page: AutonomousBookPage): string {
 function cleanPublicText(raw: string): string {
   return raw
     .replace(/\s*\(LOC-\d{3}(?:\s*to\s*LOC-\d{3})?\)/gi, "")
-    .replace(/LOC-\d{3}\s*→\s*/gi, "")
-    .replace(/\bLOC-\d{3}\b/gi, "Whiskerly Woods")
+    .replace(/\b(LOC-\d{3})\b/gi, (_, code: string) => {
+      const loc = LOCATION_BY_ID[code.toUpperCase()];
+      return loc ? loc.name : "Whiskerly Woods";
+    })
     .replace(/\bBook\s+0*\d+\s+in\s+the\s+Bennie\s+the\s+Cat\s+Series\s*·\s*/gi, "Bennie the Cat Storybook Series · ")
     .replace(/\bNext\s+adventure:\s*Book\s+0*\d+\s+at\s+/gi, "More adventures await at ")
     .replace(/\s{2,}/g, " ")
