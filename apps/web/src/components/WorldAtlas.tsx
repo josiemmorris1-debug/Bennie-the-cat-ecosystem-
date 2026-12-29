@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   ALL_LOCATIONS,
+  CHARACTERS,
   DISTRICTS,
   LOCATION_BY_ID,
   STORIES,
@@ -9,8 +10,78 @@ import {
   type StoryBook,
   type WorldLocation,
 } from "@bennie/canon";
-import { BookOpen, Compass, MapPin, Search, X } from "lucide-react";
+import { BookOpen, Compass, Flower2, Home, Leaf, MapPin, Search, Snowflake, Sun, X } from "lucide-react";
 import { BOOK_001_LOST_TOY, BOOK_002_SURPRISE_PARTY } from "./StoryReader";
+
+type AtlasSeason = "spring" | "summer" | "autumn" | "snuggle";
+
+const SEASON_THEMES: Record<
+  AtlasSeason,
+  {
+    label: string;
+    subtitle: string;
+    backdrop: string;
+    frameBg: string;
+    headerBg: string;
+    woodsFill: string;
+    mountainsFill: string;
+    hollowFill: string;
+    snowflakes?: boolean;
+    petals?: boolean;
+    leaves?: boolean;
+  }
+> = {
+  spring: {
+    label: "Spring Blossom",
+    subtitle: "Fresh bluebells, soft rain showers, and blooming gardens",
+    backdrop: "#eff8e7",
+    frameBg: "bg-[#eff8e7]",
+    headerBg: "bg-[#f8f5ec]",
+    woodsFill: "#d3efd9",
+    mountainsFill: "#e2e8f8",
+    hollowFill: "#dcebfd",
+    petals: true,
+  },
+  summer: {
+    label: "Sunny Summer",
+    subtitle: "Warm golden sunbeams, picnics at Moonlight Lake, and rainbow skies",
+    backdrop: "#f5f8de",
+    frameBg: "bg-[#f5f8de]",
+    headerBg: "bg-[#fffbe8]",
+    woodsFill: "#d7f0c7",
+    mountainsFill: "#e5ecfa",
+    hollowFill: "#d8effd",
+  },
+  autumn: {
+    label: "Golden Autumn",
+    subtitle: "Amber leaves, cozy cider trails, and lantern walks through Whiskerly Woods",
+    backdrop: "#fbf0da",
+    frameBg: "bg-[#fbf0da]",
+    headerBg: "bg-[#fff5e4]",
+    woodsFill: "#f4dbb2",
+    mountainsFill: "#e7dfed",
+    hollowFill: "#f2e5cf",
+    leaves: true,
+  },
+  snuggle: {
+    label: "Snuggle Season",
+    subtitle: "Gentle falling snowflakes, warm cocoa, and glowing Blue Bow lanterns",
+    backdrop: "#edf5fb",
+    frameBg: "bg-[#edf5fb]",
+    headerBg: "bg-[#f2f8fd]",
+    woodsFill: "#d7eaf6",
+    mountainsFill: "#dce6f7",
+    hollowFill: "#e3eefc",
+    snowflakes: true,
+  },
+};
+
+const SNOWFLAKE_COORDS = [
+  [90, 90], [210, 140], [340, 80], [490, 130], [630, 75], [780, 120], [930, 85], [1080, 140],
+  [140, 290], [290, 350], [460, 270], [610, 330], [750, 290], [900, 360], [1060, 310],
+  [120, 520], [280, 590], [440, 510], [620, 560], [800, 500], [960, 580], [1110, 530],
+  [200, 710], [410, 690], [680, 720], [890, 700], [1070, 730],
+];
 
 const ATLAS_STORIES: StoryBook[] = [BOOK_001_LOST_TOY, BOOK_002_SURPRISE_PARTY, ...STORIES];
 
@@ -24,10 +95,22 @@ const CIRCLED_NUMS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
 export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasProps) {
   const [selectedStoryId, setSelectedStoryId] = useState<string>(initialStoryId ?? "");
   const [districtFilter, setDistrictFilter] = useState<DistrictId | "all">("all");
+  const [homesOnly, setHomesOnly] = useState<boolean>(false);
+  const [season, setSeason] = useState<AtlasSeason>("spring");
   const [search, setSearch] = useState("");
   const [selectedLocation, setSelectedLocation] = useState<WorldLocation | null>(
     LOCATION_BY_ID["LOC-002"]
   );
+
+  const seasonTheme = SEASON_THEMES[season];
+
+  const residentCharacters = useMemo(() => {
+    if (!selectedLocation?.primaryCharacters?.length) return [];
+    const names = selectedLocation.primaryCharacters.map((n) => n.toLowerCase());
+    return CHARACTERS.filter((ch) =>
+      names.some((n) => ch.name.toLowerCase().includes(n) || n.includes(ch.name.toLowerCase()))
+    );
+  }, [selectedLocation]);
 
   const activeStory: StoryBook | null = useMemo(
     () => ATLAS_STORIES.find((s) => s.id === selectedStoryId) ?? null,
@@ -38,6 +121,9 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
     const q = search.trim().toLowerCase();
     return new Set(
       ALL_LOCATIONS.filter((loc) => {
+        if (homesOnly && !loc.estate && !/cottage|house|home|loft|den|burrow|nest/i.test(loc.name + " " + loc.type)) {
+          return false;
+        }
         if (districtFilter !== "all" && loc.districtId !== districtFilter) {
           return false;
         }
@@ -51,7 +137,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
         );
       }).map((l) => l.id)
     );
-  }, [districtFilter, search]);
+  }, [districtFilter, homesOnly, search]);
 
   const toPolyline = (pts: Array<{ x: number; y: number }>) =>
     pts.map((p) => `${p.x},${p.y}`).join(" ");
@@ -95,9 +181,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               <option value="">All Locations (Full Atlas View)</option>
               {ATLAS_STORIES.map((story) => (
                 <option key={story.id} value={story.id}>
-                  {story.id === BOOK_001_LOST_TOY.id || story.id === BOOK_002_SURPRISE_PARTY.id
-                    ? `Book 00${story.bookNumber}: ${story.title}`
-                    : `Read-Along ${story.bookNumber}: ${story.title}`}
+                  {story.title}
                 </option>
               ))}
             </select>
@@ -127,6 +211,18 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
           </div>
 
           <button
+            onClick={() => setHomesOnly((h) => !h)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
+              homesOnly
+                ? "bg-[#f26a2e] text-white"
+                : "border border-[#f0d8a8] bg-[#fff8e6] text-[#8a4d09] hover:bg-[#ffefc2]"
+            }`}
+          >
+            <Home className="h-3.5 w-3.5" />
+            Character Homes
+          </button>
+
+          <button
             onClick={() => setDistrictFilter("all")}
             className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
               districtFilter === "all"
@@ -153,11 +249,42 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
         </div>
       </div>
 
+      {/* 4 Seasons Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e8dcc8] bg-white px-4 py-3 shadow-2xs">
+        <div className="text-xs font-bold text-[#5c3d24]">
+          <span className="font-extrabold text-[#2d1e12]">Whiskerly Woods Season:</span>{" "}
+          {seasonTheme.subtitle}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {(
+            [
+              { id: "spring", label: "Spring", Icon: Flower2, activeCls: "bg-emerald-600 text-white" },
+              { id: "summer", label: "Summer", Icon: Sun, activeCls: "bg-amber-500 text-white" },
+              { id: "autumn", label: "Autumn", Icon: Leaf, activeCls: "bg-orange-600 text-white" },
+              { id: "snuggle", label: "Snuggle Season", Icon: Snowflake, activeCls: "bg-sky-600 text-white" },
+            ] as const
+          ).map(({ id, label, Icon, activeCls }) => (
+            <button
+              key={id}
+              onClick={() => setSeason(id)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
+                season === id
+                  ? activeCls
+                  : "bg-[#f6efe2] text-[#5c3d24] hover:bg-[#ede0ca]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Main Map + Side Inspector */}
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         {/* Interactive SVG Atlas */}
-        <div className="overflow-hidden rounded-3xl border border-[#e3d4bc] bg-[#eef5e6] shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d8e3cd] bg-[#f7f4ea] px-4 py-2.5 text-xs font-semibold text-[#5c5042]">
+        <div className={`overflow-hidden rounded-3xl border border-[#e3d4bc] ${seasonTheme.frameBg} shadow-sm`}>
+          <div className={`flex flex-wrap items-center justify-between gap-2 border-b border-[#d8e3cd] ${seasonTheme.headerBg} px-4 py-2.5 text-xs font-semibold text-[#5c5042]`}>
             <span>Click any pin to inspect permanent areas, map symbol, and emotional purpose.</span>
             {activeStory && (
               <span className="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-0.5 font-bold text-blue-800">
@@ -185,14 +312,14 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               </defs>
 
               {/* Parchment meadow backdrop */}
-              <rect width="1200" height="800" fill="#eef6e4" />
+              <rect width="1200" height="800" fill={seasonTheme.backdrop} />
 
               {/* District geographic zones */}
               {/* Starview Mountains (NW) */}
               <path
                 d="M 20,20 L 385,20 L 365,305 L 110,335 L 20,295 Z"
-                fill="#e2e8f8"
-                opacity="0.7"
+                fill={seasonTheme.mountainsFill}
+                opacity="0.72"
               />
               <text x="55" y="58" fill="#4338ca" fontSize="15" fontWeight="800" opacity="0.75">
                 STARVIEW MOUNTAINS
@@ -201,8 +328,8 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               {/* Blue Bow Woods (N) */}
               <path
                 d="M 390,20 L 895,20 L 875,275 L 380,275 Z"
-                fill="#d3efd9"
-                opacity="0.72"
+                fill={seasonTheme.woodsFill}
+                opacity="0.75"
               />
               <text x="425" y="58" fill="#047857" fontSize="15" fontWeight="800" opacity="0.75">
                 BLUE BOW WOODS &amp; SUNBEAM VALLEY
@@ -214,9 +341,42 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               {/* Bluebell Hollow (W) */}
               <path
                 d="M 155,345 L 425,340 L 425,575 L 165,575 Z"
-                fill="#dcebfd"
-                opacity="0.55"
+                fill={seasonTheme.hollowFill}
+                opacity="0.6"
               />
+
+              {/* Seasonal gentle overlay (Snuggle Season snow / Autumn leaves / Spring blossoms) */}
+              {seasonTheme.snowflakes &&
+                SNOWFLAKE_COORDS.map(([sx, sy], idx) => (
+                  <g key={`snow-${idx}`} opacity="0.85">
+                    <circle cx={sx} cy={sy} r={idx % 3 === 0 ? 5 : 3.5} fill="#ffffff" />
+                    <circle cx={sx} cy={sy} r={idx % 3 === 0 ? 8 : 5.5} fill="#bae6fd" opacity="0.35" />
+                  </g>
+                ))}
+              {seasonTheme.leaves &&
+                SNOWFLAKE_COORDS.slice(0, 16).map(([lx, ly], idx) => (
+                  <ellipse
+                    key={`leaf-${idx}`}
+                    cx={lx}
+                    cy={ly}
+                    rx="5"
+                    ry="3"
+                    transform={`rotate(${(idx * 37) % 180} ${lx} ${ly})`}
+                    fill={idx % 2 === 0 ? "#f59e0b" : "#ea580c"}
+                    opacity="0.5"
+                  />
+                ))}
+              {seasonTheme.petals &&
+                SNOWFLAKE_COORDS.slice(0, 14).map(([px, py], idx) => (
+                  <circle
+                    key={`petal-${idx}`}
+                    cx={px}
+                    cy={py}
+                    r="3.5"
+                    fill={idx % 2 === 0 ? "#f9a8d4" : "#93c5fd"}
+                    opacity="0.55"
+                  />
+                ))}
               <text x="180" y="370" fill="#1d4ed8" fontSize="14" fontWeight="800" opacity="0.7">
                 BLUEBELL HOLLOW
               </text>
@@ -533,11 +693,30 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               </div>
 
               {selectedLocation.primaryCharacters && selectedLocation.primaryCharacters.length > 0 && (
-                <div className="mt-3 text-xs">
-                  <span className="font-bold text-[#7c6b58]">Primary Character(s): </span>
-                  <span className="font-bold text-[#2b241d]">
-                    {selectedLocation.primaryCharacters.join(", ")}
-                  </span>
+                <div className="mt-3 rounded-2xl border border-[#dbeafe] bg-[#f4faff] p-3 text-xs">
+                  <div className="flex items-center gap-1.5 font-extrabold text-[#1e5da8]">
+                    <Home className="h-3.5 w-3.5" />
+                    Meet Who Lives or Visits Here
+                  </div>
+                  {residentCharacters.length > 0 ? (
+                    <div className="mt-2 space-y-2">
+                      {residentCharacters.map((ch) => (
+                        <div key={ch.id} className="rounded-xl bg-white p-2.5 shadow-2xs">
+                          <div className="font-extrabold text-[#2d1e12]">
+                            {ch.name} · <span className="text-[#1f80d4]">{ch.species}</span>
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-[#5c4330]">{ch.role}</div>
+                          <div className="mt-1 text-[11px] font-semibold text-[#6b4f39]">
+                            {ch.personality}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-1 font-bold text-[#2b241d]">
+                      {selectedLocation.primaryCharacters.join(", ")}
+                    </div>
+                  )}
                 </div>
               )}
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { recordVerifiedOrder } from "../utils/commerceStore";
 import {
   AlertCircle,
   BookOpen,
@@ -69,12 +70,20 @@ export function PurchaseSuccess({
           setOrder(null);
           return;
         }
-        setOrder({
+        const verified: VerifiedOrder = {
           customerName: data.customerName ?? null,
           customerEmail: data.customerEmail ?? null,
           amountTotal: typeof data.amountTotal === "number" ? data.amountTotal : null,
           currency: data.currency ?? "USD",
           items: data.items,
+        };
+        setOrder(verified);
+        recordVerifiedOrder({
+          sessionId,
+          purchasedAt: new Date().toISOString(),
+          customerEmail: verified.customerEmail,
+          amountTotalCents: verified.amountTotal ?? verified.items.length * 999,
+          titles: verified.items.map((item) => item.title),
         });
       })
       .catch(() => {

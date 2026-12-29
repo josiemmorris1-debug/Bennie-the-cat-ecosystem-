@@ -13,73 +13,26 @@ import {
   Sparkles,
 } from "lucide-react";
 import { subscribeParentNewsletter } from "../lib/supabase";
+import { addToCart, SHOP_DIGITAL_PRODUCTS } from "../utils/commerceStore";
 
 interface BookshopAndAuthorProps {
   onReadBook001: () => void;
   onReadBook002: () => void;
   onOpenBookplate: () => void;
   onOpenPlayground: () => void;
+  onOpenCart?: () => void;
+  onOpenClub?: () => void;
 }
 
 const BOOK_001_AMAZON_URL = import.meta.env.VITE_BOOK_001_AMAZON_URL as string | undefined;
-const STRIPE_PRINTABLES_URL =
-  (import.meta.env.VITE_STRIPE_PRINTABLES_URL as string | undefined) ||
-  "https://buy.stripe.com/3cI14o95i8Ez1Qscv3dIA00";
-const STRIPE_DIGITAL_BOOK_URL =
-  (import.meta.env.VITE_STRIPE_DIGITAL_BOOK_URL as string | undefined) ||
-  "https://buy.stripe.com/fZu9AU0M9ID8eQ7aJdIA01";
-const STRIPE_LEARNING_PACK_URL =
-  (import.meta.env.VITE_STRIPE_LEARNING_PACK_URL as string | undefined) ||
-  "https://buy.stripe.com/8x214ochu7AvgLm2UtdIA02";
-
-interface DigitalProductCard {
-  id: string;
-  badge: string;
-  title: string;
-  price: string;
-  description: string;
-  art: string;
-  checkoutUrl: string;
-}
-
-const DIGITAL_PRODUCTS: DigitalProductCard[] = [
-  {
-    id: "printable-bundle",
-    badge: "1 · DIGITAL PRINTABLES · 8-PAGE PDF",
-    title: "Bennie Digital Printable Activity Bundle",
-    price: "$9.99",
-    description:
-      "Instant-download 52-landmark Whiskerly Woods map, sight-word flashcards, This Book Belongs To bookplate, bookmarks, and reading passport.",
-    art: "/art/bennie-rainbow-mural.jpg",
-    checkoutUrl: STRIPE_PRINTABLES_URL,
-  },
-  {
-    id: "digital-book",
-    badge: "2 · DIGITAL BOOK · 24-PAGE STORY & COLORING",
-    title: "Bennie Digital Coloring & Story Book",
-    price: "$9.99",
-    description:
-      "Downloadable Bennie and the Lost Toy illustrated digital storybook with Route Atlas trail maps and family home-printing rights.",
-    art: "/art/bennie-rainbow-crayons.jpg",
-    checkoutUrl: STRIPE_DIGITAL_BOOK_URL,
-  },
-  {
-    id: "learning-pack",
-    badge: "3 · INTERACTIVE LEARNING · FAMILY PACK",
-    title: "Bennie Interactive Learning Pack",
-    price: "$9.99",
-    description:
-      "Downloadable phonics, Magical Blue Bow emotional learning, and Whiskerly Woods family activity pack for home or classroom.",
-    art: "/art/bennie-big-feelings.jpg",
-    checkoutUrl: STRIPE_LEARNING_PACK_URL,
-  },
-];
 
 export function BookshopAndAuthor({
   onReadBook001,
   onReadBook002,
   onOpenBookplate,
   onOpenPlayground,
+  onOpenCart,
+  onOpenClub,
 }: BookshopAndAuthorProps) {
   const launchBooks = BOOK_REGISTRY_250.slice(0, 10);
   const [familyName, setFamilyName] = useState("");
@@ -215,7 +168,7 @@ export function BookshopAndAuthor({
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
-          {DIGITAL_PRODUCTS.map((product) => (
+          {SHOP_DIGITAL_PRODUCTS.map((product) => (
             <div
               key={product.id}
               className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[#f0e2c6] bg-white shadow-[0_10px_28px_-18px_rgba(45,30,18,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
@@ -240,23 +193,50 @@ export function BookshopAndAuthor({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center justify-between border-t border-[#f5ebd6] bg-[#fffdf7] px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f5ebd6] bg-[#fffdf7] px-5 py-4">
                 <span className="font-display text-xl font-extrabold text-[#2d1e12]">
-                  {product.price}
+                  {product.priceLabel}
                 </span>
-                <a
-                  href={product.checkoutUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#1f83d6]"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Buy Now ($9.99)
-                </a>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => {
+                      addToCart(product.stripeProductId, 1);
+                      onOpenCart?.();
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
+                  >
+                    <ShoppingBag className="h-3.5 w-3.5" />
+                    Add to Cart
+                  </button>
+                  <a
+                    href={product.checkoutUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#2f96eb] bg-white px-3 py-2 text-xs font-extrabold text-[#1e78c8] transition hover:bg-[#eef7ff]"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    Buy Now
+                  </a>
+                </div>
               </div>
             </div>
           ))}
         </div>
+        {onOpenClub && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0e2c6] bg-gradient-to-r from-[#fff8de] via-white to-[#eaf6ff] px-5 py-4">
+            <div className="text-sm font-bold text-[#2d1e12]">
+              Want a family digital library, order history, and book wish list? Join{" "}
+              <span className="text-[#1f80d4]">Bennie&apos;s Little Paws Club</span> (Free).
+            </div>
+            <button
+              onClick={onOpenClub}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#1f80d4]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Open Little Paws Club
+            </button>
+          </div>
+        )}
       </section>
 
       {/* 3. Storybook Launch Collection */}
