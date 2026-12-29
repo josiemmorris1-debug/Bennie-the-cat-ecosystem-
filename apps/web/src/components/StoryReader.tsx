@@ -397,32 +397,40 @@ function getSectionTone(section: AutonomousBookPage["section"]): {
 }
 
 function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
-  if (pkg.bookNumber === 1) return BOOK_001_LOST_TOY.sightWords;
-  if (pkg.bookNumber === 2) return BOOK_002_SURPRISE_PARTY.sightWords;
+  const knownByLower = new Map<string, { phonics: string; meaning: string; example?: string }>([
+    ...BOOK_001_LOST_TOY.sightWords.map(
+      (sw) => [sw.word.toLowerCase(), { phonics: sw.phonics, meaning: sw.meaning, example: sw.example }] as const
+    ),
+    ...BOOK_002_SURPRISE_PARTY.sightWords.map(
+      (sw) => [sw.word.toLowerCase(), { phonics: sw.phonics, meaning: sw.meaning, example: sw.example }] as const
+    ),
+    ["bennie", { phonics: "b-en-nie", meaning: "Our kind tuxedo cat hero with her sparkly blue bow." }],
+    ["bow", { phonics: "b-ow", meaning: "Bennie's centered sparkly blue bow that shows her feelings." }],
+    ["calm", { phonics: "c-alm", meaning: "Peaceful, gentle, and steady inside." }],
+    ["kind", { phonics: "k-ind", meaning: "Caring and helpful toward yourself and friends." }],
+    ["friend", { phonics: "fr-ie-nd", meaning: "Someone who shares warm moments and helps along the trail." }],
+    ["sparkle", { phonics: "sp-ar-kle", meaning: "A bright little shine of joy or hope." }],
+    ["woods", { phonics: "w-oo-ds", meaning: "Whiskerly Woods, Bennie's cozy storybook home." }],
+    ["trail", { phonics: "tr-ai-l", meaning: "A winding woodland path leading to a new landmark." }],
+    ["breath", { phonics: "br-ea-th", meaning: "A slow, gentle breath that helps big feelings settle." }],
+    ["heart", { phonics: "h-ear-t", meaning: "The warm place inside where kindness and courage grow." }],
+  ]);
 
-  const baseWords: Record<string, { phonics: string; meaning: string }> = {
-    bennie: { phonics: "b-en-nie", meaning: "Our kind tuxedo cat hero with her sparkly blue bow." },
-    bow: { phonics: "b-ow", meaning: "Bennie's centered sparkly blue bow that shows her feelings." },
-    calm: { phonics: "c-alm", meaning: "Peaceful, gentle, and steady inside." },
-    kind: { phonics: "k-ind", meaning: "Caring and helpful toward yourself and friends." },
-    friend: { phonics: "fr-ie-nd", meaning: "Someone who shares warm moments and helps along the trail." },
-    sparkle: { phonics: "sp-ar-kle", meaning: "A bright little shine of joy or hope." },
-    woods: { phonics: "w-oo-ds", meaning: "Whiskerly Woods, Bennie's cozy storybook home." },
-    trail: { phonics: "tr-ai-l", meaning: "A winding woodland path leading to a new landmark." },
-    breath: { phonics: "br-ea-th", meaning: "A slow, gentle breath that helps big feelings settle." },
-    heart: { phonics: "h-ear-t", meaning: "The warm place inside where kindness and courage grow." },
-  };
-
-  return pkg.sightWords.slice(0, 7).map((w) => {
+  const seen = new Set<string>();
+  const result: SightWord[] = [];
+  for (const w of pkg.sightWords) {
     const lower = w.toLowerCase();
-    const known = baseWords[lower];
-    return {
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    const known = knownByLower.get(lower);
+    result.push({
       word: w,
       phonics: known?.phonics ?? lower.split("").join("-"),
       meaning: known?.meaning ?? `A key reading word from "${pkg.title}".`,
-      example: `Find "${w}" inside "${pkg.title}" and read it aloud!`,
-    };
-  });
+      example: known?.example ?? `Find "${w}" inside "${pkg.title}" and read it aloud!`,
+    });
+  }
+  return result;
 }
 
 function buildQuizForPackage(pkg: AutonomousBookPackage) {
