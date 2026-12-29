@@ -709,11 +709,15 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
       pageNumber: 24,
       section: "Whiskerly Woods Atlas",
       heading: "Atlas Page 5 — Grown-Up Guide & Next Book Trail",
-      bodyText: `Route Summary: ${startLoc.id} → ${primaryLoc.id} → ${celebrationLoc.id} → ${startLoc.id}. Ask your child: "How did Bennie's blue bow help with ${emotion.emotion.toLowerCase()}?" Next adventure: Book ${String(Math.min(entry.bookNumber + 1, 250)).padStart(3, "0")} at Bennie the Cat Media Co.!`,
+      bodyText: `Route Summary: ${[...routeStops.map((s) => s.id), startLoc.id].join(" → ")}. Ask your child: "How did Bennie's blue bow help with ${emotion.emotion.toLowerCase()}?" Next adventure: Book ${String(Math.min(entry.bookNumber + 1, 250)).padStart(3, "0")} at Bennie the Cat Media Co.!`,
       illustrationPrompt: `Cozy watercolor back-of-atlas compass rose and Grown-Up reflection box with Bennie waving goodbye.`,
       artAsset: "/art/bennie-sparkle-bear-hug.jpg",
       locationId: celebrationLoc.id,
-      mapSvg: buildWhiskerlyRouteMapSvg(routeStops, celebrationLoc.id, `Full Loop: ${startLoc.id} → ${primaryLoc.id} → ${celebrationLoc.id} → ${startLoc.id}`),
+      mapSvg: buildWhiskerlyRouteMapSvg(
+        routeStops,
+        celebrationLoc.id,
+        `Full Loop: ${[...routeStops.map((s) => s.id), startLoc.id].join(" → ")}`
+      ),
     },
   ];
 
