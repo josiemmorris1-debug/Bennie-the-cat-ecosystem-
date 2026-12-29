@@ -44,6 +44,7 @@ function slugify(text) {
 }
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "bennie-batch-"));
+const pageSizeTag = process.env.BENNIE_PAGE_SIZE || "8.625x8.75";
 let rendered = 0;
 
 try {
@@ -52,7 +53,10 @@ try {
     const jsonPath = path.join(tmpDir, `book-${String(n).padStart(3, "0")}.json`);
     fs.writeFileSync(jsonPath, JSON.stringify(pkg), "utf8");
     const safeSlug = slugify(pkg.title);
-    const pdfPath = path.join(outDir, `${String(n).padStart(3, "0")}-${safeSlug}-KDP-Print.pdf`);
+    const pdfPath = path.join(
+      outDir,
+      `${String(n).padStart(3, "0")}-${safeSlug}-${pageSizeTag}-KDP-Print.pdf`
+    );
     const out = execFileSync("python3", [renderPy, jsonPath, publicDir, pdfPath], {
       encoding: "utf8",
       env: process.env,

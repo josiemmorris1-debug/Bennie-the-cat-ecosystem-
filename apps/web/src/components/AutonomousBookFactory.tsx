@@ -31,6 +31,48 @@ interface AutonomousBookFactoryProps {
   ) => void;
 }
 
+type PrintSizeId = "8.625x8.75" | "8.625x11.25" | "8.75x11.75";
+
+const PRINT_SIZE_PRESETS: Record<
+  PrintSizeId,
+  {
+    id: PrintSizeId;
+    widthIn: number;
+    heightIn: number;
+    label: string;
+    shortLabel: string;
+    kdpTrimSpec: string;
+  }
+> = {
+  "8.625x8.75": {
+    id: "8.625x8.75",
+    widthIn: 8.625,
+    heightIn: 8.75,
+    label: "8.625 × 8.75 in (KDP 8.5×8.5 Square Bleed)",
+    shortLabel: "8.625×8.75 in",
+    kdpTrimSpec:
+      "8.5 × 8.5 in Trim (Premium Color, With Bleed — 8.625 × 8.75 in interior PDF, 0.68 in safe margins)",
+  },
+  "8.625x11.25": {
+    id: "8.625x11.25",
+    widthIn: 8.625,
+    heightIn: 11.25,
+    label: "8.625 × 11.25 in (KDP 8.5×11 Portrait Bleed)",
+    shortLabel: "8.625×11.25 in",
+    kdpTrimSpec:
+      "8.5 × 11 in Trim (Premium Color, With Bleed — 8.625 × 11.25 in interior PDF, 0.68 in safe margins)",
+  },
+  "8.75x11.75": {
+    id: "8.75x11.75",
+    widthIn: 8.75,
+    heightIn: 11.75,
+    label: "8.75 × 11.75 in (Custom Tall Portrait Bleed)",
+    shortLabel: "8.75×11.75 in",
+    kdpTrimSpec:
+      "Custom Tall Portrait Print (Full-Bleed 8.75 × 11.75 in interior PDF — for custom/offset printers; use 8.625 × 11.25 in for Amazon KDP)",
+  },
+};
+
 function getPageImageSrc(page: AutonomousBookPage, origin?: string): string {
   if (page.mapSvg) {
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(page.mapSvg)}`;
@@ -61,7 +103,9 @@ export function AutonomousBookFactory({
   const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
   const [isEnhancingLlm, setIsEnhancingLlm] = useState<boolean>(false);
   const [activePreviewPage, setActivePreviewPage] = useState<number>(1);
+  const [printSizeId, setPrintSizeId] = useState<PrintSizeId>("8.625x8.75");
 
+  const activePrintSize = PRINT_SIZE_PRESETS[printSizeId];
   const pkg = savedDrafts[selectedBookNum] ?? templatePkg;
 
   const handleSelectBook = (bookNum: number) => {
@@ -129,12 +173,23 @@ export function AutonomousBookFactory({
   };
 
   const handleDownloadMarkdown = () => {
-    const md = formatBookPackageMarkdown(pkg);
+    const updatedDraft = {
+      ...pkg,
+      kdpMetadata: {
+        ...pkg.kdpMetadata,
+        trimSize: activePrintSize.kdpTrimSpec,
+      },
+    };
+    const pkgWithSelectedPrintSpec: AutonomousBookPackage = {
+      ...updatedDraft,
+      qaReport: validateAutonomousBookPackage(updatedDraft),
+    };
+    const md = formatBookPackageMarkdown(pkgWithSelectedPrintSpec);
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${pkg.bookCode.toLowerCase()}-kdp-upload-kit.md`;
+    a.download = `${pkg.bookCode.toLowerCase()}-${activePrintSize.id}-kdp-upload-kit.md`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -181,19 +236,21 @@ export function AutonomousBookFactory({
       })
       .join("\n");
 
+    const { widthIn, heightIn, shortLabel } = activePrintSize;
+
     win.document.open();
     win.document.write(`<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(pkg.title)} (24-Page Full-Bleed Text-Over-Art KDP Interior — 8.625×8.75 in)</title>
+  <title>${escapeHtml(pkg.title)} (24-Page Full-Bleed Text-Over-Art Interior — ${shortLabel})</title>
   <style>
-    @page { size: 8.625in 8.75in; margin: 0; }
+    @page { size: ${widthIn}in ${heightIn}in; margin: 0; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f3eadb; color: #2d1e12; }
     .toolbar { position: sticky; top: 0; z-index: 10; background: #2d1e12; color: #fff8e8; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-family: system-ui, sans-serif; }
     .toolbar button { background: #f26a2e; color: white; border: none; border-radius: 999px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
-    .kdp-page { position: relative; width: 8.625in; height: 8.75in; margin: 16px auto; overflow: hidden; background: #fffcf4; page-break-after: always; break-after: page; }
+    .kdp-page { position: relative; width: ${widthIn}in; height: ${heightIn}in; margin: 16px auto; overflow: hidden; background: #fffcf4; page-break-after: always; break-after: page; }
     .kdp-art-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .kdp-art-bg.is-map { object-fit: contain; object-position: top center; background: #fff8e0; padding-top: 0.35in; }
     .kdp-cover-top { position: absolute; top: 0; left: 0; right: 0; padding: 0.58in 0.72in 0.85in; text-align: center; background: linear-gradient(to bottom, rgba(255,252,244,0.92) 0%, rgba(255,252,244,0.78) 65%, rgba(255,252,244,0) 100%); }
@@ -212,8 +269,8 @@ export function AutonomousBookFactory({
 </head>
 <body>
   <div class="toolbar">
-    <span><strong>${escapeHtml(pkg.bookCode)}: ${escapeHtml(pkg.title)}</strong> — 24-Page 8.5×8.5 in KDP Interior</span>
-    <button onclick="window.print()">Save / Print 24-Page KDP PDF</button>
+    <span><strong>${escapeHtml(pkg.bookCode)}: ${escapeHtml(pkg.title)}</strong> — 24-Page ${shortLabel} Full-Bleed Interior (Pages 1–24)</span>
+    <button onclick="window.print()">Save / Print 24-Page PDF (${shortLabel})</button>
   </div>
   ${pagesHtml}
 </body>
@@ -286,13 +343,27 @@ export function AutonomousBookFactory({
             <Wand2 className="h-3.5 w-3.5" />
             {isEnhancingLlm ? "Writing Bespoke AI Prose..." : "Enhance Prose with AI (LLM)"}
           </button>
-          <button
-            onClick={handlePrintKdpPdf}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#d86838] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#c05427]"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            Save / Print 24-Page KDP Interior PDF
-          </button>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d9c096] bg-white px-2 py-1">
+            <select
+              aria-label="Print PDF Page Size"
+              value={printSizeId}
+              onChange={(e) => setPrintSizeId(e.target.value as PrintSizeId)}
+              className="rounded-full bg-transparent px-2 py-1 text-xs font-extrabold text-[#3d2817] focus:outline-none"
+            >
+              {Object.values(PRINT_SIZE_PRESETS).map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={handlePrintKdpPdf}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#d86838] px-4 py-1.5 text-xs font-extrabold text-white shadow-xs hover:bg-[#c05427]"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Save / Print 24-Page PDF ({activePrintSize.shortLabel})
+            </button>
+          </div>
           <button
             onClick={handleDownloadMarkdown}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#3f9cd8] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#2e85be]"

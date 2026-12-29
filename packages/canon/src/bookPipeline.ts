@@ -307,11 +307,16 @@ export function validateAutonomousBookPackage(
     atlasPages.length === 5 &&
     atlasPages.every((p) => Boolean(p.mapSvg && p.mapSvg.includes("<svg")));
 
+  const validKdpTrim =
+    !/custom/i.test(pkg.kdpMetadata.trimSize) &&
+    (/no bleed/i.test(pkg.kdpMetadata.trimSize) ||
+      /8\.625\s*[×x]\s*(8\.75|11\.25)/i.test(pkg.kdpMetadata.trimSize));
+
   const kdpReady =
     pkg.kdpMetadata.keywords.length === 7 &&
     pkg.kdpMetadata.categories.length === 3 &&
     pkg.kdpMetadata.backCoverBlurb.length >= 80 &&
-    /no bleed/i.test(pkg.kdpMetadata.trimSize);
+    validKdpTrim;
 
   const checks: CanonQaCheckResult[] = [
     {
@@ -364,9 +369,11 @@ export function validateAutonomousBookPackage(
     },
     {
       id: "kdp-metadata-ready",
-      label: "Amazon KDP Metadata & No-Bleed Spec",
+      label: "Amazon KDP Metadata & Print Trim Spec",
       passed: kdpReady,
-      detail: `${pkg.kdpMetadata.keywords.length} KDP keywords, ${pkg.kdpMetadata.categories.length} BISAC categories, and 8.5×8.5 in No-Bleed spec ready.`,
+      detail: validKdpTrim
+        ? `${pkg.kdpMetadata.keywords.length} KDP keywords, ${pkg.kdpMetadata.categories.length} BISAC categories, and verified KDP trim spec (${pkg.kdpMetadata.trimSize}).`
+        : `Selected print size (${pkg.kdpMetadata.trimSize}) is not a standard Amazon KDP trim — use 8.625×8.75 in or 8.625×11.25 in for KDP upload.`,
     },
   ];
 

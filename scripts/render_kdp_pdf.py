@@ -7,7 +7,8 @@ package produced by @bennie/canon's generateAutonomousBookPackage().
 
 Environment variables:
   BENNIE_PRINT_DPI=150|300     Print resolution (default 150; set 300 for press-ready KDP)
-  BENNIE_DIGITAL_EDITION=1     Downscale to 960x960 for compact digital downloads
+  BENNIE_PAGE_SIZE=8.625x8.75|8.625x11.25|8.75x11.75  Full-bleed page size in inches
+  BENNIE_DIGITAL_EDITION=1     Downscale proportionally for compact digital downloads
 """
 import json
 import os
@@ -15,12 +16,22 @@ import sys
 import textwrap
 from PIL import Image, ImageDraw, ImageFont
 
+PAGE_SIZE_PRESETS = {
+    "8.625x8.75": (8.625, 8.75),   # Amazon KDP 8.5 x 8.5 in square trim with bleed
+    "8.625x11.25": (8.625, 11.25), # Amazon KDP 8.5 x 11 in portrait trim with bleed
+    "8.75x11.75": (8.75, 11.75),   # Custom tall portrait full-bleed print
+}
+
 DPI = int(os.environ.get("BENNIE_PRINT_DPI", "150"))
-# Amazon KDP 8.5 x 8.5 in trim WITH BLEED requires 8.625 x 8.75 in interior pages
-# (+0.125 in outer edge width, +0.125 in top and +0.125 in bottom height).
-PAGE_W = int(round(8.625 * DPI))
-PAGE_H = int(round(8.75 * DPI))
-SCALE = PAGE_W / 1294.0
+PAGE_SIZE_KEY = os.environ.get("BENNIE_PAGE_SIZE", "8.625x8.75")
+if PAGE_SIZE_KEY not in PAGE_SIZE_PRESETS:
+    raise ValueError(
+        f"Unsupported BENNIE_PAGE_SIZE={PAGE_SIZE_KEY!r}; expected one of {', '.join(PAGE_SIZE_PRESETS)}"
+    )
+PAGE_W_IN, PAGE_H_IN = PAGE_SIZE_PRESETS[PAGE_SIZE_KEY]
+PAGE_W = int(round(PAGE_W_IN * DPI))
+PAGE_H = int(round(PAGE_H_IN * DPI))
+SCALE = PAGE_W / (PAGE_W_IN * 150.0)
 
 
 def s(px: float) -> int:
@@ -366,7 +377,7 @@ def main():
         digital_w = 960
         digital_h = int(round(digital_w * PAGE_H / PAGE_W))
         images = [im.resize((digital_w, digital_h), Image.Resampling.LANCZOS) for im in images]
-        save_dpi = digital_w / 8.625
+        save_dpi = digital_w / PAGE_W_IN
     else:
         save_dpi = float(DPI)
     os.makedirs(os.path.dirname(os.path.abspath(out_pdf)), exist_ok=True)
