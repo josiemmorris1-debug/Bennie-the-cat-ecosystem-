@@ -59,7 +59,7 @@ const DIGITAL_PRODUCTS: DigitalProductCard[] = [
     title: "Bennie Digital Coloring & Story Book",
     price: "$9.99",
     description:
-      "Downloadable Book 001 illustrated digital storybook with Route Atlas trail maps and family home-printing rights.",
+      "Downloadable Bennie and the Lost Toy illustrated digital storybook with Route Atlas trail maps and family home-printing rights.",
     art: "/art/bennie-rainbow-crayons.jpg",
     checkoutUrl: STRIPE_DIGITAL_BOOK_URL,
   },
@@ -141,7 +141,7 @@ export function BookshopAndAuthor({
               STEP 1 · FEATURED STORYBOOK · VOLUME 1 LAUNCH
             </div>
             <h1 className="font-display text-3xl font-bold text-[#2d1e12] sm:text-4xl">
-              Book 001: Bennie and the Lost Toy
+              Bennie and the Lost Toy
             </h1>
             <p className="text-sm leading-relaxed text-[#5c4330] sm:text-base">
               When Sparkle Bear goes missing, Bennie&apos;s sparkly blue bow droops with big
@@ -165,7 +165,7 @@ export function BookshopAndAuthor({
                 className="inline-flex items-center gap-2 rounded-full bg-[#f26a2e] px-6 py-3 text-sm font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#df591e]"
               >
                 <BookOpen className="h-4 w-4" />
-                Read Book 001 Preview
+                Read Story Preview
               </button>
               {BOOK_001_AMAZON_URL ? (
                 <a
@@ -179,7 +179,7 @@ export function BookshopAndAuthor({
                 </a>
               ) : (
                 <button
-                  onClick={() => jumpToLaunchAlert("Book 001: Bennie and the Lost Toy (Paperback)")}
+                  onClick={() => jumpToLaunchAlert("Bennie and the Lost Toy (Paperback)")}
                   className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#f5c75d] bg-[#fff7d1] px-5 py-3 text-sm font-extrabold text-[#8a4d09] transition hover:bg-[#ffefaa]"
                 >
                   <Bell className="h-4 w-4" />
@@ -259,30 +259,30 @@ export function BookshopAndAuthor({
         </div>
       </section>
 
-      {/* 3. Launch Catalog — Books 001–010 in Order */}
+      {/* 3. Storybook Launch Collection */}
       <section className="space-y-4">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e9f8ee] px-3.5 py-1 text-xs font-extrabold text-[#287d43]">
             <BookOpen className="h-3.5 w-3.5" />
-            STEP 3 · VOLUME 1 LAUNCH COLLECTION (BOOKS 001–010)
+            STEP 3 · VOLUME 1 STORYBOOK COLLECTION
           </div>
           <h2 className="mt-2 font-display text-2xl font-bold text-[#2d1e12] sm:text-3xl">
-            Read Books 001 &amp; 002 Now, or Reserve Launch Alerts for 003–010
+            Read Two Illustrated Stories Now, or Get Alerts for Upcoming Books
           </h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {launchBooks.map((book) => {
-            const bookCode = `BOOK-${String(book.bookNumber).padStart(3, "0")}`;
+            const bookLabel = `Story ${book.bookNumber}`;
             return (
               <div
-                key={bookCode}
+                key={book.bookNumber}
                 className="flex flex-col justify-between rounded-3xl border border-[#f0e2c6] bg-white p-5 shadow-[0_8px_22px_-18px_rgba(45,30,18,0.16)]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-[#e9f5ff] px-3 py-0.5 text-xs font-extrabold text-[#1e78c8]">
-                      {bookCode}
+                      {bookLabel}
                     </span>
                     <span className="rounded-full bg-[#e9f8ee] px-2.5 py-0.5 text-[11px] font-extrabold text-[#287d43]">
                       {book.bookNumber <= 2 ? "Read-Along Live" : "Upcoming Release"}
@@ -302,18 +302,18 @@ export function BookshopAndAuthor({
                       onClick={onReadBook001}
                       className="rounded-full bg-[#2f96eb] px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#1f83d6]"
                     >
-                      Read Book 001
+                      Read Now
                     </button>
                   ) : book.bookNumber === 2 ? (
                     <button
                       onClick={onReadBook002}
                       className="rounded-full bg-[#f26a2e] px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#df591e]"
                     >
-                      Read Book 002
+                      Read Now
                     </button>
                   ) : (
                     <button
-                      onClick={() => jumpToLaunchAlert(`${bookCode}: ${book.title}`)}
+                      onClick={() => jumpToLaunchAlert(book.title)}
                       className="inline-flex items-center gap-1 rounded-full bg-[#fff5c8] px-3.5 py-1.5 text-xs font-extrabold text-[#8a4d09] transition hover:bg-[#ffeb99]"
                     >
                       <Bell className="h-3 w-3" />
@@ -372,7 +372,7 @@ export function BookshopAndAuthor({
             </p>
           ) : (
             <p className="mt-1 text-sm text-[#5c4330]">
-              Join Josie&apos;s parent &amp; teacher list for Book 001–010 launch alerts and monthly
+              Join Josie&apos;s parent &amp; teacher list for new book launch alerts and monthly
               Whiskerly Woods printables.
             </p>
           )}

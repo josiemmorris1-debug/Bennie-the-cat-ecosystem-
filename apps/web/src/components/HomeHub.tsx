@@ -21,9 +21,9 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
     {
       step: "Page 1",
       src: "/art/bennie-lost-toy-cover.jpg",
-      title: "Book 001 Cover",
+      title: "Bennie and the Lost Toy",
       caption: "When what's lost leads to what matters — by Josie M. Morris",
-      cta: "Open Book 001",
+      cta: "Open Story",
       tab: "stories" as const,
       storyId: "book-001-lost-toy",
     },
@@ -196,7 +196,7 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
                 className="inline-flex items-center gap-2 rounded-full bg-[#f26a2e] px-7 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_26px_-10px_rgba(242,106,46,0.75)] transition hover:-translate-y-0.5 hover:bg-[#df591e]"
               >
                 <BookOpen className="h-4 w-4" />
-                1. Start Book 001 Read-Along
+                1. Start Reading With Bennie
               </button>
               <button
                 onClick={() => onNavigate("play")}
@@ -226,13 +226,13 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
         </div>
       </section>
 
-      {/* STEP 1 — Inside Book 001 in page-by-page order */}
+      {/* STEP 1 — Inside the Storybook in page-by-page order */}
       <section className="border-y border-[#e7f1fa] bg-gradient-to-b from-[#f3faff] to-[#ffffff] py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-xl">
               <span className="inline-flex items-center rounded-full bg-[#e3f3ff] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#1e78c8]">
-                Step 1 · Inside Book 001
+                Step 1 · Inside the Storybook
               </span>
               <h2 className="mt-2.5 font-display text-3xl font-bold text-[#2d1e12] sm:text-4xl">
                 Bennie and the Lost Toy

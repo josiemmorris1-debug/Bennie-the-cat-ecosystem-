@@ -41,8 +41,8 @@ export const KID_STICKERS: KidSticker[] = [
     id: "lost-toy-reader",
     name: "Sparkle Bear Reader",
     icon: "📖",
-    description: "Read along with Book 001: Bennie and the Lost Toy!",
-    howToEarn: "Read Book 001 in Read-Along",
+    description: "Read along with Bennie and the Lost Toy!",
+    howToEarn: "Read Bennie and the Lost Toy in Read-Along",
   },
   {
     id: "story-explorer",
