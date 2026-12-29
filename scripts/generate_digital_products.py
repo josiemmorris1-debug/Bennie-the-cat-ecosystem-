@@ -118,51 +118,69 @@ def save_pdf(pages: list[Image.Image], out_path: Path):
     print(f"WROTE {out_path.name} ({len(rgb_pages)} pages, {out_path.stat().st_size // 1024} KB)")
 
 
+def load_canon_locations():
+    node_script = "import { ALL_LOCATIONS } from './packages/canon/src/index.ts'; console.log(JSON.stringify(ALL_LOCATIONS.map(l => ({ id: l.id, name: l.name, x: l.coords.x, y: l.coords.y }))));"
+    proc = subprocess.run(
+        ["npx", "tsx", "-e", node_script],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return json.loads(proc.stdout)
+
+
 def build_printable_activity_bundle():
     pages = []
-    total = 6
+    total = 8
+    canon_locations = load_canon_locations()
 
     # Page 1: Cover
-    p, d, y = new_page("Printable Activity Bundle", "Bennie's Activity Bundle", "Story maps, Magical Blue Bow feelings charts, character cards & keepsake bookplates for ages 4-8.", 1, total)
-    paste_art(p, "bennie-rainbow-mural.jpg", (72, y + 10, W - 72, y + 580))
-    d.rounded_rectangle([72, y + 610, W - 72, y + 830], radius=20, fill=CREAM, outline=GOLD_BORDER, width=2)
-    d.text((100, y + 634), "What's Inside Your Printable Pack:", fill=ESPRESSO, font=FONT_H2)
+    p, d, y = new_page("Printable Activity Bundle", "Bennie's Activity Bundle", "52-landmark story map, feelings chart, character cards, sight-word flashcards, passport & bookplate.", 1, total)
+    paste_art(p, "bennie-rainbow-mural.jpg", (72, y + 10, W - 72, y + 540))
+    d.rounded_rectangle([72, y + 570, W - 72, y + 860], radius=20, fill=CREAM, outline=GOLD_BORDER, width=2)
+    d.text((100, y + 590), "What's Inside Your 8-Page Printable Pack:", fill=ESPRESSO, font=FONT_H2)
     bullets = [
-        "1. Whiskerly Woods Landmark & Story Trail Map (52 Official Canon Places)",
+        "1. Official 52-Landmark Whiskerly Woods Map (All LOC-001 to LOC-052 Canon Places)",
         "2. Bennie's Magical Blue Bow Feelings Check-In & 4-4-4 Calm Breathing Chart",
         "3. Meet Bennie, Her 4 Siblings & Animal Friends Cut-Out Character Cards",
-        "4. Cut-Out Reading Bookmarks & 'This Book Belongs To' Keepsake Bookplate",
-        "5. Draw Your Own Whiskerly Woods Adventure Coloring Page",
+        "4. Cut-Out Early-Reader Sight-Word Flashcards (16 Whiskerly Woods Words)",
+        "5. Young Reader Passport (Volume 1 Reading Log & Stamp Tracker)",
+        "6. 'This Book Belongs To' Keepsake Bookplate & 3 Cut-Out Reading Bookmarks",
+        "7. Draw Your Own Whiskerly Woods Adventure Coloring Page",
     ]
-    by = y + 680
+    by = y + 634
     for b in bullets:
-        d.text((100, by), b, fill=COCOA, font=FONT_BODY)
-        by += 30
+        d.text((100, by), b, fill=COCOA, font=FONT_SMALL)
+        by += 28
     pages.append(p)
 
-    # Page 2: Whiskerly Woods Trail Map
-    p, d, y = new_page("Whiskerly Woods Atlas", "Whiskerly Woods Story Map", "Trace Bennie's favorite paths across Whiskerly Woods and circle every landmark you visit!", 2, total)
-    map_box = (72, y + 10, W - 72, y + 620)
-    d.rounded_rectangle(map_box, radius=20, fill=CREAM, outline=GOLD_BORDER, width=3)
-    landmarks = [
-        ("LOC-001 Bennie's Cozy Cottage", 180, y + 140),
-        ("LOC-004 Whispering Meadow", 480, y + 110),
-        ("LOC-007 Sunbeam Glade", 810, y + 170),
-        ("LOC-012 Storybook Treehouse", 260, y + 320),
-        ("LOC-016 Music House", 610, y + 290),
-        ("LOC-021 Rainbow Bridge", 840, y + 410),
-        ("LOC-030 Starlight Pond", 320, y + 510),
-        ("LOC-042 Lantern Campfire Clearing", 650, y + 520),
-    ]
-    pts = [(lx, ly) for _, lx, ly in landmarks]
-    for i in range(len(pts) - 1):
-        d.line([pts[i], pts[i + 1]], fill=SKY, width=5)
-    for idx, (label, lx, ly) in enumerate(landmarks, 1):
-        d.ellipse([lx - 20, ly - 20, lx + 20, ly + 20], fill=TERRACOTTA if idx == 1 else SAGE, outline=WHITE, width=3)
-        d.text((lx - 6, ly - 11), str(idx), fill=WHITE, font=FONT_BADGE)
-        d.text((lx - 75, ly + 26), label, fill=ESPRESSO, font=FONT_SMALL)
-    d.text((72, y + 655), "Family Activity Prompt:", fill=ESPRESSO, font=FONT_H2)
-    draw_wrapped(d, "Start at Bennie's Cozy Cottage (LOC-001) with a crayon. Draw a dotted blue path to the Music House (LOC-016) and count how many woodland friends you meet along the way!", 72, y + 700, 74, FONT_BODY, COCOA, 30)
+    # Page 2: Official 52-Landmark Whiskerly Woods Story Map (loaded directly from @bennie/canon)
+    p, d, y = new_page("Whiskerly Woods Atlas", "52-Landmark Story Map", "All 52 fixed Whiskerly Woods canon locations (LOC-001 through LOC-052) plotted from the World Bible!", 2, total)
+    mx0, my0, mx1, my1 = 72, y + 6, W - 72, y + 486
+    d.rounded_rectangle([mx0, my0, mx1, my1], radius=20, fill=CREAM, outline=GOLD_BORDER, width=3)
+    mw, mh = (mx1 - mx0 - 60), (my1 - my0 - 60)
+    # Plot all 52 fixed canon coordinates
+    for idx, loc in enumerate(canon_locations, 1):
+        px = mx0 + 30 + int((loc["x"] / 100.0) * mw)
+        py = my0 + 30 + int((loc["y"] / 100.0) * mh)
+        is_key = loc["id"] in ("LOC-001", "LOC-004", "LOC-007", "LOC-016")
+        r = 12 if is_key else 8
+        d.ellipse([px - r, py - r, px + r, py + r], fill=TERRACOTTA if loc["id"] == "LOC-001" else (SKY if is_key else SAGE), outline=WHITE, width=2)
+        if is_key:
+            d.text((px + 14, py - 9), f"{loc['id']} {loc['name'][:18]}", fill=ESPRESSO, font=FONT_SMALL)
+    # Compact 3-column numbered legend of all 52 official canon landmarks
+    d.text((72, my1 + 14), "Official 52-Location Canon Directory (LOC-001 to LOC-052):", fill=ESPRESSO, font=FONT_H3)
+    tiny_font = load_font(12, bold=False)
+    ly0 = my1 + 44
+    cols = 3
+    per_col = (len(canon_locations) + cols - 1) // cols
+    for idx, loc in enumerate(canon_locations):
+        c = idx // per_col
+        r = idx % per_col
+        lx = 72 + c * 322
+        ly = ly0 + r * 20
+        d.text((lx, ly), f"{loc['id']} {loc['name'][:26]}", fill=COCOA, font=tiny_font)
     pages.append(p)
 
     # Page 3: Magical Blue Bow Feelings & Breathing Chart
@@ -193,7 +211,7 @@ def build_printable_activity_bundle():
     pages.append(p)
 
     # Page 4: Character Flashcards
-    p, d, y = new_page("Character Cut-Out Cards", "Bennie, Siblings & Friends", "Cut along the dotted frames to play story matching, puppet theater, or reading games!", 4, total)
+    p, d, y = new_page("Character Cut-Out Cards", "Bennie, Siblings & Friends", "Cut along the frames to play story matching, puppet theater, or reading games!", 4, total)
     chars = [
         ("Bennie the Cat", "Heroine · Black tuxedo cat with sparkly sky-blue bow & gold pendant."),
         ("Brucie", "Sibling · Gentle helper who loves cozy indoor forts and kind ideas."),
@@ -216,27 +234,100 @@ def build_printable_activity_bundle():
         d.text((x0 + 22, y0 + 158), "Bennie the Cat Official Canon Card", fill=SAGE, font=FONT_SMALL)
     pages.append(p)
 
-    # Page 5: Bookplate & Bookmarks
-    p, d, y = new_page("Keepsake Bookplate", "This Book Belongs To...", "Write your name inside Bennie's watercolor keepsake frame and cut out your reading bookmarks!", 5, total)
-    paste_art(p, "bennie-rainbow-crayons.jpg", (72, y + 10, W - 72, y + 460))
-    d.rounded_rectangle([72, y + 485, W - 72, y + 730], radius=22, fill=WHITE, outline=GOLD_BORDER, width=3)
-    d.text((110, y + 515), "THIS BENNIE THE CAT COLLECTION BELONGS TO:", fill=TERRACOTTA, font=FONT_H3)
-    d.line([(110, y + 600), (W - 110, y + 600)], fill=ESPRESSO, width=2)
-    d.text((110, y + 620), "My Favorite Whiskerly Woods Friend:", fill=COCOA, font=FONT_BODY)
-    d.line([(500, y + 650), (W - 110, y + 650)], fill=ESPRESSO, width=2)
-    d.text((110, y + 675), "Date Started:", fill=COCOA, font=FONT_BODY)
-    d.line([(260, y + 705), (600, y + 705)], fill=ESPRESSO, width=2)
+    # Page 5: Cut-Out Sight-Word Flashcards
+    p, d, y = new_page("Sight-Word Flashcards", "Whiskerly Sight-Word Cards", "Cut out these 16 early-reader flashcards to practice reading aloud with Bennie!", 5, total)
+    flashcards = [
+        ("cat", "Bennie is a kind tuxedo cat."),
+        ("bow", "Her sparkly blue bow glows."),
+        ("blue", "Look at the bright blue sky."),
+        ("kind", "Kind words help friends smile."),
+        ("play", "Let's play in Whiskerly Woods."),
+        ("find", "Can we find the lost bear?"),
+        ("home", "Cozy Cottage is Bennie's home."),
+        ("help", "Siblings help each other."),
+        ("warm", "The golden sun feels warm."),
+        ("star", "Wish on a bedtime star."),
+        ("calm", "Take a slow, calm breath."),
+        ("glad", "Bennie felt glad to share."),
+        ("song", "Sing a happy song together."),
+        ("tree", "Meet under the oak tree."),
+        ("walk", "Walk along the meadow path."),
+        ("love", "Love grows when we share."),
+    ]
+    fy = y + 12
+    for i, (word, sent) in enumerate(flashcards):
+        col = i % 2
+        row = i // 2
+        x0 = 72 + col * 490
+        y0 = fy + row * 112
+        d.rounded_rectangle([x0, y0, x0 + 465, y0 + 98], radius=14, fill=WHITE, outline=SKY, width=2)
+        d.text((x0 + 20, y0 + 16), word, fill=TERRACOTTA, font=FONT_H2)
+        d.text((x0 + 135, y0 + 28), sent, fill=COCOA, font=FONT_SMALL)
     pages.append(p)
 
-    # Page 6: Draw Your Own Adventure
-    p, d, y = new_page("Creative Drawing Sheet", "Draw Bennie's Next Adventure", "Draw Bennie with her sparkly sky-blue bow visiting your favorite Whiskerly Woods landmark!", 6, total)
-    d.rounded_rectangle([72, y + 15, W - 72, y + 680], radius=22, fill=WHITE, outline=GOLD_BORDER, width=3)
+    # Page 6: Young Reader Passport
+    p, d, y = new_page("Young Reader Passport", "Whiskerly Reading Passport", "Color or stamp a star each time you finish a Volume 1 Bennie the Cat storybook!", 6, total)
+    d.rounded_rectangle([72, y + 8, W - 72, y + 110], radius=18, fill=CREAM, outline=GOLD_BORDER, width=2)
+    d.text((98, y + 26), "Explorer Name: ____________________________________________", fill=ESPRESSO, font=FONT_H3)
+    d.text((98, y + 66), "Favorite Whiskerly Woods Spot: _______________________________", fill=COCOA, font=FONT_BODY)
+    v1_books = [
+        "001 · Bennie and the Lost Toy",
+        "002 · Bennie and the Surprise Party",
+        "003 · Bennie's Big Adventure",
+        "004 · Bennie Makes a New Friend",
+        "005 · Bennie and the Rainy Day",
+        "006 · Bennie's Garden Helper",
+        "007 · Bennie and the Quiet Forest",
+        "008 · Bennie's Sharing Picnic",
+        "009 · Bennie and the Starry Night",
+        "010 · Bennie's Kindness Parade",
+    ]
+    py = y + 130
+    for i, btitle in enumerate(v1_books):
+        col = i % 2
+        row = i // 2
+        x0 = 72 + col * 490
+        y0 = py + row * 150
+        d.rounded_rectangle([x0, y0, x0 + 465, y0 + 132], radius=16, fill=WHITE, outline=SAGE, width=2)
+        d.text((x0 + 20, y0 + 18), btitle, fill=ESPRESSO, font=FONT_H3)
+        d.text((x0 + 20, y0 + 58), "Date Read: ________________", fill=COCOA, font=FONT_SMALL)
+        d.ellipse([x0 + 365, y0 + 44, x0 + 440, y0 + 119], fill=CREAM, outline=GOLD_BORDER, width=3)
+        d.text((x0 + 378, y0 + 72), "STAMP", fill=TERRACOTTA, font=FONT_SMALL)
+    pages.append(p)
+
+    # Page 7: Keepsake Bookplate + 3 Cut-Out Reading Bookmarks
+    p, d, y = new_page("Bookplate & Bookmarks", "Bookplate & Cut-Out Bookmarks", "Fill in your keepsake bookplate and cut out all 3 Bennie reading bookmarks below!", 7, total)
+    paste_art(p, "bennie-rainbow-crayons.jpg", (72, y + 6, W - 72, y + 290))
+    d.rounded_rectangle([72, y + 306, W - 72, y + 486], radius=20, fill=WHITE, outline=GOLD_BORDER, width=3)
+    d.text((100, y + 324), "THIS BENNIE THE CAT COLLECTION BELONGS TO:", fill=TERRACOTTA, font=FONT_H3)
+    d.line([(100, y + 390), (W - 100, y + 390)], fill=ESPRESSO, width=2)
+    d.text((100, y + 412), "Favorite Friend: ______________________   Date: ______________", fill=COCOA, font=FONT_BODY)
+
+    d.text((72, y + 506), "Cut-Out Reading Bookmarks (Cut along each golden border):", fill=ESPRESSO, font=FONT_H3)
+    bookmarks = [
+        ("Bookmark 1", "Bennie's Blue Bow", "Kind paws & bright stars!", SKY),
+        ("Bookmark 2", "Whiskerly Woods", "Save my story spot!", SAGE),
+        ("Bookmark 3", "Young Reader", "Every page is an adventure!", TERRACOTTA),
+    ]
+    for i, (btag, btitle, bquote, bcol) in enumerate(bookmarks):
+        bx0 = 72 + i * 326
+        by0 = y + 544
+        d.rounded_rectangle([bx0, by0, bx0 + 302, by0 + 330], radius=18, fill=CREAM, outline=bcol, width=4)
+        d.text((bx0 + 24, by0 + 24), btag.upper(), fill=bcol, font=FONT_BADGE)
+        d.text((bx0 + 24, by0 + 70), btitle, fill=ESPRESSO, font=FONT_H2)
+        draw_wrapped(d, bquote, bx0 + 24, by0 + 130, 22, FONT_BODY, COCOA, 28)
+        d.text((bx0 + 24, by0 + 275), "Bennie the Cat Media Co.", fill=bcol, font=FONT_SMALL)
+    pages.append(p)
+
+    # Page 8: Draw Your Own Adventure
+    p, d, y = new_page("Creative Drawing Sheet", "Draw Bennie's Next Adventure", "Draw Bennie with her sparkly sky-blue bow visiting your favorite Whiskerly Woods landmark!", 8, total)
+    d.rounded_rectangle([72, y + 15, W - 72, y + 660], radius=22, fill=WHITE, outline=GOLD_BORDER, width=3)
     d.text((100, y + 36), "(Draw & color your scene inside this storybook frame!)", fill=(165, 140, 105), font=FONT_SMALL)
-    d.text((72, y + 705), "My Story Title:", fill=ESPRESSO, font=FONT_H3)
-    d.line([(265, y + 732), (W - 72, y + 732)], fill=ESPRESSO, width=2)
-    d.text((72, y + 760), "What happened on Bennie's adventure?", fill=ESPRESSO, font=FONT_H3)
-    d.line([(72, y + 815), (W - 72, y + 815)], fill=COCOA, width=2)
-    d.line([(72, y + 865), (W - 72, y + 865)], fill=COCOA, width=2)
+    d.text((72, y + 685), "My Story Title:", fill=ESPRESSO, font=FONT_H3)
+    d.line([(265, y + 712), (W - 72, y + 712)], fill=ESPRESSO, width=2)
+    d.text((72, y + 740), "What happened on Bennie's adventure?", fill=ESPRESSO, font=FONT_H3)
+    d.line([(72, y + 795), (W - 72, y + 795)], fill=COCOA, width=2)
+    d.line([(72, y + 845), (W - 72, y + 845)], fill=COCOA, width=2)
     pages.append(p)
 
     save_pdf(pages, OUT_DIR / "bennie-printable-activity-bundle.pdf")

@@ -12,8 +12,8 @@ const DIGITAL_CATALOG = {
     title: "Bennie Digital Printable Activity Bundle",
     filename: "bennie-printable-activity-bundle.pdf",
     description:
-      "6-page print-ready pack: Whiskerly Woods Story Map, Blue Bow Feelings & Breathing Chart, Character Cut-Out Cards, Keepsake Bookplate & Drawing Sheet.",
-    pages: 6,
+      "8-page print-ready pack: Official 52-Landmark Whiskerly Woods Map, Blue Bow Feelings & Breathing Chart, Character Cut-Out Cards, Sight-Word Flashcards, Young Reader Passport, Keepsake Bookplate & Cut-Out Bookmarks, and Drawing Sheet.",
+    pages: 8,
   },
   prod_VtaL9ejSFT2Qic: {
     productId: "prod_VtaL9ejSFT2Qic",

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navbar, type AppTab } from "./components/Navbar";
 import { HomeHub } from "./components/HomeHub";
 import { KidsPlayground, type PlaygroundTab } from "./components/KidsPlayground";
@@ -37,6 +37,16 @@ export function App() {
   const [playgroundSubTab, setPlaygroundSubTab] = useState<PlaygroundTab>("feelings");
   const [playgroundSubTabKey, setPlaygroundSubTabKey] = useState(0);
 
+  useEffect(() => {
+    const onPopState = () => {
+      const next = readPurchaseSuccessFromUrl();
+      setShowPurchaseSuccess(next.active);
+      setPurchaseSessionId(next.sessionId);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const clearPurchaseQuery = () => {
     if (!showPurchaseSuccess) return;
     setShowPurchaseSuccess(false);
@@ -45,7 +55,7 @@ export function App() {
       const url = new URL(window.location.href);
       url.searchParams.delete("purchase");
       url.searchParams.delete("session_id");
-      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+      window.history.pushState({}, "", url.pathname + url.search + url.hash);
     }
   };
 
