@@ -270,16 +270,20 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
     safe_margin = s(102)  # KDP bleed (0.125 in) + live-element safe margin (~0.68 in total)
     page_num = page.get("pageNumber", 1)
 
-    # 2. Wrap heading and story body (strip internal Book 001 / LOC-xxx codes for clean print)
+    # 2. Wrap heading and story body without silently dropping words
     heading_text = page.get("heading", "").strip()
     body_text = page.get("bodyText", "").strip()
     if page_num == 1:
-        body_text = f"A Whiskerly Woods Storybook · Written by Josie M. Morris · Bennie the Cat Media Co."
-    heading_lines = textwrap.wrap(heading_text, width=40)[:2]
-    body_lines = textwrap.wrap(body_text, width=56)[:6]
+        body_text = "A Whiskerly Woods Storybook · Written by Josie M. Morris · Bennie the Cat Media Co."
+    heading_lines = textwrap.wrap(heading_text, width=38)
+    line_h_heading = s(48)
+    if len(heading_lines) > 2:
+        title_font = load_font(33, bold=True)
+        heading_lines = textwrap.wrap(heading_text, width=44)
+        line_h_heading = s(41)
+    body_lines = textwrap.wrap(body_text, width=54)
 
     # Measure text block height to size the soft bottom wash dynamically
-    line_h_heading = s(48)
     line_h_body = s(36)
     text_block_h = (
         len(heading_lines) * line_h_heading
@@ -287,19 +291,19 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
         + len(body_lines) * line_h_body
         + s(46)
     )
-    wash_top = max(int(PAGE_H * 0.56), PAGE_H - safe_margin - text_block_h)
+    wash_top = max(int(PAGE_H * 0.44), PAGE_H - safe_margin - text_block_h)
 
     # Page 1 also gets a soft top title banner over the art
     if page_num == 1:
-        rgba = apply_top_wash(rgba, s(195), max_alpha=215)
+        rgba = apply_top_wash(rgba, s(235), max_alpha=215)
 
     rgba = apply_bottom_wash(rgba, wash_top, max_alpha=220)
     draw = ImageDraw.Draw(rgba)
 
     if page_num == 1:
         book_title = pkg.get("title", heading_text)
-        t_lines = textwrap.wrap(book_title, width=28)[:2]
-        cy = s(56)
+        t_lines = textwrap.wrap(book_title, width=28)
+        cy = s(84)
         for line in t_lines:
             tb = draw.textbbox((0, 0), line, font=cover_title_font)
             tw = tb[2] - tb[0]
