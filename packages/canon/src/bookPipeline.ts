@@ -652,7 +652,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
     cast: {
       hero: "Bennie the Cat",
       siblings: [sibling1.name, sibling2.name],
-      friends: [friend1.name, friend2.name],
+      friends: [friend1.name, friend2.name, friend3.name],
       worldCreature: worldCreature.name,
     },
     locations: {
