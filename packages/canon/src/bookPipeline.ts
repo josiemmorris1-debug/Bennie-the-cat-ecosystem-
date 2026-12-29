@@ -580,7 +580,9 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
       pageNumber: 22,
       section: "Whiskerly Woods Atlas",
       heading: `Atlas Page 3 — Main Trail Stop: ${primaryLoc.name} (${primaryLoc.id})`,
-      bodyText: `Follow the sunlit path to ${primaryLoc.name} (${primaryLoc.id}), where Bennie met ${friend1.name} and ${friend2.name} to work through ${emotion.emotion.toLowerCase()} during ${titleFocus}.`,
+      bodyText: isLostToy
+        ? `Follow the sunlit path from ${startLoc.name} to ${primaryLoc.name} (${primaryLoc.id}), where Bennie and ${friend1.name} followed clues with ${friend2.name} to search for the lost toy.`
+        : `Follow the sunlit path to ${primaryLoc.name} (${primaryLoc.id}), where Bennie met ${friend1.name} and ${friend2.name} to work through ${emotion.emotion.toLowerCase()} during ${titleFocus}.`,
       illustrationPrompt: `Illustrated watercolor map inset highlighting ${primaryLoc.name} (${primaryLoc.id}) with tiny paw-print trail markers.`,
       artAsset: "/art/bennie-woodland-tree-friends.jpg",
       locationId: primaryLoc.id,
@@ -598,7 +600,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
       pageNumber: 24,
       section: "Whiskerly Woods Atlas",
       heading: "Atlas Page 5 — Grown-Up Guide & Next Book Trail",
-      bodyText: `Route Summary: ${startLoc.id} → ${primaryLoc.id} → ${celebrationLoc.id}. Ask your child: "How did Bennie's blue bow help with ${emotion.emotion.toLowerCase()}?" Next adventure: Book ${String(Math.min(entry.bookNumber + 1, 250)).padStart(3, "0")} at Bennie the Cat Media Co.!`,
+      bodyText: `Route Summary: ${startLoc.id} → ${primaryLoc.id} → ${celebrationLoc.id} → ${startLoc.id}. Ask your child: "How did Bennie's blue bow help with ${emotion.emotion.toLowerCase()}?" Next adventure: Book ${String(Math.min(entry.bookNumber + 1, 250)).padStart(3, "0")} at Bennie the Cat Media Co.!`,
       illustrationPrompt: `Cozy watercolor back-of-atlas compass rose and Grown-Up reflection box with Bennie waving goodbye.`,
       artAsset: "/art/bennie-sparkle-bear-hug.jpg",
       locationId: celebrationLoc.id,
