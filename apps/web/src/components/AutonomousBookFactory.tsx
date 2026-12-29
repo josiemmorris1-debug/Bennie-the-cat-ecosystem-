@@ -161,18 +161,20 @@ export function AutonomousBookFactory({
     const pagesHtml = pkg.pages
       .map((page) => {
         const imgUrl = getPageImageSrc(page, origin);
+        const topBanner =
+          page.pageNumber === 1
+            ? `<div class="kdp-cover-top"><h1>${escapeHtml(pkg.title)}</h1><div class="byline">By Josie M. Morris · Whiskerly Woods</div></div>`
+            : "";
+        const pageNumPill =
+          page.pageNumber > 1 ? `<span class="kdp-page-num">${page.pageNumber}</span>` : "";
         return `
           <section class="kdp-page">
-            <div class="kdp-header">
-              <span>${escapeHtml(pkg.bookCode)} · ${escapeHtml(page.section)}</span>
-              <span>${escapeHtml(page.locationId)} · Page ${page.pageNumber} of 24</span>
-            </div>
-            <div class="kdp-art-wrap">
-              <img class="${page.mapSvg ? "is-map" : ""}" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.heading)}" />
-            </div>
-            <div class="kdp-text-box">
+            <img class="kdp-art-bg ${page.mapSvg ? "is-map" : ""}" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.heading)}" />
+            ${topBanner}
+            <div class="kdp-text-overlay">
               <h2>${escapeHtml(page.heading)}</h2>
               <p>${escapeHtml(page.bodyText)}</p>
+              ${pageNumPill}
             </div>
           </section>
         `;
@@ -184,25 +186,27 @@ export function AutonomousBookFactory({
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(pkg.bookCode)} — ${escapeHtml(pkg.title)} (24-Page KDP Interior)</title>
+  <title>${escapeHtml(pkg.title)} (24-Page Full-Bleed Text-Over-Art KDP Interior)</title>
   <style>
     @page { size: 8.5in 8.5in; margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f3eadb; color: #3d2817; }
-    .toolbar { position: sticky; top: 0; z-index: 10; background: #3d2817; color: #fff8e8; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-family: system-ui, sans-serif; }
-    .toolbar button { background: #e0723e; color: white; border: none; border-radius: 999px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
-    .kdp-page { width: 8.5in; height: 8.5in; margin: 16px auto; background: #fffaf0; padding: 0.55in; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #e3cba0; page-break-after: always; break-after: page; }
-    .kdp-header { display: flex; justify-content: space-between; font-family: system-ui, sans-serif; font-size: 10pt; color: #8c6a4a; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    .kdp-art-wrap { flex: 1; margin: 0.2in 0; border-radius: 18px; overflow: hidden; border: 3px solid #e8d2a8; background: #fff5dd; display: flex; align-items: center; justify-content: center; }
-    .kdp-art-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .kdp-art-wrap img.is-map { object-fit: contain; background: #fcf3d6; }
-    .kdp-text-box { background: #fffdf7; border: 2px solid #e8d2a8; border-radius: 16px; padding: 0.22in 0.28in; }
-    .kdp-text-box h2 { margin: 0 0 6px; font-size: 18pt; color: #3d2817; }
-    .kdp-text-box p { margin: 0; font-size: 12.5pt; line-height: 1.48; color: #4e341f; }
+    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f3eadb; color: #2d1e12; }
+    .toolbar { position: sticky; top: 0; z-index: 10; background: #2d1e12; color: #fff8e8; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-family: system-ui, sans-serif; }
+    .toolbar button { background: #f26a2e; color: white; border: none; border-radius: 999px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+    .kdp-page { position: relative; width: 8.5in; height: 8.5in; margin: 16px auto; overflow: hidden; background: #fffcf4; page-break-after: always; break-after: page; }
+    .kdp-art-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .kdp-art-bg.is-map { object-fit: contain; object-position: top center; background: #fff8e0; padding-top: 0.25in; }
+    .kdp-cover-top { position: absolute; top: 0; left: 0; right: 0; padding: 0.45in 0.6in 0.85in; text-align: center; background: linear-gradient(to bottom, rgba(255,252,244,0.92) 0%, rgba(255,252,244,0.78) 65%, rgba(255,252,244,0) 100%); }
+    .kdp-cover-top h1 { margin: 0; font-size: 28pt; line-height: 1.15; color: #2d1e12; }
+    .kdp-cover-top .byline { margin-top: 6px; font-family: system-ui, sans-serif; font-size: 11.5pt; font-weight: 700; color: #1e78c8; }
+    .kdp-text-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.95in 0.6in 0.52in; background: linear-gradient(to top, rgba(255,252,244,0.93) 0%, rgba(255,252,244,0.84) 68%, rgba(255,252,244,0) 100%); }
+    .kdp-text-overlay h2 { margin: 0 0 8px; font-size: 19pt; color: #2d1e12; }
+    .kdp-text-overlay p { margin: 0; font-size: 13pt; line-height: 1.48; color: #402a18; }
+    .kdp-page-num { position: absolute; right: 0.55in; bottom: 0.24in; font-family: system-ui, sans-serif; font-size: 10pt; font-weight: 700; color: #5c4330; background: rgba(255,254,250,0.9); border: 1px solid #e8d0a4; border-radius: 999px; padding: 2px 10px; }
     @media print {
       body { background: white; }
       .toolbar { display: none; }
-      .kdp-page { margin: 0; border: none; }
+      .kdp-page { margin: 0; }
     }
   </style>
 </head>
