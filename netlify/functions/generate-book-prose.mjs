@@ -22,9 +22,17 @@ Return ONLY valid JSON: { "pages": [ { "pageNumber": number, "heading": string, 
 async function verifyOwnerJwt(authHeader) {
   const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const supabaseKey =
-    process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) {
-    return { ok: true };
+    return {
+      ok: false,
+      status: 503,
+      message:
+        "Supabase owner authentication is not configured on the server (set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY).",
+    };
   }
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return { ok: false, status: 401, message: "Sign in as Bennie Owner in Master Studio first." };
@@ -169,9 +177,17 @@ export async function handler(event) {
       ? await callOpenAi(userPrompt)
       : await callAnthropic(userPrompt);
 
+    const allowedStoryPageNums = new Set(storyPages.map((p) => p.pageNumber));
     const updates = Array.isArray(result.parsed?.pages) ? result.parsed.pages : [];
-    const byNum = new Map(updates.map((u) => [Number(u.pageNumber), u]));
+    const byNum = new Map(
+      updates
+        .filter((u) => allowedStoryPageNums.has(Number(u.pageNumber)))
+        .map((u) => [Number(u.pageNumber), u])
+    );
     const updatedPages = pkg.pages.map((p) => {
+      if (!allowedStoryPageNums.has(p.pageNumber)) {
+        return p;
+      }
       const hit = byNum.get(p.pageNumber);
       if (!hit || typeof hit.bodyText !== "string" || hit.bodyText.trim().length < 20) {
         return p;
