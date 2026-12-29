@@ -228,6 +228,45 @@ export function MasterStudio() {
     }
   };
 
+  const queueBookForOwnerApproval = (
+    bookNumber: number,
+    bookCode: string,
+    title: string,
+    qaSummary: string
+  ) => {
+    setBookStatus(bookNumber, "in-production");
+    const taskId = `APR-${bookCode}`;
+    const nextTask: OwnerApprovalTask = {
+      id: taskId,
+      title: `Approve 24-Page KDP Package: ${bookCode} — ${title}`,
+      agentId: "bennie-master-ai",
+      tier: "RED",
+      category: "Book Production",
+      summary: `Autonomous AI Book Factory generated a 24-page KDP interior & metadata kit (${qaSummary}). Review in AI Book Factory and approve before KDP upload.`,
+      status: "pending",
+      bookNumber,
+    };
+    const latestQueue = readLatestQueue();
+    const exists = latestQueue.some((item) => item.id === taskId);
+    const nextQueue = exists
+      ? latestQueue.map((item) => (item.id === taskId ? nextTask : item))
+      : [nextTask, ...latestQueue];
+    persistQueue(nextQueue);
+    if (ownerSession?.isOwnerRole) {
+      void upsertLiveApproval(ownerSession.accessToken, {
+        id: nextTask.id,
+        title: nextTask.title,
+        category: nextTask.category,
+        tier: nextTask.tier,
+        status: "pending-owner",
+        selected_option: null,
+        description: nextTask.summary,
+      }).then((res) => {
+        setSyncNotice(res.message);
+      });
+    }
+  };
+
   const mapTaskStatusToDb = (
     status: OwnerApprovalTask["status"]
   ): "pending-owner" | "approved" | "changes-requested" => {
@@ -766,7 +805,7 @@ export function MasterStudio() {
 
       {/* TAB 1B: AUTONOMOUS AI BOOK FACTORY */}
       {tab === "factory" && (
-        <AutonomousBookFactory onSubmitBookForProduction={setBookStatus} />
+        <AutonomousBookFactory onSubmitBookForProduction={queueBookForOwnerApproval} />
       )}
 
       {/* TAB 2: 24-PAGE BOOK FORMAT */}

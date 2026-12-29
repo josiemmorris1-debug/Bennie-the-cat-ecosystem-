@@ -4,7 +4,6 @@ import {
   formatBookPackageMarkdown,
   generateAutonomousBookPackage,
   type AutonomousBookPackage,
-  type BookApprovalStatus,
 } from "@bennie/canon";
 import {
   CheckCircle2,
@@ -18,7 +17,12 @@ import {
 } from "lucide-react";
 
 interface AutonomousBookFactoryProps {
-  onSubmitBookForProduction: (bookNumber: number, status: BookApprovalStatus) => void;
+  onSubmitBookForProduction: (
+    bookNumber: number,
+    bookCode: string,
+    title: string,
+    qaSummary: string
+  ) => void;
 }
 
 function escapeHtml(raw: string): string {
@@ -134,9 +138,14 @@ export function AutonomousBookFactory({
   };
 
   const handleQueueForApproval = () => {
-    onSubmitBookForProduction(pkg.bookNumber, "in-production");
+    onSubmitBookForProduction(
+      pkg.bookNumber,
+      pkg.bookCode,
+      pkg.title,
+      `${pkg.qaReport.passedCount}/${pkg.qaReport.totalCount} Canon QA passed`
+    );
     setSubmittedNotice(
-      `${pkg.bookCode} ("${pkg.title}") marked In-Production and queued for your RED-tier Owner Approval.`
+      `${pkg.bookCode} ("${pkg.title}") marked In-Production and added to your RED-tier Approval Center queue.`
     );
   };
 
