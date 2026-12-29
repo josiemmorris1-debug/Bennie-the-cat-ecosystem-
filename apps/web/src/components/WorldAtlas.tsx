@@ -113,8 +113,12 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
     const names = (selectedLocation.primaryCharacters ?? []).map((n) => n.trim().toLowerCase());
     return CHARACTERS.filter((ch) => {
       if (ch.homeLocationId === selectedLocation.id) return true;
-      const charName = ch.name.trim().toLowerCase();
-      return names.some((n) => n === charName || n.startsWith(`${charName} `));
+      const escaped = ch.name
+        .trim()
+        .toLowerCase()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const pattern = new RegExp(`\\b${escaped}\\b`, "i");
+      return names.some((n) => pattern.test(n));
     });
   }, [selectedLocation]);
 
