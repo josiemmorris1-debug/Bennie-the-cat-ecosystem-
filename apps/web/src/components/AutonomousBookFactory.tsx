@@ -35,7 +35,14 @@ type PrintSizeId = "8.625x8.75" | "8.625x11.25" | "8.75x11.75";
 
 const PRINT_SIZE_PRESETS: Record<
   PrintSizeId,
-  { id: PrintSizeId; widthIn: number; heightIn: number; label: string; shortLabel: string }
+  {
+    id: PrintSizeId;
+    widthIn: number;
+    heightIn: number;
+    label: string;
+    shortLabel: string;
+    kdpTrimSpec: string;
+  }
 > = {
   "8.625x8.75": {
     id: "8.625x8.75",
@@ -43,6 +50,8 @@ const PRINT_SIZE_PRESETS: Record<
     heightIn: 8.75,
     label: "8.625 × 8.75 in (KDP 8.5×8.5 Square Bleed)",
     shortLabel: "8.625×8.75 in",
+    kdpTrimSpec:
+      "8.5 × 8.5 in Trim (Premium Color, With Bleed — 8.625 × 8.75 in interior PDF, 0.68 in safe margins)",
   },
   "8.625x11.25": {
     id: "8.625x11.25",
@@ -50,6 +59,8 @@ const PRINT_SIZE_PRESETS: Record<
     heightIn: 11.25,
     label: "8.625 × 11.25 in (KDP 8.5×11 Portrait Bleed)",
     shortLabel: "8.625×11.25 in",
+    kdpTrimSpec:
+      "8.5 × 11 in Trim (Premium Color, With Bleed — 8.625 × 11.25 in interior PDF, 0.68 in safe margins)",
   },
   "8.75x11.75": {
     id: "8.75x11.75",
@@ -57,6 +68,8 @@ const PRINT_SIZE_PRESETS: Record<
     heightIn: 11.75,
     label: "8.75 × 11.75 in (Custom Tall Portrait Bleed)",
     shortLabel: "8.75×11.75 in",
+    kdpTrimSpec:
+      "Custom Tall Portrait Print (Full-Bleed 8.75 × 11.75 in interior PDF — for custom/offset printers; use 8.625 × 11.25 in for Amazon KDP)",
   },
 };
 
@@ -160,12 +173,19 @@ export function AutonomousBookFactory({
   };
 
   const handleDownloadMarkdown = () => {
-    const md = formatBookPackageMarkdown(pkg);
+    const pkgWithSelectedPrintSpec: AutonomousBookPackage = {
+      ...pkg,
+      kdpMetadata: {
+        ...pkg.kdpMetadata,
+        trimSize: activePrintSize.kdpTrimSpec,
+      },
+    };
+    const md = formatBookPackageMarkdown(pkgWithSelectedPrintSpec);
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${pkg.bookCode.toLowerCase()}-kdp-upload-kit.md`;
+    a.download = `${pkg.bookCode.toLowerCase()}-${activePrintSize.id}-kdp-upload-kit.md`;
     a.click();
     URL.revokeObjectURL(url);
   };
