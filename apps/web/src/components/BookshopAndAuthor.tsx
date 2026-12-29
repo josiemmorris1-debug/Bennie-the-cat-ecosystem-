@@ -110,7 +110,7 @@ export function BookshopAndAuthor({
     setNewsletterMsg({
       ok: res.ok,
       text:
-        res.ok && requestedRelease
+        res.ok && res.savedToSupabase && requestedRelease
           ? `Got it! You're on the launch alert list for ${requestedRelease}.`
           : res.message,
     });
