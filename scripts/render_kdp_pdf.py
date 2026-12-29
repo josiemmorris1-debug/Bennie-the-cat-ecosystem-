@@ -16,9 +16,11 @@ import textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 DPI = int(os.environ.get("BENNIE_PRINT_DPI", "150"))
-PAGE_W = int(round(8.5 * DPI))
-PAGE_H = int(round(8.5 * DPI))
-SCALE = PAGE_W / 1275.0
+# Amazon KDP 8.5 x 8.5 in trim WITH BLEED requires 8.625 x 8.75 in interior pages
+# (+0.125 in outer edge width, +0.125 in top and +0.125 in bottom height).
+PAGE_W = int(round(8.625 * DPI))
+PAGE_H = int(round(8.75 * DPI))
+SCALE = PAGE_W / 1294.0
 
 
 def s(px: float) -> int:
@@ -265,7 +267,7 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
     author_font = load_font(24, bold=True)
     page_num_font = load_font(20, bold=True)
 
-    safe_margin = s(78)  # KDP safe text margin (~0.52 in)
+    safe_margin = s(102)  # KDP bleed (0.125 in) + live-element safe margin (~0.68 in total)
     page_num = page.get("pageNumber", 1)
 
     # 2. Wrap heading and story body (strip internal Book 001 / LOC-xxx codes for clean print)

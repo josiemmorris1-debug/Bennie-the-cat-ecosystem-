@@ -186,23 +186,23 @@ export function AutonomousBookFactory({
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(pkg.title)} (24-Page Full-Bleed Text-Over-Art KDP Interior)</title>
+  <title>${escapeHtml(pkg.title)} (24-Page Full-Bleed Text-Over-Art KDP Interior — 8.625×8.75 in)</title>
   <style>
-    @page { size: 8.5in 8.5in; margin: 0; }
+    @page { size: 8.625in 8.75in; margin: 0; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f3eadb; color: #2d1e12; }
     .toolbar { position: sticky; top: 0; z-index: 10; background: #2d1e12; color: #fff8e8; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-family: system-ui, sans-serif; }
     .toolbar button { background: #f26a2e; color: white; border: none; border-radius: 999px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
-    .kdp-page { position: relative; width: 8.5in; height: 8.5in; margin: 16px auto; overflow: hidden; background: #fffcf4; page-break-after: always; break-after: page; }
+    .kdp-page { position: relative; width: 8.625in; height: 8.75in; margin: 16px auto; overflow: hidden; background: #fffcf4; page-break-after: always; break-after: page; }
     .kdp-art-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .kdp-art-bg.is-map { object-fit: contain; object-position: top center; background: #fff8e0; padding-top: 0.25in; }
-    .kdp-cover-top { position: absolute; top: 0; left: 0; right: 0; padding: 0.45in 0.6in 0.85in; text-align: center; background: linear-gradient(to bottom, rgba(255,252,244,0.92) 0%, rgba(255,252,244,0.78) 65%, rgba(255,252,244,0) 100%); }
+    .kdp-art-bg.is-map { object-fit: contain; object-position: top center; background: #fff8e0; padding-top: 0.35in; }
+    .kdp-cover-top { position: absolute; top: 0; left: 0; right: 0; padding: 0.58in 0.72in 0.85in; text-align: center; background: linear-gradient(to bottom, rgba(255,252,244,0.92) 0%, rgba(255,252,244,0.78) 65%, rgba(255,252,244,0) 100%); }
     .kdp-cover-top h1 { margin: 0; font-size: 28pt; line-height: 1.15; color: #2d1e12; }
     .kdp-cover-top .byline { margin-top: 6px; font-family: system-ui, sans-serif; font-size: 11.5pt; font-weight: 700; color: #1e78c8; }
-    .kdp-text-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.95in 0.6in 0.52in; background: linear-gradient(to top, rgba(255,252,244,0.93) 0%, rgba(255,252,244,0.84) 68%, rgba(255,252,244,0) 100%); }
+    .kdp-text-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.95in 0.72in 0.68in; background: linear-gradient(to top, rgba(255,252,244,0.93) 0%, rgba(255,252,244,0.84) 68%, rgba(255,252,244,0) 100%); }
     .kdp-text-overlay h2 { margin: 0 0 8px; font-size: 19pt; color: #2d1e12; }
     .kdp-text-overlay p { margin: 0; font-size: 13pt; line-height: 1.48; color: #402a18; }
-    .kdp-page-num { position: absolute; right: 0.55in; bottom: 0.24in; font-family: system-ui, sans-serif; font-size: 10pt; font-weight: 700; color: #5c4330; background: rgba(255,254,250,0.9); border: 1px solid #e8d0a4; border-radius: 999px; padding: 2px 10px; }
+    .kdp-page-num { position: absolute; right: 0.68in; bottom: 0.36in; font-family: system-ui, sans-serif; font-size: 10pt; font-weight: 700; color: #5c4330; background: rgba(255,254,250,0.9); border: 1px solid #e8d0a4; border-radius: 999px; padding: 2px 10px; }
     @media print {
       body { background: white; }
       .toolbar { display: none; }
