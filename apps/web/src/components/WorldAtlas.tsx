@@ -492,7 +492,8 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
               {ALL_LOCATIONS.map((loc) => {
                 const isSelected = selectedLocation?.id === loc.id;
                 const matchesFilter = matchingLocationIds.has(loc.id);
-                const hasActiveFilter = districtFilter !== "all" || search.trim().length > 0;
+                const hasActiveFilter =
+                  districtFilter !== "all" || homesOnly || search.trim().length > 0;
                 const isStoryStart = activeStory?.geography.startingLocationId === loc.id;
                 const isStoryPrimary = activeStory?.geography.primaryLocationId === loc.id;
                 const isStoryFeatured = isStoryStart || isStoryPrimary;
