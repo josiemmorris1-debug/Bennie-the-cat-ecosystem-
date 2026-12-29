@@ -194,7 +194,7 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers }: NavbarProps) 
 
       {/* Mobile Clean Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#eadbc2] bg-[#fffdf7] px-4 py-4 md:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-[#eadbc2] bg-[#fffdf7] px-4 py-4 md:hidden">
           <div className="grid grid-cols-2 gap-2">
             {[...PRIMARY_NAV, ...EXPLORE_NAV].map((item) => {
               const Icon = item.icon;
