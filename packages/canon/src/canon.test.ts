@@ -39,6 +39,9 @@ import {
   TRANSIT_LOCATIONS,
   WORLD_CREATURES,
   calculateOrderEconomics,
+  formatBookPackageMarkdown,
+  generateAutonomousBookPackage,
+  validateAutonomousBookPackage,
 } from "./index";
 
 describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
@@ -256,5 +259,30 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
     expect(BENNIE_ANIMAL_FRIENDS_18.find((f) => f.id === "rusty")?.appearance).toContain("no-red");
 
     expect(WORLD_CREATURES).toHaveLength(4);
+  });
+
+  it("generates and QA-validates 24-page canon-locked KDP book packages across all 250 books", () => {
+    for (const num of [1, 3, 25, 100, 250]) {
+      const pkg = generateAutonomousBookPackage(num);
+      expect(pkg.bookNumber).toBe(num);
+      expect(pkg.pages).toHaveLength(24);
+      expect(pkg.kdpMetadata.pageCount).toBe(24);
+      expect(pkg.kdpMetadata.keywords).toHaveLength(7);
+      expect(pkg.kdpMetadata.categories).toHaveLength(3);
+      expect(pkg.qaReport.readyForOwnerApproval).toBe(true);
+      expect(pkg.qaReport.passedCount).toBe(pkg.qaReport.totalCount);
+
+      const md = formatBookPackageMarkdown(pkg);
+      expect(md).toContain(pkg.bookCode);
+      expect(md).toContain("### Page 24");
+    }
+
+    const sample = generateAutonomousBookPackage(1);
+    const brokenPages = sample.pages.map((p, i) =>
+      i === 5 ? { ...p, bodyText: "Bennie saw a bright red barn." } : p
+    );
+    const qa = validateAutonomousBookPackage({ ...sample, pages: brokenPages });
+    expect(qa.readyForOwnerApproval).toBe(false);
+    expect(qa.checks.find((c) => c.id === "no-red-rule")?.passed).toBe(false);
   });
 });

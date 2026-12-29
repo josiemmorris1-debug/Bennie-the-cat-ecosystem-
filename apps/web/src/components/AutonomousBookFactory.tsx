@@ -1,0 +1,366 @@
+import { useState } from "react";
+import {
+  BOOK_REGISTRY_250,
+  formatBookPackageMarkdown,
+  generateAutonomousBookPackage,
+  type AutonomousBookPackage,
+  type BookApprovalStatus,
+} from "@bennie/canon";
+import {
+  CheckCircle2,
+  Download,
+  FileText,
+  Printer,
+  Send,
+  Sparkles,
+  Wand2,
+  XCircle,
+} from "lucide-react";
+
+interface AutonomousBookFactoryProps {
+  onSubmitBookForProduction: (bookNumber: number, status: BookApprovalStatus) => void;
+}
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function AutonomousBookFactory({
+  onSubmitBookForProduction,
+}: AutonomousBookFactoryProps) {
+  const [selectedBookNum, setSelectedBookNum] = useState<number>(1);
+  const [pkg, setPkg] = useState<AutonomousBookPackage>(() => generateAutonomousBookPackage(1));
+  const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
+  const [activePreviewPage, setActivePreviewPage] = useState<number>(1);
+
+  const handleRunPipeline = (bookNum: number) => {
+    setSelectedBookNum(bookNum);
+    setPkg(generateAutonomousBookPackage(bookNum));
+    setActivePreviewPage(1);
+    setSubmittedNotice(null);
+  };
+
+  const handleDownloadMarkdown = () => {
+    const md = formatBookPackageMarkdown(pkg);
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${pkg.bookCode.toLowerCase()}-kdp-upload-kit.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadJson = () => {
+    const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${pkg.bookCode.toLowerCase()}-autonomous-package.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handlePrintKdpPdf = () => {
+    const origin = window.location.origin;
+    const win = window.open("", "_blank", "noopener,noreferrer");
+    if (!win) {
+      setSubmittedNotice("Please allow pop-ups to open the 24-page KDP print preview window.");
+      return;
+    }
+
+    const pagesHtml = pkg.pages
+      .map((page) => {
+        const imgUrl = `${origin}${page.artAsset}`;
+        return `
+          <section class="kdp-page">
+            <div class="kdp-header">
+              <span>${escapeHtml(pkg.bookCode)} · ${escapeHtml(page.section)}</span>
+              <span>${escapeHtml(page.locationId)} · Page ${page.pageNumber} of 24</span>
+            </div>
+            <div class="kdp-art-wrap">
+              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.heading)}" />
+            </div>
+            <div class="kdp-text-box">
+              <h2>${escapeHtml(page.heading)}</h2>
+              <p>${escapeHtml(page.bodyText)}</p>
+            </div>
+          </section>
+        `;
+      })
+      .join("\n");
+
+    win.document.open();
+    win.document.write(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(pkg.bookCode)} — ${escapeHtml(pkg.title)} (24-Page KDP Interior)</title>
+  <style>
+    @page { size: 8.5in 8.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f3eadb; color: #3d2817; }
+    .toolbar { position: sticky; top: 0; z-index: 10; background: #3d2817; color: #fff8e8; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-family: system-ui, sans-serif; }
+    .toolbar button { background: #e0723e; color: white; border: none; border-radius: 999px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+    .kdp-page { width: 8.5in; height: 8.5in; margin: 16px auto; background: #fffaf0; padding: 0.55in; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #e3cba0; page-break-after: always; break-after: page; }
+    .kdp-header { display: flex; justify-content: space-between; font-family: system-ui, sans-serif; font-size: 10pt; color: #8c6a4a; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .kdp-art-wrap { flex: 1; margin: 0.2in 0; border-radius: 18px; overflow: hidden; border: 3px solid #e8d2a8; background: #fff5dd; display: flex; align-items: center; justify-content: center; }
+    .kdp-art-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .kdp-text-box { background: #fffdf7; border: 2px solid #e8d2a8; border-radius: 16px; padding: 0.22in 0.28in; }
+    .kdp-text-box h2 { margin: 0 0 6px; font-size: 18pt; color: #3d2817; }
+    .kdp-text-box p { margin: 0; font-size: 12.5pt; line-height: 1.48; color: #4e341f; }
+    @media print {
+      body { background: white; }
+      .toolbar { display: none; }
+      .kdp-page { margin: 0; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>${escapeHtml(pkg.bookCode)}: ${escapeHtml(pkg.title)}</strong> — 24-Page 8.5×8.5 in KDP Interior</span>
+    <button onclick="window.print()">Save / Print 24-Page KDP PDF</button>
+  </div>
+  ${pagesHtml}
+</body>
+</html>`);
+    win.document.close();
+  };
+
+  const handleQueueForApproval = () => {
+    onSubmitBookForProduction(pkg.bookNumber, "in-production");
+    setSubmittedNotice(
+      `${pkg.bookCode} ("${pkg.title}") marked In-Production and queued for your RED-tier Owner Approval.`
+    );
+  };
+
+  const previewPage = pkg.pages[activePreviewPage - 1] ?? pkg.pages[0];
+
+  return (
+    <div className="space-y-6">
+      {/* Control Bar */}
+      <div className="rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff5d6] via-[#fffaf0] to-[#eaf6fd] p-6 shadow-2xs">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-extrabold text-indigo-800">
+              <Wand2 className="h-3.5 w-3.5" />
+              BENNIE-AOS-001 · AUTONOMOUS AI BOOK FACTORY
+            </div>
+            <h2 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
+              1-Click 24-Page Canon-Checked KDP Book Generator
+            </h2>
+            <p className="mt-1 text-sm text-[#5c3d24]">
+              Pick any of your <strong>250 books</strong> below. The AI worker locks in your fixed
+              Whiskerly Woods locations, official 4 siblings &amp; 18 friends, Magical Blue Bow
+              emotional arc, 6-point Canon QA check, and print-ready 24-page KDP interior layout.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedBookNum}
+              onChange={(e) => handleRunPipeline(Number(e.target.value))}
+              className="max-w-[290px] rounded-xl border border-[#d9c096] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#3d2817] focus:border-indigo-500 focus:outline-none"
+            >
+              {BOOK_REGISTRY_250.map((b) => (
+                <option key={b.bookNumber} value={b.bookNumber}>
+                  BOOK-{String(b.bookNumber).padStart(3, "0")}: {b.title}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={() => handleRunPipeline(selectedBookNum)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-700"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Run 14-Step AI Pipeline
+            </button>
+          </div>
+        </div>
+
+        {/* Action Strip */}
+        <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#e8d2a8] pt-4">
+          <button
+            onClick={handlePrintKdpPdf}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#d86838] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#c05427]"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Save / Print 24-Page KDP Interior PDF
+          </button>
+          <button
+            onClick={handleDownloadMarkdown}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#3f9cd8] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#2e85be]"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Download KDP Upload Kit (.md)
+          </button>
+          <button
+            onClick={handleDownloadJson}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#d9c096] bg-white px-4 py-2 text-xs font-extrabold text-[#5c3d24] hover:bg-[#fff5e2]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export Package JSON
+          </button>
+          <button
+            onClick={handleQueueForApproval}
+            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-700"
+          >
+            <Send className="h-3.5 w-3.5" />
+            Mark In-Production &amp; Queue for Approval
+          </button>
+        </div>
+
+        {submittedNotice && (
+          <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-extrabold text-emerald-900">
+            {submittedNotice}
+          </div>
+        )}
+      </div>
+
+      {/* QA Report + KDP Metadata Summary */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <div className="rounded-3xl border border-[#e3cba0] bg-[#fffdf7] p-5 shadow-2xs lg:col-span-6">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-lg font-bold text-[#3d2817]">
+              Automated Canon &amp; Child-Safety QA
+            </h3>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                pkg.qaReport.readyForOwnerApproval
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-rose-100 text-rose-800"
+              }`}
+            >
+              {pkg.qaReport.passedCount}/{pkg.qaReport.totalCount} Passed
+            </span>
+          </div>
+          <div className="mt-3 space-y-2">
+            {pkg.qaReport.checks.map((chk) => (
+              <div
+                key={chk.id}
+                className="flex items-start gap-2.5 rounded-2xl border border-[#efe2c9] bg-[#fffaf0] p-3"
+              >
+                {chk.passed ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                )}
+                <div>
+                  <div className="text-xs font-extrabold text-[#3d2817]">{chk.label}</div>
+                  <div className="text-[11px] text-[#6c4f37]">{chk.detail}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-[#e3cba0] bg-[#fffdf7] p-5 shadow-2xs lg:col-span-6">
+          <h3 className="font-display text-lg font-bold text-[#3d2817]">
+            Amazon KDP Metadata &amp; Canon Cast
+          </h3>
+          <div className="mt-3 space-y-2.5 text-xs text-[#5c3d24]">
+            <div className="rounded-2xl bg-[#fff8e8] p-3">
+              <div className="font-extrabold text-[#3d2817]">{pkg.kdpMetadata.title}</div>
+              <div className="text-[#6c4f37]">{pkg.kdpMetadata.subtitle}</div>
+              <div className="mt-1.5 text-[11px] leading-relaxed">
+                {pkg.kdpMetadata.backCoverBlurb}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-[#efe2c9] p-2.5">
+                <div className="text-[10px] font-extrabold uppercase text-[#8c6a4a]">
+                  Emotion &amp; Blue Bow
+                </div>
+                <div className="mt-0.5 font-bold text-[#3d2817]">
+                  {pkg.emotion.emotion} · {pkg.emotion.blueBowExpression}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#efe2c9] p-2.5">
+                <div className="text-[10px] font-extrabold uppercase text-[#8c6a4a]">
+                  KDP Print Spec
+                </div>
+                <div className="mt-0.5 font-bold text-[#3d2817]">
+                  {pkg.kdpMetadata.pageCount}p · ${pkg.kdpMetadata.paperbackPriceUsd.toFixed(2)} PB
+                </div>
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#efe2c9] p-2.5">
+              <div className="text-[10px] font-extrabold uppercase text-[#8c6a4a]">
+                7 KDP Keywords
+              </div>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {pkg.kdpMetadata.keywords.map((kw) => (
+                  <span
+                    key={kw}
+                    className="rounded-full bg-[#eaf6fd] px-2.5 py-0.5 text-[11px] font-bold text-[#236a99]"
+                  >
+                    {kw}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive 24-Page Interior Previewer */}
+      <div className="rounded-3xl border border-[#e3cba0] bg-[#fffdf7] p-5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-lg font-bold text-[#3d2817]">
+            24-Page Watercolor Interior Preview ({pkg.bookCode})
+          </h3>
+          <div className="flex flex-wrap gap-1">
+            {pkg.pages.map((p) => (
+              <button
+                key={p.pageNumber}
+                onClick={() => setActivePreviewPage(p.pageNumber)}
+                className={`h-7 w-7 rounded-full text-[11px] font-extrabold transition ${
+                  activePreviewPage === p.pageNumber
+                    ? "bg-[#3f9cd8] text-white"
+                    : "bg-[#f6ead3] text-[#5c3d24] hover:bg-[#ebd7b0]"
+                }`}
+              >
+                {p.pageNumber}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 grid items-center gap-5 md:grid-cols-12">
+          <div className="overflow-hidden rounded-2xl border border-[#e3cba0] bg-[#fff9ec] md:col-span-5">
+            <img
+              src={previewPage.artAsset}
+              alt={previewPage.heading}
+              className="aspect-square w-full object-cover"
+            />
+          </div>
+          <div className="space-y-3 md:col-span-7">
+            <div className="flex flex-wrap gap-2 text-[11px] font-extrabold">
+              <span className="rounded-full bg-[#eaf6fd] px-3 py-1 text-[#236a99]">
+                Page {previewPage.pageNumber} of 24
+              </span>
+              <span className="rounded-full bg-[#fdebe0] px-3 py-1 text-[#9b441d]">
+                {previewPage.section}
+              </span>
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">
+                {previewPage.locationId}
+              </span>
+            </div>
+            <h4 className="font-display text-2xl font-bold text-[#3d2817]">
+              {previewPage.heading}
+            </h4>
+            <p className="text-sm leading-relaxed text-[#4e341f]">{previewPage.bodyText}</p>
+            <div className="rounded-2xl border border-[#efe2c9] bg-[#fffaf0] p-3 text-xs text-[#6c4f37]">
+              <strong className="text-[#3d2817]">AI Illustration Prompt:</strong>{" "}
+              {previewPage.illustrationPrompt}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

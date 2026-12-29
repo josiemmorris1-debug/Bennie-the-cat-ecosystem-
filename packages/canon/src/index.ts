@@ -50,6 +50,16 @@ export {
   BENNIE_EMOTIONS_25,
   EMOTIONAL_LEARNING_BIBLE_META,
 } from "./emotions";
+export {
+  formatBookPackageMarkdown,
+  generateAutonomousBookPackage,
+  validateAutonomousBookPackage,
+  type AutonomousBookPackage,
+  type AutonomousBookPage,
+  type CanonQaCheckResult,
+  type CanonQaReport,
+  type KdpMetadataPackage,
+} from "./bookPipeline";
 
 import { CORE_LOCATIONS } from "./locations-core";
 import { EXPANSION_II_LOCATIONS } from "./locations-expansion";

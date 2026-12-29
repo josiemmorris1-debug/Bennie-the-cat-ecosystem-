@@ -27,6 +27,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { AOSCommandPanel } from "./AOSCommandPanel";
+import { AutonomousBookFactory } from "./AutonomousBookFactory";
 import { OrderEnginePanel } from "./OrderEnginePanel";
 import {
   checkSupabaseConnection,
@@ -41,7 +42,7 @@ import {
   type SupabaseOwnerSession,
 } from "../lib/supabase";
 
-type StudioTab = "books" | "format" | "agents" | "approvals" | "aoe" | "aos";
+type StudioTab = "books" | "factory" | "format" | "agents" | "approvals" | "aoe" | "aos";
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
@@ -568,6 +569,7 @@ export function MasterStudio() {
         <div className="mt-5 flex flex-wrap gap-2">
           {[
             { id: "books" as const, label: "250-Book Registry (10 Volumes)", icon: BookMarked },
+            { id: "factory" as const, label: "AI Book Factory (24p KDP)", icon: Cpu },
             { id: "format" as const, label: "24-Page Book Format", icon: FileText },
             { id: "agents" as const, label: "7 AI Agents", icon: Bot },
             {
@@ -760,6 +762,11 @@ export function MasterStudio() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB 1B: AUTONOMOUS AI BOOK FACTORY */}
+      {tab === "factory" && (
+        <AutonomousBookFactory onSubmitBookForProduction={setBookStatus} />
       )}
 
       {/* TAB 2: 24-PAGE BOOK FORMAT */}
