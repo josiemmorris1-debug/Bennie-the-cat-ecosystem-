@@ -47,7 +47,10 @@ type StudioTab = "books" | "factory" | "format" | "agents" | "approvals" | "aoe"
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
-let sessionEnhancedBookDrafts: Record<number, AutonomousBookPackage> = {};
+let sessionEnhancedBookDrafts: {
+  ownerToken: string;
+  drafts: Record<number, AutonomousBookPackage>;
+} | null = null;
 
 function mergeQueueWithDefaults(saved: OwnerApprovalTask[]): OwnerApprovalTask[] {
   const byId = new Map(saved.map((item) => [item.id, item]));
@@ -399,7 +402,18 @@ export function MasterStudio() {
   );
   const [enhancedBookDrafts, setEnhancedBookDrafts] = useState<
     Record<number, AutonomousBookPackage>
-  >(() => (getStoredOwnerSession() ? { ...sessionEnhancedBookDrafts } : {}));
+  >(() => {
+    const activeSession = getStoredOwnerSession();
+    if (
+      activeSession?.isOwnerRole &&
+      sessionEnhancedBookDrafts &&
+      sessionEnhancedBookDrafts.ownerToken === activeSession.accessToken
+    ) {
+      return { ...sessionEnhancedBookDrafts.drafts };
+    }
+    sessionEnhancedBookDrafts = null;
+    return {};
+  });
   const [showOwnerLogin, setShowOwnerLogin] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -446,7 +460,7 @@ export function MasterStudio() {
   const handleOwnerSignOut = () => {
     signOutSupabaseOwner();
     setOwnerSession(null);
-    sessionEnhancedBookDrafts = {};
+    sessionEnhancedBookDrafts = null;
     setEnhancedBookDrafts({});
     setSyncNotice("Signed out of Supabase Owner session and cleared in-memory AI drafts.");
   };
@@ -818,7 +832,12 @@ export function MasterStudio() {
           onSaveDraft={(draftPkg) =>
             setEnhancedBookDrafts((prev) => {
               const next = { ...prev, [draftPkg.bookNumber]: draftPkg };
-              sessionEnhancedBookDrafts = next;
+              if (ownerSession?.isOwnerRole) {
+                sessionEnhancedBookDrafts = {
+                  ownerToken: ownerSession.accessToken,
+                  drafts: next,
+                };
+              }
               return next;
             })
           }
@@ -826,7 +845,12 @@ export function MasterStudio() {
             setEnhancedBookDrafts((prev) => {
               const next = { ...prev };
               delete next[bookNum];
-              sessionEnhancedBookDrafts = next;
+              if (ownerSession?.isOwnerRole) {
+                sessionEnhancedBookDrafts = {
+                  ownerToken: ownerSession.accessToken,
+                  drafts: next,
+                };
+              }
               return next;
             })
           }
