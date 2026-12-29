@@ -106,6 +106,41 @@ async function callAnthropic(userPrompt) {
   return { provider: "anthropic", model, parsed: JSON.parse(match[0]) };
 }
 
+async function callGemini(userPrompt) {
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const resp = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.7,
+          responseMimeType: "application/json",
+        },
+      }),
+    }
+  );
+  if (!resp.ok) {
+    throw new Error(`Gemini API error (${resp.status})`);
+  }
+  const data = await resp.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  if (!text) throw new Error("Empty Gemini response");
+  try {
+    return { provider: "gemini", model, parsed: JSON.parse(text) };
+  } catch {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error("Gemini response did not contain JSON");
+    return { provider: "gemini", model, parsed: JSON.parse(match[0]) };
+  }
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return {
@@ -126,9 +161,10 @@ export async function handler(event) {
     };
   }
 
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
   const hasOpenAi = Boolean(process.env.OPENAI_API_KEY);
   const hasAnthropic = Boolean(process.env.ANTHROPIC_API_KEY);
-  if (!hasOpenAi && !hasAnthropic) {
+  if (!hasGemini && !hasOpenAi && !hasAnthropic) {
     return {
       statusCode: 503,
       headers: { "Content-Type": "application/json" },
@@ -136,7 +172,7 @@ export async function handler(event) {
         ok: false,
         needsApiKey: true,
         message:
-          "No LLM API key configured yet. Add OPENAI_API_KEY or ANTHROPIC_API_KEY in Netlify Environment Variables to enable bespoke AI prose generation.",
+          "No LLM API key configured yet. Add GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in Netlify Environment Variables to enable bespoke AI prose generation.",
       }),
     };
   }
@@ -173,9 +209,11 @@ export async function handler(event) {
       })),
     });
 
-    const result = hasOpenAi
-      ? await callOpenAi(userPrompt)
-      : await callAnthropic(userPrompt);
+    const result = hasGemini
+      ? await callGemini(userPrompt)
+      : hasOpenAi
+        ? await callOpenAi(userPrompt)
+        : await callAnthropic(userPrompt);
 
     const allowedStoryPageNums = new Set(storyPages.map((p) => p.pageNumber));
     const updates = Array.isArray(result.parsed?.pages) ? result.parsed.pages : [];

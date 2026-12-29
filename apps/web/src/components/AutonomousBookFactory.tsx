@@ -108,7 +108,7 @@ export function AutonomousBookFactory({
       if (!resp.ok || !data?.ok || !Array.isArray(data.pages)) {
         setSubmittedNotice(
           data?.message ??
-            "LLM prose worker is not active locally — deploy on Netlify with OPENAI_API_KEY or ANTHROPIC_API_KEY to enable bespoke AI prose."
+            "LLM prose worker is not active locally — deploy on Netlify with GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY to enable bespoke AI prose."
         );
         return;
       }
@@ -121,7 +121,7 @@ export function AutonomousBookFactory({
       );
     } catch {
       setSubmittedNotice(
-        "Could not reach /.netlify/functions/generate-book-prose. Add OPENAI_API_KEY or ANTHROPIC_API_KEY in Netlify Environment Variables."
+        "Could not reach /.netlify/functions/generate-book-prose. Add GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in Netlify Environment Variables."
       );
     } finally {
       setIsEnhancingLlm(false);
