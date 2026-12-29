@@ -223,19 +223,21 @@ CLEAN_TEXT_FREE_PLATES = [
     "art/bennie-surprise-party.jpg",
 ]
 
-BAKED_TEXT_ART = {
-    "art/bennie-lost-toy-cover.jpg",
-    "art/bennie-big-feelings.jpg",
-    "art/bennie-hello-friend.jpg",
-    "art/bennie-bedroom-search.jpg",
-    "art/bennie-rainbow-crayons.jpg",
-    "art/bennie-garden-friends.jpg",
+BAKED_TEXT_ART_FALLBACKS = {
+    "art/bennie-lost-toy-cover.jpg": "art/bennie-sparkle-bear-hug.jpg",
+    "art/bennie-big-feelings.jpg": "art/bennie-clouds-banner.jpg",
+    "art/bennie-bedroom-search.jpg": "art/bennie-morning-joy.jpg",
+    "art/bennie-hello-friend.jpg": "art/bennie-woodland-tree-friends.jpg",
+    "art/bennie-garden-friends.jpg": "art/bennie-meadow-rainbow.jpg",
+    "art/bennie-rainbow-crayons.jpg": "art/bennie-rainbow-mural.jpg",
 }
 
 
 def resolve_clean_art_path(art_root: str, art_rel: str, book_num: int, page_num: int) -> str:
     norm = art_rel.lstrip("/")
-    if not norm or norm in BAKED_TEXT_ART:
+    if norm in BAKED_TEXT_ART_FALLBACKS:
+        norm = BAKED_TEXT_ART_FALLBACKS[norm]
+    elif not norm:
         idx = (book_num * 3 + page_num - 1) % len(CLEAN_TEXT_FREE_PLATES)
         norm = CLEAN_TEXT_FREE_PLATES[idx]
     candidate = os.path.join(art_root, norm)
