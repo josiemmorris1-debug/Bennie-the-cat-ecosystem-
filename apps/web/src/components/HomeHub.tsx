@@ -148,22 +148,25 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
               onClick={() => onNavigate("stories", "book-001-lost-toy")}
               className="group flex flex-col overflow-hidden rounded-3xl border border-[#f2dfd0] bg-white p-4 text-left shadow-2xs transition hover:-translate-y-1 hover:shadow-md"
             >
-              <div className="overflow-hidden rounded-2xl bg-[#fffdf7]">
+              <div className="relative overflow-hidden rounded-2xl bg-[#fffdf7]">
                 <img
                   src="/art/bennie-lost-toy-cover.jpg"
                   alt="Bennie and the Lost Toy cover"
                   className="aspect-[4/3] w-full object-contain transition duration-300 group-hover:scale-[1.03]"
                 />
+                <span className="absolute right-2 bottom-2 rounded-full bg-[#2d1e12]/85 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                  24 Pages
+                </span>
               </div>
               <h3 className="mt-4 font-display text-xl font-bold text-[#2d1e12] group-hover:text-[#d9531e]">
                 Bennie and the Lost Toy
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[#5c4330]">
-                Read along page-by-page as Bennie and her friends search Whiskerly Woods for Sparkle
-                Bear.
+                Open the full 24-page interactive book — Main Story, Bennie&apos;s Paws Pages, 3
+                Mini Tales, and 5 Whiskerly Woods Trail Maps.
               </p>
               <span className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-[#f26a2e]">
-                Read Now <ArrowRight className="h-3.5 w-3.5" />
+                Open 24-Page Book <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </button>
 
@@ -171,21 +174,25 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
               onClick={() => onNavigate("stories", "book-002-surprise-party")}
               className="group flex flex-col overflow-hidden rounded-3xl border border-[#f2dfd0] bg-white p-4 text-left shadow-2xs transition hover:-translate-y-1 hover:shadow-md"
             >
-              <div className="overflow-hidden rounded-2xl bg-[#fffdf7]">
+              <div className="relative overflow-hidden rounded-2xl bg-[#fffdf7]">
                 <img
                   src="/art/bennie-surprise-party.jpg"
                   alt="Bennie and the Surprise Party watercolor art"
                   className="aspect-[4/3] w-full object-contain transition duration-300 group-hover:scale-[1.03]"
                 />
+                <span className="absolute right-2 bottom-2 rounded-full bg-[#2d1e12]/85 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                  24 Pages
+                </span>
               </div>
               <h3 className="mt-4 font-display text-xl font-bold text-[#2d1e12] group-hover:text-[#d9531e]">
                 Bennie and the Surprise Party
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[#5c4330]">
-                Join Bennie&apos;s siblings and woodland friends for a joyful kindness celebration.
+                Read all 24 text-over-art pages with Bennie&apos;s siblings, woodland friends,
+                interactive sight words, and route maps.
               </p>
               <span className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-[#f26a2e]">
-                Read Now <ArrowRight className="h-3.5 w-3.5" />
+                Open 24-Page Book <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </button>
 
