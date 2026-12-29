@@ -805,7 +805,10 @@ export function MasterStudio() {
 
       {/* TAB 1B: AUTONOMOUS AI BOOK FACTORY */}
       {tab === "factory" && (
-        <AutonomousBookFactory onSubmitBookForProduction={queueBookForOwnerApproval} />
+        <AutonomousBookFactory
+          ownerAccessToken={ownerSession?.accessToken}
+          onSubmitBookForProduction={queueBookForOwnerApproval}
+        />
       )}
 
       {/* TAB 2: 24-PAGE BOOK FORMAT */}

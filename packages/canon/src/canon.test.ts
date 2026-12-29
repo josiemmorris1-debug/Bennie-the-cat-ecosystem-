@@ -271,6 +271,11 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
       expect(pkg.pages.filter((p) => p.section === "Short Story 2")).toHaveLength(3);
       expect(pkg.pages.filter((p) => p.section === "Short Story 3")).toHaveLength(3);
       expect(pkg.pages.filter((p) => p.section === "Whiskerly Woods Atlas")).toHaveLength(5);
+      for (const atlasPage of pkg.pages.filter((p) => p.section === "Whiskerly Woods Atlas")) {
+        expect(atlasPage.mapSvg).toContain("<svg");
+        expect(atlasPage.mapSvg).toContain(atlasPage.locationId);
+      }
+      expect(pkg.routeStops.length).toBeGreaterThanOrEqual(3);
       expect(pkg.kdpMetadata.pageCount).toBe(24);
       expect(pkg.kdpMetadata.trimSize).toContain("No Bleed");
       expect(pkg.kdpMetadata.keywords).toHaveLength(7);

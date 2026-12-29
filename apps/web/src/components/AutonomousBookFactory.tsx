@@ -3,7 +3,9 @@ import {
   BOOK_REGISTRY_250,
   formatBookPackageMarkdown,
   generateAutonomousBookPackage,
+  validateAutonomousBookPackage,
   type AutonomousBookPackage,
+  type AutonomousBookPage,
 } from "@bennie/canon";
 import {
   CheckCircle2,
@@ -17,12 +19,20 @@ import {
 } from "lucide-react";
 
 interface AutonomousBookFactoryProps {
+  ownerAccessToken?: string;
   onSubmitBookForProduction: (
     bookNumber: number,
     bookCode: string,
     title: string,
     qaSummary: string
   ) => void;
+}
+
+function getPageImageSrc(page: AutonomousBookPage, origin?: string): string {
+  if (page.mapSvg) {
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(page.mapSvg)}`;
+  }
+  return origin ? `${origin}${page.artAsset}` : page.artAsset;
 }
 
 function escapeHtml(raw: string): string {
@@ -35,11 +45,13 @@ function escapeHtml(raw: string): string {
 }
 
 export function AutonomousBookFactory({
+  ownerAccessToken,
   onSubmitBookForProduction,
 }: AutonomousBookFactoryProps) {
   const [selectedBookNum, setSelectedBookNum] = useState<number>(1);
   const [pkg, setPkg] = useState<AutonomousBookPackage>(() => generateAutonomousBookPackage(1));
   const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
+  const [isEnhancingLlm, setIsEnhancingLlm] = useState<boolean>(false);
   const [activePreviewPage, setActivePreviewPage] = useState<number>(1);
 
   const handleRunPipeline = (bookNum: number) => {
@@ -47,6 +59,48 @@ export function AutonomousBookFactory({
     setPkg(generateAutonomousBookPackage(bookNum));
     setActivePreviewPage(1);
     setSubmittedNotice(null);
+  };
+
+  const handleEnhanceWithLlm = async () => {
+    setIsEnhancingLlm(true);
+    setSubmittedNotice(null);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (ownerAccessToken) {
+        headers.Authorization = `Bearer ${ownerAccessToken}`;
+      }
+      const resp = await fetch("/.netlify/functions/generate-book-prose", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ bookNumber: pkg.bookNumber, package: pkg }),
+      });
+      const data = (await resp.json().catch(() => null)) as {
+        ok?: boolean;
+        provider?: string;
+        model?: string;
+        pages?: AutonomousBookPage[];
+        message?: string;
+      } | null;
+      if (!resp.ok || !data?.ok || !Array.isArray(data.pages)) {
+        setSubmittedNotice(
+          data?.message ??
+            "LLM prose worker is not active locally — deploy on Netlify with OPENAI_API_KEY or ANTHROPIC_API_KEY to enable bespoke AI prose."
+        );
+        return;
+      }
+      const updatedDraft = { ...pkg, pages: data.pages };
+      const qaReport = validateAutonomousBookPackage(updatedDraft);
+      setPkg({ ...updatedDraft, qaReport });
+      setSubmittedNotice(
+        `Enhanced ${pkg.bookCode} prose via ${data.provider ?? "LLM"} (${data.model ?? "model"}) — Canon QA: ${qaReport.passedCount}/${qaReport.totalCount} passed.`
+      );
+    } catch {
+      setSubmittedNotice(
+        "Could not reach /.netlify/functions/generate-book-prose. Add OPENAI_API_KEY or ANTHROPIC_API_KEY in Netlify Environment Variables."
+      );
+    } finally {
+      setIsEnhancingLlm(false);
+    }
   };
 
   const handleDownloadMarkdown = () => {
@@ -81,7 +135,7 @@ export function AutonomousBookFactory({
 
     const pagesHtml = pkg.pages
       .map((page) => {
-        const imgUrl = `${origin}${page.artAsset}`;
+        const imgUrl = getPageImageSrc(page, origin);
         return `
           <section class="kdp-page">
             <div class="kdp-header">
@@ -194,6 +248,14 @@ export function AutonomousBookFactory({
 
         {/* Action Strip */}
         <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#e8d2a8] pt-4">
+          <button
+            onClick={() => void handleEnhanceWithLlm()}
+            disabled={isEnhancingLlm}
+            className="inline-flex items-center gap-1.5 rounded-full bg-purple-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-purple-700 disabled:opacity-60"
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            {isEnhancingLlm ? "Writing Bespoke AI Prose..." : "Enhance Prose with AI (LLM)"}
+          </button>
           <button
             onClick={handlePrintKdpPdf}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#d86838] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#c05427]"
@@ -343,7 +405,7 @@ export function AutonomousBookFactory({
         <div className="mt-4 grid items-center gap-5 md:grid-cols-12">
           <div className="overflow-hidden rounded-2xl border border-[#e3cba0] bg-[#fff9ec] md:col-span-5">
             <img
-              src={previewPage.artAsset}
+              src={getPageImageSrc(previewPage)}
               alt={previewPage.heading}
               className="aspect-square w-full object-cover"
             />
