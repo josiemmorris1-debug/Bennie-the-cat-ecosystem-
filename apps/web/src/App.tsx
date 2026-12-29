@@ -158,7 +158,7 @@ export function App() {
               imageAlt="Bennie and the Surprise Party watercolor scene"
               badge="Early-Reader Storytime"
               title="Read-Along Storybooks"
-              subtitle="Read Book 001 (Bennie and the Lost Toy) with Josie's watercolor pages, tap glowing sight words, and explore Whiskerly Woods stories."
+              subtitle="Read Bennie and the Lost Toy with Josie's watercolor pages, tap glowing sight words, and explore Whiskerly Woods stories."
               tone="terracotta"
             />
             <StoryReader
@@ -187,7 +187,7 @@ export function App() {
             <StorybookBanner
               imageSrc="/art/bennie-campfire-party.jpg"
               imageAlt="Bennie the Cat at a whimsical lantern-lit campfire party with star cupcakes, puppets, bear, and friends"
-              badge="LOC-016 Music House"
+              badge="Whiskerly Woods Music House"
               title="Sing With Bennie"
               subtitle="Clap along, tap rhythm pads, and sing glowing early-reader melodies with Maestro Melody and Bennie."
               tone="sky"
@@ -217,7 +217,7 @@ export function App() {
               imageAlt="Bennie and the Lost Toy official watercolor cover"
               badge="Official Bennie Bookshop"
               title="Books, Personalized Editions & About Josie"
-              subtitle="Explore Volume 1 (Books 001–010), read Book 001 right here, and meet creator Josie M. Morris."
+              subtitle="Explore Bennie's storybook collection, read Bennie and the Lost Toy right here, and meet creator Josie M. Morris."
               tone="terracotta"
             />
             <BookshopAndAuthor

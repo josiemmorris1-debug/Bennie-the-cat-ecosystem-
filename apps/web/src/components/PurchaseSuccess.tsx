@@ -218,7 +218,7 @@ export function PurchaseSuccess({
             className="inline-flex items-center gap-2 rounded-full bg-[#c85628] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#ad461e]"
           >
             <BookOpen className="h-4 w-4" />
-            Read Book 001 Together
+            Read Bennie and the Lost Toy
           </button>
           <button
             onClick={onReturnToShop}
