@@ -173,12 +173,16 @@ export function AutonomousBookFactory({
   };
 
   const handleDownloadMarkdown = () => {
-    const pkgWithSelectedPrintSpec: AutonomousBookPackage = {
+    const updatedDraft = {
       ...pkg,
       kdpMetadata: {
         ...pkg.kdpMetadata,
         trimSize: activePrintSize.kdpTrimSpec,
       },
+    };
+    const pkgWithSelectedPrintSpec: AutonomousBookPackage = {
+      ...updatedDraft,
+      qaReport: validateAutonomousBookPackage(updatedDraft),
     };
     const md = formatBookPackageMarkdown(pkgWithSelectedPrintSpec);
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
