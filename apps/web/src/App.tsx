@@ -56,7 +56,7 @@ interface SubNavBarProps {
 
 function SectionSubNav({ sectionLabel, activeTab, items, onSelect }: SubNavBarProps) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0e2c6] bg-white px-4 py-3 shadow-2xs">
+    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0e2c6] bg-white px-4 py-3 shadow-2xs">
       <span className="text-xs font-extrabold uppercase tracking-wider text-[#8a6544]">
         {sectionLabel}
       </span>
