@@ -108,19 +108,19 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers, onOpenCart }: N
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[#f0e2c6] bg-white/95 shadow-[0_6px_24px_-16px_rgba(45,30,18,0.18)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
         {/* Brand */}
         <button
           onClick={() => chooseTab("home")}
-          className="group flex shrink-0 items-center gap-2.5 text-left"
+          className="group flex min-w-0 items-center gap-2 text-left sm:gap-2.5"
         >
           <img
             src="/art/bennie-meadow-rainbow.jpg"
             alt="Bennie the Cat"
-            className="h-10 w-10 rounded-full object-cover ring-2 ring-[#ffd24c] transition group-hover:scale-105"
+            className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-[#ffd24c] transition group-hover:scale-105 sm:h-10 sm:w-10"
           />
-          <div className="leading-tight">
-            <span className="block font-display text-lg font-bold tracking-tight text-[#2d1e12]">
+          <div className="min-w-0 leading-tight">
+            <span className="block truncate font-display text-base font-bold tracking-tight text-[#2d1e12] sm:text-lg">
               Bennie the Cat
             </span>
             <span className="hidden text-[11px] font-bold text-[#2f96eb] xl:block">
@@ -152,7 +152,7 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers, onOpenCart }: N
         </nav>
 
         {/* Right Utilities */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {onOpenCart && (
             <button
               onClick={() => {
