@@ -1,9 +1,25 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DOWNLOADS_DIR = path.join(__dirname, "downloads");
+function resolveDownloadsDir() {
+  const candidates = [
+    path.join(process.cwd(), "netlify", "functions", "downloads"),
+  ];
+  if (typeof __dirname === "string") {
+    candidates.push(path.join(__dirname, "downloads"));
+  }
+  if (typeof import.meta !== "undefined" && typeof import.meta.url === "string") {
+    candidates.push(path.join(path.dirname(fileURLToPath(import.meta.url)), "downloads"));
+  }
+  for (const dir of candidates) {
+    if (existsSync(dir)) return dir;
+  }
+  return candidates[0];
+}
+
+const DOWNLOADS_DIR = resolveDownloadsDir();
 
 const DIGITAL_CATALOG = {
   prod_VtaLNPJ2QkJXmo: {
