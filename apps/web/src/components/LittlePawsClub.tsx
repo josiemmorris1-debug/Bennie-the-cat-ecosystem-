@@ -65,11 +65,9 @@ export function LittlePawsClub({
       ok: res.ok,
       text:
         selectedTier === "premium_waitlist"
-          ? res.savedToSupabase && !res.alreadyRegistered
-            ? "Welcome to Bennie's Little Paws Club! You're on the Premium Early-Access list and your Free family profile is active."
-            : res.alreadyRegistered
-              ? "Your email is already registered with Bennie's Parent Club! We saved your Premium Early-Access preference on this device and will announce Premium launch to all club members."
-              : "Your family profile is saved on this device for Little Paws Club Premium early access."
+          ? res.savedToSupabase
+            ? "Thanks! Your Premium Early-Access preference is saved on this device and your email is included for Bennie's Parent Club & Premium launch announcements."
+            : "Your family profile is saved on this device for Little Paws Club Premium early access."
           : res.savedToSupabase
             ? "Welcome to Bennie's Little Paws Club (Free Membership)! Your parent profile is saved."
             : "Your Free Little Paws Club family profile is saved on this device.",
