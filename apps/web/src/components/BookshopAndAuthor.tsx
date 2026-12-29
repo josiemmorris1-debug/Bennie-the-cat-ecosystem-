@@ -22,6 +22,53 @@ interface BookshopAndAuthorProps {
 
 const BOOK_001_AMAZON_URL = import.meta.env.VITE_BOOK_001_AMAZON_URL as string | undefined;
 const STRIPE_PRINTABLES_URL = import.meta.env.VITE_STRIPE_PRINTABLES_URL as string | undefined;
+const STRIPE_DIGITAL_BOOK_URL = import.meta.env.VITE_STRIPE_DIGITAL_BOOK_URL as string | undefined;
+const STRIPE_LEARNING_PACK_URL = import.meta.env.VITE_STRIPE_LEARNING_PACK_URL as
+  | string
+  | undefined;
+
+interface DigitalProductCard {
+  id: string;
+  badge: string;
+  title: string;
+  price: string;
+  description: string;
+  art: string;
+  checkoutUrl?: string;
+}
+
+const DIGITAL_PRODUCTS: DigitalProductCard[] = [
+  {
+    id: "printable-bundle",
+    badge: "DIGITAL PRINTABLES · PDF PACK",
+    title: "Bennie Digital Printable Activity Bundle",
+    price: "$9.99",
+    description:
+      "Instant-download Whiskerly Woods story maps, sight-word flashcards, This Book Belongs To bookplate, and reading passport PDFs.",
+    art: "/art/bennie-bookplate-rainbow.jpg",
+    checkoutUrl: STRIPE_PRINTABLES_URL,
+  },
+  {
+    id: "digital-book",
+    badge: "DIGITAL BOOK · E-BOOK & COLORING",
+    title: "Bennie Digital Coloring & Story Book",
+    price: "$9.99",
+    description:
+      "Downloadable Bennie the Cat illustrated digital storybook and watercolor coloring edition with permanent family printing rights.",
+    art: "/art/bennie-rainbow-crayons.jpg",
+    checkoutUrl: STRIPE_DIGITAL_BOOK_URL,
+  },
+  {
+    id: "learning-pack",
+    badge: "INTERACTIVE LEARNING · FAMILY PACK",
+    title: "Bennie Interactive Learning Pack",
+    price: "$9.99",
+    description:
+      "Downloadable phonics, Magical Blue Bow emotional learning, and Whiskerly Woods family activity pack for home or classroom.",
+    art: "/art/bennie-big-feelings.jpg",
+    checkoutUrl: STRIPE_LEARNING_PACK_URL,
+  },
+];
 
 export function BookshopAndAuthor({
   onReadBook001,
@@ -186,54 +233,95 @@ export function BookshopAndAuthor({
         </div>
       </section>
 
-      {/* Direct Storefront Prep: Digital Pack (Stripe) + Personalized Books (Lulu Direct) */}
-      <section className="grid gap-5 md:grid-cols-2">
-        <div className="rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff7e2] to-[#fffdf7] p-6 shadow-2xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-3 py-1 text-xs font-extrabold text-[#9b441d]">
-            <CreditCard className="h-3.5 w-3.5" />
-            DIGITAL STOREFRONT · STRIPE READY
-          </div>
-          <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
-            Whiskerly Woods Printable &amp; Coloring Bundle
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#5c3d24]">
-            Instant-download 24-page watercolor coloring book, sight-word flashcard deck, and
-            Magical Blue Bow feelings poster for home or classroom.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            {STRIPE_PRINTABLES_URL ? (
-              <a
-                href={STRIPE_PRINTABLES_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#635bff] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs hover:brightness-110"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Checkout With Stripe ($9.99)
-              </a>
-            ) : (
-              <span className="rounded-full border border-[#d9c096] bg-white px-4 py-2 text-xs font-extrabold text-[#6c4f37]">
-                Stripe Checkout Ready · $9.99 Digital Bundle
-              </span>
-            )}
+      {/* Direct Digital Storefront — 3 Live Stripe Products */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-3 py-1 text-xs font-extrabold text-[#9b441d]">
+              <CreditCard className="h-3.5 w-3.5" />
+              OFFICIAL DIGITAL STOREFRONT · STRIPE CHECKOUT
+            </div>
+            <h2 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
+              Instant-Download Digital Packs ($9.99 Each)
+            </h2>
+            <p className="text-sm text-[#6c4f37]">
+              Secure checkout powered by Stripe with automatic sales tax support for families and
+              classrooms.
+            </p>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff7e2] to-[#fffdf7] p-6 shadow-2xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-3 py-1 text-xs font-extrabold text-[#9b441d]">
-            <Gift className="h-3.5 w-3.5" />
-            LULU DIRECT POD · PERSONALIZED EDITIONS
+        <div className="grid gap-5 md:grid-cols-3">
+          {DIGITAL_PRODUCTS.map((product) => (
+            <div
+              key={product.id}
+              className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff7e2] to-[#fffdf7] shadow-2xs"
+            >
+              <div>
+                <div className="h-36 w-full overflow-hidden border-b border-[#efe2c9] bg-[#fff9ec]">
+                  <img
+                    src={product.art}
+                    alt={product.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="p-5">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-2.5 py-0.5 text-[11px] font-extrabold text-[#9b441d]">
+                    {product.badge}
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-bold text-[#3d2817]">
+                    {product.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#5c3d24]">
+                    {product.description}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between border-t border-[#efe2c9] px-5 py-4">
+                <span className="font-display text-lg font-extrabold text-[#3d2817]">
+                  {product.price}
+                </span>
+                {product.checkoutUrl ? (
+                  <a
+                    href={product.checkoutUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#635bff] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:brightness-110"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Buy With Stripe
+                  </a>
+                ) : (
+                  <span className="rounded-full border border-[#d9c096] bg-white px-3.5 py-1.5 text-[11px] font-extrabold text-[#6c4f37]">
+                    Stripe Ready
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Personalized Books (Lulu Direct POD) */}
+      <section className="rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff7e2] to-[#fffdf7] p-6 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-3 py-1 text-xs font-extrabold text-[#9b441d]">
+              <Gift className="h-3.5 w-3.5" />
+              LULU DIRECT POD · PERSONALIZED EDITIONS
+            </div>
+            <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
+              Personalized Bennie Books
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#5c3d24]">
+              Put your child&apos;s own name inside a Whiskerly Woods adventure alongside Bennie,
+              her 4 siblings, and 18 animal friends — printed on demand and shipped straight to
+              your door.
+            </p>
           </div>
-          <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
-            Personalized Bennie Books
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#5c3d24]">
-            Put your child&apos;s own name inside a Whiskerly Woods adventure alongside Bennie, her
-            4 siblings, and 18 animal friends — printed on demand and shipped straight to your door.
-          </p>
           <button
             onClick={onOpenBookplate}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#d86838] bg-white px-4 py-2 text-xs font-extrabold text-[#c85628] hover:bg-[#fff2ea]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#d86838] bg-white px-5 py-2.5 text-xs font-extrabold text-[#c85628] hover:bg-[#fff2ea]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Try Name Personalization on Our Free Bookplate
