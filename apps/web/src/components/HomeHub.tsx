@@ -125,7 +125,7 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
       action: "Play Music",
       badgeColor: "bg-[#f3ebff] text-[#6d3fc0]",
       icon: Music,
-      art: "/art/bennie-hero-rainbow.jpg",
+      art: "/art/bennie-meadow-rainbow.jpg",
       artAlt: "Bennie smiling beneath a watercolor rainbow",
     },
     {
@@ -217,7 +217,7 @@ export function HomeHub({ onNavigate }: HomeHubProps) {
           <div className="lg:col-span-6">
             <div className="art-plate overflow-hidden rounded-[2rem] border-4 border-white bg-white">
               <img
-                src="/art/bennie-hero-rainbow.jpg"
+                src="/art/bennie-meadow-rainbow.jpg"
                 alt="Bennie the Cat smiling under a hand-painted watercolor rainbow"
                 className="w-full object-cover"
               />

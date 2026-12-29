@@ -82,7 +82,7 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers }: NavbarProps) 
           className="group flex items-center gap-3 text-left"
         >
           <img
-            src="/art/bennie-hero-rainbow.jpg"
+            src="/art/bennie-meadow-rainbow.jpg"
             alt="Bennie the Cat"
             className="h-10 w-10 rounded-full object-cover ring-2 ring-[#ffd24c] transition group-hover:scale-105"
           />
