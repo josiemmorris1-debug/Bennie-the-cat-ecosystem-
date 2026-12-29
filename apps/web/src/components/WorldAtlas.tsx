@@ -85,6 +85,10 @@ const SNOWFLAKE_COORDS = [
 
 const ATLAS_STORIES: StoryBook[] = [BOOK_001_LOST_TOY, BOOK_002_SURPRISE_PARTY, ...STORIES];
 
+const CHARACTER_HOME_LOCATION_IDS = new Set<string>(
+  CHARACTERS.map((ch) => ch.homeLocationId).filter((id): id is string => Boolean(id))
+);
+
 interface WorldAtlasProps {
   initialStoryId?: string | null;
   onOpenStory?: (storyId: string) => void;
@@ -121,7 +125,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
     const q = search.trim().toLowerCase();
     return new Set(
       ALL_LOCATIONS.filter((loc) => {
-        if (homesOnly && !loc.estate && !/cottage|house|home|loft|den|burrow|nest/i.test(loc.name + " " + loc.type)) {
+        if (homesOnly && !loc.estate && !CHARACTER_HOME_LOCATION_IDS.has(loc.id)) {
           return false;
         }
         if (districtFilter !== "all" && loc.districtId !== districtFilter) {
