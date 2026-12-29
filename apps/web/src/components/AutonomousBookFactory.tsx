@@ -44,17 +44,63 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, "&#39;");
 }
 
+const FACTORY_DRAFTS_KEY = "bennie-factory-drafts-v1";
+
+function loadSavedBookDraft(bookNum: number): AutonomousBookPackage | null {
+  try {
+    const raw = localStorage.getItem(FACTORY_DRAFTS_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, AutonomousBookPackage>;
+    return map[String(bookNum)] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function saveBookDraft(pkg: AutonomousBookPackage) {
+  try {
+    const raw = localStorage.getItem(FACTORY_DRAFTS_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, AutonomousBookPackage>) : {};
+    map[String(pkg.bookNumber)] = pkg;
+    localStorage.setItem(FACTORY_DRAFTS_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function clearBookDraft(bookNum: number) {
+  try {
+    const raw = localStorage.getItem(FACTORY_DRAFTS_KEY);
+    if (!raw) return;
+    const map = JSON.parse(raw) as Record<string, AutonomousBookPackage>;
+    delete map[String(bookNum)];
+    localStorage.setItem(FACTORY_DRAFTS_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+}
+
 export function AutonomousBookFactory({
   ownerAccessToken,
   onSubmitBookForProduction,
 }: AutonomousBookFactoryProps) {
   const [selectedBookNum, setSelectedBookNum] = useState<number>(1);
-  const [pkg, setPkg] = useState<AutonomousBookPackage>(() => generateAutonomousBookPackage(1));
+  const [pkg, setPkg] = useState<AutonomousBookPackage>(
+    () => loadSavedBookDraft(1) ?? generateAutonomousBookPackage(1)
+  );
   const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
   const [isEnhancingLlm, setIsEnhancingLlm] = useState<boolean>(false);
   const [activePreviewPage, setActivePreviewPage] = useState<number>(1);
 
+  const handleSelectBook = (bookNum: number) => {
+    setSelectedBookNum(bookNum);
+    setPkg(loadSavedBookDraft(bookNum) ?? generateAutonomousBookPackage(bookNum));
+    setActivePreviewPage(1);
+    setSubmittedNotice(null);
+  };
+
   const handleRunPipeline = (bookNum: number) => {
+    clearBookDraft(bookNum);
     setSelectedBookNum(bookNum);
     setPkg(generateAutonomousBookPackage(bookNum));
     setActivePreviewPage(1);
@@ -90,7 +136,9 @@ export function AutonomousBookFactory({
       }
       const updatedDraft = { ...pkg, pages: data.pages };
       const qaReport = validateAutonomousBookPackage(updatedDraft);
-      setPkg({ ...updatedDraft, qaReport });
+      const nextPkg = { ...updatedDraft, qaReport };
+      setPkg(nextPkg);
+      saveBookDraft(nextPkg);
       setSubmittedNotice(
         `Enhanced ${pkg.bookCode} prose via ${data.provider ?? "LLM"} (${data.model ?? "model"}) — Canon QA: ${qaReport.passedCount}/${qaReport.totalCount} passed.`
       );
@@ -143,7 +191,7 @@ export function AutonomousBookFactory({
               <span>${escapeHtml(page.locationId)} · Page ${page.pageNumber} of 24</span>
             </div>
             <div class="kdp-art-wrap">
-              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.heading)}" />
+              <img class="${page.mapSvg ? "is-map" : ""}" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.heading)}" />
             </div>
             <div class="kdp-text-box">
               <h2>${escapeHtml(page.heading)}</h2>
@@ -170,6 +218,7 @@ export function AutonomousBookFactory({
     .kdp-header { display: flex; justify-content: space-between; font-family: system-ui, sans-serif; font-size: 10pt; color: #8c6a4a; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
     .kdp-art-wrap { flex: 1; margin: 0.2in 0; border-radius: 18px; overflow: hidden; border: 3px solid #e8d2a8; background: #fff5dd; display: flex; align-items: center; justify-content: center; }
     .kdp-art-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .kdp-art-wrap img.is-map { object-fit: contain; background: #fcf3d6; }
     .kdp-text-box { background: #fffdf7; border: 2px solid #e8d2a8; border-radius: 16px; padding: 0.22in 0.28in; }
     .kdp-text-box h2 { margin: 0 0 6px; font-size: 18pt; color: #3d2817; }
     .kdp-text-box p { margin: 0; font-size: 12.5pt; line-height: 1.48; color: #4e341f; }
@@ -227,7 +276,7 @@ export function AutonomousBookFactory({
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={selectedBookNum}
-              onChange={(e) => handleRunPipeline(Number(e.target.value))}
+              onChange={(e) => handleSelectBook(Number(e.target.value))}
               className="max-w-[290px] rounded-xl border border-[#d9c096] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#3d2817] focus:border-indigo-500 focus:outline-none"
             >
               {BOOK_REGISTRY_250.map((b) => (
@@ -407,7 +456,11 @@ export function AutonomousBookFactory({
             <img
               src={getPageImageSrc(previewPage)}
               alt={previewPage.heading}
-              className="aspect-square w-full object-cover"
+              className={
+                previewPage.mapSvg
+                  ? "aspect-[3/2] w-full bg-[#fcf3d6] object-contain"
+                  : "aspect-square w-full object-cover"
+              }
             />
           </div>
           <div className="space-y-3 md:col-span-7">
