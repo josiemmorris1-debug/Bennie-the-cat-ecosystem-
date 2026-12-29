@@ -68,11 +68,12 @@ export function AutonomousBookFactory({
 
   const handlePrintKdpPdf = () => {
     const origin = window.location.origin;
-    const win = window.open("", "_blank", "noopener,noreferrer");
+    const win = window.open("", "_blank");
     if (!win) {
       setSubmittedNotice("Please allow pop-ups to open the 24-page KDP print preview window.");
       return;
     }
+    win.opener = null;
 
     const pagesHtml = pkg.pages
       .map((page) => {
