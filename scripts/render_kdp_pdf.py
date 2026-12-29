@@ -363,8 +363,10 @@ def main():
     if not images:
         raise RuntimeError("No pages to render")
     if os.environ.get("BENNIE_DIGITAL_EDITION") == "1":
-        images = [im.resize((960, 960), Image.Resampling.LANCZOS) for im in images]
-        save_dpi = 113.0
+        digital_w = 960
+        digital_h = int(round(digital_w * PAGE_H / PAGE_W))
+        images = [im.resize((digital_w, digital_h), Image.Resampling.LANCZOS) for im in images]
+        save_dpi = digital_w / 8.625
     else:
         save_dpi = float(DPI)
     os.makedirs(os.path.dirname(os.path.abspath(out_pdf)), exist_ok=True)
