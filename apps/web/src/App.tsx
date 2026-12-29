@@ -73,6 +73,10 @@ export function App() {
     if (tab === "printables") {
       setFocusedPrintableKind(printableKind ?? "story-map");
     }
+    if (tab === "play") {
+      handleOpenPlayground("feelings");
+      return;
+    }
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
