@@ -572,7 +572,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
     if (selectedBookNum === 1 && hasVisibleStoryPage) {
       awardKidStar("lost-toy-reader", 1);
     }
-  }, [selectedBookNum, hasVisibleStoryPage]);
+  }, [selectedBookNum, hasVisibleStoryPage, currentPageNum]);
 
   useEffect(() => {
     return () => stopSpeaking();
