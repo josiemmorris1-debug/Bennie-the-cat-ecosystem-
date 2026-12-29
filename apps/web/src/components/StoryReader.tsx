@@ -426,16 +426,38 @@ function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
 }
 
 function buildQuizForPackage(pkg: AutonomousBookPackage) {
-  if (pkg.bookNumber === 1) return BOOK_001_LOST_TOY.comprehensionQuestions;
-  if (pkg.bookNumber === 2) return BOOK_002_SURPRISE_PARTY.comprehensionQuestions;
-
   const primaryLoc = LOCATION_BY_ID[pkg.locations.primaryId];
+  if (pkg.bookNumber === 1) {
+    return [
+      {
+        question: "Where did Bennie spot her lost toy at last?",
+        options: [
+          "Peeking out from a cozy leaf pile beside the sunlit clover",
+          "Inside a snowy castle on Mars",
+          "Floating on a pirate ship",
+        ],
+        correctIndex: 0,
+        hint: "Look back at Page 7 (Found at Last!) to see where Bennie found her little bear!",
+      },
+      {
+        question: "What helped Bennie feel calm before retracing her steps?",
+        options: [
+          "Hiding under the bed all day",
+          "Practicing a gentle 4-4-4 calm breath with her friends",
+          "Giving up on finding her toy",
+        ],
+        correctIndex: 1,
+        hint: "Check Page 5 — Bennie and her friends practiced a slow 4-4-4 breath on the sunny porch!",
+      },
+    ];
+  }
+
   return [
     {
       question: `What big feeling did Bennie practice in "${pkg.title}"?`,
       options: [pkg.emotion.emotion, "Being grumpy forever", "Hiding from everyone"],
       correctIndex: 0,
-      hint: `Check Bennie's Paws Page on Page 9 — her blue bow gave a clue!`,
+      hint: "Check Bennie's Paws Page on Page 9 — her blue bow gave a clue!",
     },
     {
       question: `Which Whiskerly Woods landmark did Bennie visit in this adventure?`,
