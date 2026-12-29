@@ -2,3 +2,6 @@
   command = "pnpm --filter @bennie/web build"
   publish = "apps/web/dist"
   functions = "netlify/functions"
+
+[functions]
+  included_files = ["netlify/functions/downloads/**"]

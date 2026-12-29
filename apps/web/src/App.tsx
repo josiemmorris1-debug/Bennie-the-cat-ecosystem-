@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navbar, type AppTab } from "./components/Navbar";
 import { HomeHub } from "./components/HomeHub";
 import { KidsPlayground, type PlaygroundTab } from "./components/KidsPlayground";
@@ -11,16 +11,56 @@ import { BookshopAndAuthor } from "./components/BookshopAndAuthor";
 import { MasterStudio } from "./components/MasterStudio";
 import { GrownUpsGate } from "./components/GrownUpsGate";
 import { PrintablesStudio, type PrintableKind } from "./components/PrintablesStudio";
+import { PurchaseSuccess } from "./components/PurchaseSuccess";
 import { StorybookBanner } from "./components/StorybookBanner";
 
+function readPurchaseSuccessFromUrl(): { active: boolean; sessionId: string | null } {
+  if (typeof window === "undefined") return { active: false, sessionId: null };
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("purchase") !== "success") {
+    return { active: false, sessionId: null };
+  }
+  return { active: true, sessionId: params.get("session_id") };
+}
+
 export function App() {
+  const initialPurchase = readPurchaseSuccessFromUrl();
   const [activeTab, setActiveTab] = useState<AppTab>("home");
+  const [purchaseSessionId, setPurchaseSessionId] = useState<string | null>(
+    initialPurchase.sessionId
+  );
+  const [showPurchaseSuccess, setShowPurchaseSuccess] = useState<boolean>(
+    initialPurchase.active
+  );
   const [focusedStoryId, setFocusedStoryId] = useState<string | null>(null);
   const [focusedPrintableKind, setFocusedPrintableKind] = useState<PrintableKind>("story-map");
   const [playgroundSubTab, setPlaygroundSubTab] = useState<PlaygroundTab>("feelings");
   const [playgroundSubTabKey, setPlaygroundSubTabKey] = useState(0);
 
+  useEffect(() => {
+    const onPopState = () => {
+      const next = readPurchaseSuccessFromUrl();
+      setShowPurchaseSuccess(next.active);
+      setPurchaseSessionId(next.sessionId);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const clearPurchaseQuery = () => {
+    if (!showPurchaseSuccess) return;
+    setShowPurchaseSuccess(false);
+    setPurchaseSessionId(null);
+    if (typeof window !== "undefined" && window.location.search.includes("purchase=success")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("purchase");
+      url.searchParams.delete("session_id");
+      window.history.pushState({}, "", url.pathname + url.search + url.hash);
+    }
+  };
+
   const handleOpenPlayground = (subTab: PlaygroundTab = "feelings") => {
+    clearPurchaseQuery();
     setPlaygroundSubTab(subTab);
     setPlaygroundSubTabKey((k) => k + 1);
     setActiveTab("play");
@@ -28,6 +68,7 @@ export function App() {
   };
 
   const handleNavigate = (tab: AppTab, storyId?: string, printableKind?: PrintableKind) => {
+    clearPurchaseQuery();
     if (storyId) setFocusedStoryId(storyId);
     if (tab === "printables") {
       setFocusedPrintableKind(printableKind ?? "story-map");
@@ -41,6 +82,7 @@ export function App() {
       <Navbar
         activeTab={activeTab}
         onSelectTab={(tab) => {
+          clearPurchaseQuery();
           if (tab === "printables") {
             setFocusedPrintableKind("story-map");
           }
@@ -55,6 +97,14 @@ export function App() {
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        {showPurchaseSuccess ? (
+          <PurchaseSuccess
+            sessionId={purchaseSessionId}
+            onReturnToShop={() => handleNavigate("shop")}
+            onStartReading={() => handleNavigate("stories", "book-001-lost-toy")}
+          />
+        ) : (
+          <>
         {activeTab === "home" && <HomeHub onNavigate={handleNavigate} />}
 
         {activeTab === "play" && (
@@ -194,6 +244,8 @@ export function App() {
               tone="terracotta"
             />
             <PrintablesStudio initialKind={focusedPrintableKind} />
+          </>
+        )}
           </>
         )}
       </main>
