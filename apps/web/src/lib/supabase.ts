@@ -330,7 +330,7 @@ export async function subscribeParentNewsletter(
   email: string,
   familyName?: string,
   source = "bookshop-free-printable-club"
-): Promise<{ ok: boolean; savedToSupabase: boolean; message: string }> {
+): Promise<{ ok: boolean; savedToSupabase: boolean; alreadyRegistered?: boolean; message: string }> {
   const cleanEmail = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
     return { ok: false, savedToSupabase: false, message: "Please enter a valid email address." };
@@ -360,6 +360,7 @@ export async function subscribeParentNewsletter(
         return {
           ok: true,
           savedToSupabase: true,
+          alreadyRegistered: res.status === 409,
           message:
             "Thanks! Your request to join Bennie's Free Printable Family Club has been received (pending email confirmation).",
         };
