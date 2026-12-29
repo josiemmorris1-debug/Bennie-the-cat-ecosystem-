@@ -542,8 +542,8 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   }, [initialStoryId]);
 
   useEffect(() => {
-    if (currentPageNum >= 3) {
-      awardKidStar(`book-reader-${selectedBookNum}`, 1);
+    if (selectedBookNum === 1 && currentPageNum >= 2) {
+      awardKidStar("lost-toy-reader", 1);
     }
   }, [selectedBookNum, currentPageNum]);
 
@@ -1041,7 +1041,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                               if (right) {
                                 playSuccessChime();
                                 if (!alreadyRight) {
-                                  awardKidStar(`story-quiz-${selectedBookNum}`, 2);
+                                  awardKidStar("story-explorer", 2);
                                 }
                               } else {
                                 playGentleTryAgain();
