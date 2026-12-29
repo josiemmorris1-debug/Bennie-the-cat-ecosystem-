@@ -316,15 +316,15 @@ export function KidsPlayground({
   return (
     <div className="space-y-6">
       {/* Sub-navigation + Live Kid Star Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#e3cba0] bg-[#fffdf7] p-4 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#f0e2c6] bg-white p-4 shadow-[0_10px_28px_-18px_rgba(45,30,18,0.15)]">
         <div className="flex flex-wrap gap-2">
           {[
-            { id: "feelings" as const, label: "Blue Bow Feelings & Breathing", icon: Heart },
-            { id: "coloring" as const, label: "Watercolor Coloring Pad", icon: Palette },
-            { id: "memory" as const, label: "Siblings & Friends Match", icon: Sparkles },
+            { id: "feelings" as const, label: "1. Feelings & Breathing", icon: Heart },
+            { id: "coloring" as const, label: "2. Watercolor Coloring", icon: Palette },
+            { id: "memory" as const, label: "3. Memory Match", icon: Sparkles },
             {
               id: "stickers" as const,
-              label: `Sticker Book (${rewards.unlockedStickerIds.length}/${KID_STICKERS.length})`,
+              label: `4. Sticker Book (${rewards.unlockedStickerIds.length}/${KID_STICKERS.length})`,
               icon: Award,
             },
           ].map((item) => {
@@ -336,8 +336,8 @@ export function KidsPlayground({
                 onClick={() => setSubTab(item.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-extrabold transition ${
                   active
-                    ? "bg-gradient-to-b from-[#49a7e0] to-[#2e85be] text-white shadow-sm"
-                    : "bg-[#f6ead3] text-[#5c3d24] hover:bg-[#ecd8b4]"
+                    ? "bg-[#2f96eb] text-white shadow-sm"
+                    : "bg-[#fff8d6] text-[#3d2817] hover:bg-[#ffefaa]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -347,7 +347,7 @@ export function KidsPlayground({
           })}
         </div>
 
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#e5c97b] bg-[#fff4cc] px-4 py-1.5 text-sm font-extrabold text-[#7d4e12]">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#ffd24c] bg-[#fff7cc] px-4 py-1.5 text-sm font-extrabold text-[#8a4d09]">
           <span>⭐</span>
           <span>{rewards.stars} Stars Earned</span>
         </div>

@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { BOOK_REGISTRY_250, ECOSYSTEM_META } from "@bennie/canon";
 import {
+  Bell,
   BookOpen,
   CreditCard,
   ExternalLink,
@@ -21,11 +22,15 @@ interface BookshopAndAuthorProps {
 }
 
 const BOOK_001_AMAZON_URL = import.meta.env.VITE_BOOK_001_AMAZON_URL as string | undefined;
-const STRIPE_PRINTABLES_URL = import.meta.env.VITE_STRIPE_PRINTABLES_URL as string | undefined;
-const STRIPE_DIGITAL_BOOK_URL = import.meta.env.VITE_STRIPE_DIGITAL_BOOK_URL as string | undefined;
-const STRIPE_LEARNING_PACK_URL = import.meta.env.VITE_STRIPE_LEARNING_PACK_URL as
-  | string
-  | undefined;
+const STRIPE_PRINTABLES_URL =
+  (import.meta.env.VITE_STRIPE_PRINTABLES_URL as string | undefined) ||
+  "https://buy.stripe.com/3cI14o95i8Ez1Qscv3dIA00";
+const STRIPE_DIGITAL_BOOK_URL =
+  (import.meta.env.VITE_STRIPE_DIGITAL_BOOK_URL as string | undefined) ||
+  "https://buy.stripe.com/fZu9AU0M9ID8eQ7aJdIA01";
+const STRIPE_LEARNING_PACK_URL =
+  (import.meta.env.VITE_STRIPE_LEARNING_PACK_URL as string | undefined) ||
+  "https://buy.stripe.com/8x214ochu7AvgLm2UtdIA02";
 
 interface DigitalProductCard {
   id: string;
@@ -34,33 +39,33 @@ interface DigitalProductCard {
   price: string;
   description: string;
   art: string;
-  checkoutUrl?: string;
+  checkoutUrl: string;
 }
 
 const DIGITAL_PRODUCTS: DigitalProductCard[] = [
   {
     id: "printable-bundle",
-    badge: "DIGITAL PRINTABLES · PDF PACK",
+    badge: "1 · DIGITAL PRINTABLES · 8-PAGE PDF",
     title: "Bennie Digital Printable Activity Bundle",
     price: "$9.99",
     description:
-      "Instant-download Whiskerly Woods story maps, sight-word flashcards, This Book Belongs To bookplate, and reading passport PDFs.",
+      "Instant-download 52-landmark Whiskerly Woods map, sight-word flashcards, This Book Belongs To bookplate, bookmarks, and reading passport.",
     art: "/art/bennie-rainbow-mural.jpg",
     checkoutUrl: STRIPE_PRINTABLES_URL,
   },
   {
     id: "digital-book",
-    badge: "DIGITAL BOOK · E-BOOK & COLORING",
+    badge: "2 · DIGITAL BOOK · 24-PAGE STORY & COLORING",
     title: "Bennie Digital Coloring & Story Book",
     price: "$9.99",
     description:
-      "Downloadable Bennie the Cat illustrated digital storybook and watercolor coloring edition with permanent family printing rights.",
+      "Downloadable Book 001 illustrated digital storybook with Route Atlas trail maps and family home-printing rights.",
     art: "/art/bennie-rainbow-crayons.jpg",
     checkoutUrl: STRIPE_DIGITAL_BOOK_URL,
   },
   {
     id: "learning-pack",
-    badge: "INTERACTIVE LEARNING · FAMILY PACK",
+    badge: "3 · INTERACTIVE LEARNING · FAMILY PACK",
     title: "Bennie Interactive Learning Pack",
     price: "$9.99",
     description:
@@ -81,6 +86,17 @@ export function BookshopAndAuthor({
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [newsletterMsg, setNewsletterMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [alertBookTitle, setAlertBookTitle] = useState<string | null>(null);
+  const newsletterRef = useRef<HTMLDivElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+
+  const jumpToLaunchAlert = (bookTitle: string) => {
+    setAlertBookTitle(bookTitle);
+    newsletterRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => {
+      emailInputRef.current?.focus();
+    }, 350);
+  };
 
   const handleNewsletterSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -91,54 +107,55 @@ export function BookshopAndAuthor({
     if (res.ok) {
       setEmail("");
       setFamilyName("");
+      setAlertBookTitle(null);
     }
   };
 
   return (
-    <div className="space-y-8">
-      {/* Featured Book 001 Spotlight */}
-      <section className="storybook-card overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#fff5d6] via-[#fffaf0] to-[#eaf4ec] p-6 sm:p-8">
-        <div className="grid items-center gap-6 lg:grid-cols-12">
+    <div className="space-y-10">
+      {/* 1. Featured Book 001 Spotlight */}
+      <section className="overflow-hidden rounded-[2rem] border border-[#f5dd9d] bg-gradient-to-br from-[#fff6cc] via-[#ffffff] to-[#eef8ff] p-6 shadow-[0_14px_34px_-22px_rgba(45,30,18,0.2)] sm:p-8">
+        <div className="grid items-center gap-7 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <div className="art-plate overflow-hidden rounded-3xl bg-[#fff9ec]">
+            <div className="art-plate overflow-hidden rounded-3xl border-4 border-white bg-white p-1.5">
               <img
                 src="/art/bennie-lost-toy-cover.jpg"
                 alt="Bennie and the Lost Toy Book 001 watercolor cover by Josie M. Morris"
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-[4/3] w-full rounded-2xl object-contain"
               />
             </div>
           </div>
-          <div className="space-y-3 lg:col-span-7">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf6fd] px-3 py-1 text-xs font-extrabold text-[#236a99]">
+          <div className="space-y-3.5 lg:col-span-7">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e5f4ff] px-3.5 py-1 text-xs font-extrabold text-[#1e78c8]">
               <ShoppingBag className="h-3.5 w-3.5" />
-              OFFICIAL BENNIE BOOKSHOP · VOLUME 1 LAUNCH SERIES
+              STEP 1 · FEATURED STORYBOOK · VOLUME 1 LAUNCH
             </div>
-            <h1 className="font-display text-3xl font-bold text-[#3d2817] sm:text-4xl">
+            <h1 className="font-display text-3xl font-bold text-[#2d1e12] sm:text-4xl">
               Book 001: Bennie and the Lost Toy
             </h1>
-            <p className="text-sm leading-relaxed text-[#5c3d24] sm:text-base">
+            <p className="text-sm leading-relaxed text-[#5c4330] sm:text-base">
               When Sparkle Bear goes missing, Bennie&apos;s sparkly blue bow droops with big
               feelings — until Sandy the Dog, Hazel the Rabbit, and Ollie the Owl help her discover
               that being calm, kind, and asking for help brings hope right back.
             </p>
-            <div className="flex flex-wrap gap-2 text-xs font-bold text-[#5c3d24]">
-              <span className="rounded-full border border-[#dfd0b4] bg-white px-3 py-1">
+            <div className="flex flex-wrap gap-2 text-xs font-bold text-[#5c4330]">
+              <span className="rounded-full border border-[#f0e2c6] bg-white px-3 py-1">
                 24 Full-Color Watercolor Pages
               </span>
-              <span className="rounded-full border border-[#dfd0b4] bg-white px-3 py-1">
+              <span className="rounded-full border border-[#f0e2c6] bg-white px-3 py-1">
                 Ages 4–8 · Early Reader &amp; Emotional Learning
               </span>
-              <span className="rounded-full border border-[#dfd0b4] bg-white px-3 py-1">
-                Amazon KDP &amp; Lulu Direct Editions
+              <span className="rounded-full border border-[#f0e2c6] bg-white px-3 py-1">
+                Instant Digital &amp; Paperback Editions
               </span>
             </div>
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 onClick={onReadBook001}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e0723e] to-[#c65524] px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:brightness-105"
+                className="inline-flex items-center gap-2 rounded-full bg-[#f26a2e] px-6 py-3 text-sm font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#df591e]"
               >
                 <BookOpen className="h-4 w-4" />
-                Read Book 001 Preview Now
+                Read Book 001 Preview
               </button>
               {BOOK_001_AMAZON_URL ? (
                 <a
@@ -148,16 +165,20 @@ export function BookshopAndAuthor({
                   className="inline-flex items-center gap-2 rounded-full bg-[#232f3e] px-5 py-3 text-sm font-extrabold text-[#ff9900] shadow-sm transition hover:brightness-110"
                 >
                   <ExternalLink className="h-4 w-4" />
-                  Buy on Amazon KDP
+                  Buy Paperback on Amazon
                 </a>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd0b4] bg-[#fbf2dc] px-4 py-3 text-xs font-extrabold text-[#6c4f37]">
-                  Amazon KDP Link Ready to Connect
-                </span>
+                <button
+                  onClick={() => jumpToLaunchAlert("Book 001: Bennie and the Lost Toy (Paperback)")}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#f5c75d] bg-[#fff7d1] px-5 py-3 text-sm font-extrabold text-[#8a4d09] transition hover:bg-[#ffefaa]"
+                >
+                  <Bell className="h-4 w-4" />
+                  Get Paperback Launch Alert
+                </button>
               )}
               <button
                 onClick={onOpenBookplate}
-                className="inline-flex items-center gap-2 rounded-full border-2 border-[#3f9cd8] bg-white px-5 py-3 text-sm font-extrabold text-[#236a99] transition hover:bg-[#eaf6fd]"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-[#2f96eb] bg-white px-5 py-3 text-sm font-extrabold text-[#1e78c8] transition hover:bg-[#eef7ff]"
               >
                 <Printer className="h-4 w-4" />
                 Free Bookplate
@@ -167,18 +188,77 @@ export function BookshopAndAuthor({
         </div>
       </section>
 
-      {/* Launch Catalog — Books 001–010 */}
+      {/* 2. Instant-Download Digital Packs — 3 Live Stripe Products */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#3d2817]">
-              Volume 1 Launch Collection (Books 001–010)
-            </h2>
-            <p className="text-sm text-[#6c4f37]">
-              The first 10 approved titles in the 250-book Bennie the Cat series — launching on
-              Amazon KDP, followed by direct personalized editions via Lulu Direct.
-            </p>
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ffefe6] px-3.5 py-1 text-xs font-extrabold text-[#d9531e]">
+            <CreditCard className="h-3.5 w-3.5" />
+            STEP 2 · INSTANT-DOWNLOAD DIGITAL STOREFRONT
           </div>
+          <h2 className="mt-2 font-display text-2xl font-bold text-[#2d1e12] sm:text-3xl">
+            Digital Packs — $9.99 Each (Instant PDF Download)
+          </h2>
+          <p className="mt-1 text-sm text-[#5c4330]">
+            Pay securely with Stripe Checkout and unlock your downloadable watercolor PDFs
+            immediately on the confirmation screen.
+          </p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {DIGITAL_PRODUCTS.map((product) => (
+            <div
+              key={product.id}
+              className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[#f0e2c6] bg-white shadow-[0_10px_28px_-18px_rgba(45,30,18,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <div>
+                <div className="h-40 w-full overflow-hidden border-b border-[#f5ebd6] bg-[#fffdf7] p-2">
+                  <img
+                    src={product.art}
+                    alt={product.title}
+                    className="h-full w-full rounded-2xl object-contain"
+                  />
+                </div>
+                <div className="p-5">
+                  <div className="inline-flex items-center rounded-full bg-[#e9f5ff] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1e78c8]">
+                    {product.badge}
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-bold text-[#2d1e12]">
+                    {product.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#5c4330]">
+                    {product.description}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between border-t border-[#f5ebd6] bg-[#fffdf7] px-5 py-4">
+                <span className="font-display text-xl font-extrabold text-[#2d1e12]">
+                  {product.price}
+                </span>
+                <a
+                  href={product.checkoutUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#1f83d6]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Buy Now ($9.99)
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Launch Catalog — Books 001–010 in Order */}
+      <section className="space-y-4">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e9f8ee] px-3.5 py-1 text-xs font-extrabold text-[#287d43]">
+            <BookOpen className="h-3.5 w-3.5" />
+            STEP 3 · VOLUME 1 LAUNCH COLLECTION (BOOKS 001–010)
+          </div>
+          <h2 className="mt-2 font-display text-2xl font-bold text-[#2d1e12] sm:text-3xl">
+            Read Books 001 &amp; 002 Now, or Reserve Launch Alerts for 003–010
+          </h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -187,44 +267,48 @@ export function BookshopAndAuthor({
             return (
               <div
                 key={bookCode}
-                className="flex flex-col justify-between rounded-3xl border border-[#e3cba0] bg-[#fffdf7] p-5 shadow-2xs"
+                className="flex flex-col justify-between rounded-3xl border border-[#f0e2c6] bg-white p-5 shadow-[0_8px_22px_-18px_rgba(45,30,18,0.16)]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#eaf6fd] px-3 py-0.5 text-xs font-extrabold text-[#236a99]">
+                    <span className="rounded-full bg-[#e9f5ff] px-3 py-0.5 text-xs font-extrabold text-[#1e78c8]">
                       {bookCode}
                     </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800">
-                      Approved Launch Title
+                    <span className="rounded-full bg-[#e9f8ee] px-2.5 py-0.5 text-[11px] font-extrabold text-[#287d43]">
+                      {book.bookNumber <= 2 ? "Read-Along Live" : "Upcoming Release"}
                     </span>
                   </div>
-                  <h3 className="mt-2 font-display text-lg font-bold text-[#3d2817]">
+                  <h3 className="mt-2 font-display text-lg font-bold text-[#2d1e12]">
                     {book.title}
                   </h3>
-                  <p className="mt-1 text-xs text-[#6c4f37]">Theme: {book.theme}</p>
+                  <p className="mt-1 text-xs text-[#5c4330]">Theme: {book.theme}</p>
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-[#efe2c9] pt-3">
-                  <span className="text-xs font-extrabold text-[#8c4b23]">
+                <div className="mt-4 flex items-center justify-between border-t border-[#f5ebd6] pt-3">
+                  <span className="text-xs font-bold text-[#7c5a3c]">
                     Paperback · Ebook · Audio
                   </span>
                   {book.bookNumber === 1 ? (
                     <button
                       onClick={onReadBook001}
-                      className="rounded-full bg-[#3f9cd8] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#2e85be]"
+                      className="rounded-full bg-[#2f96eb] px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#1f83d6]"
                     >
-                      Read Preview
+                      Read Book 001
                     </button>
                   ) : book.bookNumber === 2 ? (
                     <button
                       onClick={onReadBook002}
-                      className="rounded-full bg-[#d86838] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#c05427]"
+                      className="rounded-full bg-[#f26a2e] px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#df591e]"
                     >
                       Read Book 002
                     </button>
                   ) : (
-                    <span className="rounded-full bg-[#f6ead3] px-3 py-1 text-[11px] font-extrabold text-[#6c4f37]">
-                      Amazon KDP Soon
-                    </span>
+                    <button
+                      onClick={() => jumpToLaunchAlert(`${bookCode}: ${book.title}`)}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#fff5c8] px-3.5 py-1.5 text-xs font-extrabold text-[#8a4d09] transition hover:bg-[#ffeb99]"
+                    >
+                      <Bell className="h-3 w-3" />
+                      Notify Me
+                    </button>
                   )}
                 </div>
               </div>
@@ -233,116 +317,55 @@ export function BookshopAndAuthor({
         </div>
       </section>
 
-      {/* Direct Digital Storefront — 3 Live Stripe Products */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-3 py-1 text-xs font-extrabold text-[#9b441d]">
-              <CreditCard className="h-3.5 w-3.5" />
-              OFFICIAL DIGITAL STOREFRONT · STRIPE CHECKOUT
-            </div>
-            <h2 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
-              Instant-Download Digital Packs ($9.99 Each)
-            </h2>
-            <p className="text-sm text-[#6c4f37]">
-              Secure checkout powered by Stripe with automatic sales tax support for families and
-              classrooms.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          {DIGITAL_PRODUCTS.map((product) => (
-            <div
-              key={product.id}
-              className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff7e2] to-[#fffdf7] shadow-2xs"
-            >
-              <div>
-                <div className="h-36 w-full overflow-hidden border-b border-[#efe2c9] bg-[#fff9ec]">
-                  <img
-                    src={product.art}
-                    alt={product.title}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="p-5">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-2.5 py-0.5 text-[11px] font-extrabold text-[#9b441d]">
-                    {product.badge}
-                  </div>
-                  <h3 className="mt-2 font-display text-xl font-bold text-[#3d2817]">
-                    {product.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#5c3d24]">
-                    {product.description}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center justify-between border-t border-[#efe2c9] px-5 py-4">
-                <span className="font-display text-lg font-extrabold text-[#3d2817]">
-                  {product.price}
-                </span>
-                {product.checkoutUrl ? (
-                  <a
-                    href={product.checkoutUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#635bff] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:brightness-110"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    Buy With Stripe
-                  </a>
-                ) : (
-                  <span className="rounded-full border border-[#d9c096] bg-white px-3.5 py-1.5 text-[11px] font-extrabold text-[#6c4f37]">
-                    Stripe Ready
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Personalized Books (Lulu Direct POD) */}
-      <section className="rounded-3xl border border-[#e3cba0] bg-gradient-to-br from-[#fff7e2] to-[#fffdf7] p-6 shadow-2xs">
+      {/* 4. Personalized Books + Parent Club + About Author */}
+      <section className="rounded-3xl border border-[#f5dd9d] bg-gradient-to-r from-[#fff7d1] to-[#ffffff] p-6 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fdebe0] px-3 py-1 text-xs font-extrabold text-[#9b441d]">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#d9531e]">
               <Gift className="h-3.5 w-3.5" />
-              LULU DIRECT POD · PERSONALIZED EDITIONS
+              PERSONALIZED EDITIONS · FREE PREVIEW
             </div>
-            <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
-              Personalized Bennie Books
+            <h3 className="mt-2 font-display text-2xl font-bold text-[#2d1e12]">
+              Personalized Bennie Books &amp; Bookplates
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#5c3d24]">
-              Put your child&apos;s own name inside a Whiskerly Woods adventure alongside Bennie,
-              her 4 siblings, and 18 animal friends — printed on demand and shipped straight to
-              your door.
+            <p className="mt-1.5 text-sm leading-relaxed text-[#5c4330]">
+              Put your child&apos;s own name inside Whiskerly Woods alongside Bennie, her 4
+              siblings, and 18 animal friends. Try it right now on our free printable bookplate!
             </p>
           </div>
           <button
             onClick={onOpenBookplate}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d86838] bg-white px-5 py-2.5 text-xs font-extrabold text-[#c85628] hover:bg-[#fff2ea]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-3 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#df591e]"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Try Name Personalization on Our Free Bookplate
+            Personalize Your Free Bookplate
           </button>
         </div>
       </section>
 
-      {/* Parent Newsletter Free Printable Club + About Josie M. Morris */}
-      <section className="grid gap-5 md:grid-cols-2">
-        <div className="rounded-3xl border border-[#b5daf0] bg-gradient-to-br from-[#eaf6fd] to-[#fffdf7] p-6 shadow-2xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#236a99]">
+      <section className="grid gap-6 md:grid-cols-2">
+        <div
+          ref={newsletterRef}
+          className="rounded-3xl border border-[#bde0fc] bg-gradient-to-br from-[#eef7ff] to-[#ffffff] p-6 shadow-2xs"
+        >
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#1e78c8]">
             <Mail className="h-3.5 w-3.5" />
-            GROWN-UPS · FREE PRINTABLE FAMILY CLUB
+            STEP 4 · FREE PRINTABLE FAMILY CLUB
           </div>
-          <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
-            Get Free Bennie Coloring Pages &amp; Launch Alerts
+          <h3 className="mt-2 font-display text-2xl font-bold text-[#2d1e12]">
+            Get Free Coloring Pages &amp; Launch Alerts
           </h3>
-          <p className="mt-1 text-sm text-[#4f3d2e]">
-            Join Josie&apos;s parent &amp; teacher list for Book 001–010 Amazon KDP launch alerts
-            and monthly Whiskerly Woods printables.
-          </p>
+          {alertBookTitle ? (
+            <p className="mt-1.5 rounded-xl bg-[#fff7d1] px-3 py-2 text-xs font-extrabold text-[#8a4d09]">
+              🔔 Enter your email below and we&apos;ll notify you as soon as{" "}
+              <span>{alertBookTitle}</span> goes live!
+            </p>
+          ) : (
+            <p className="mt-1 text-sm text-[#5c4330]">
+              Join Josie&apos;s parent &amp; teacher list for Book 001–010 launch alerts and monthly
+              Whiskerly Woods printables.
+            </p>
+          )}
           <form onSubmit={handleNewsletterSubmit} className="mt-4 space-y-2.5">
             <div className="grid gap-2 sm:grid-cols-2">
               <input
@@ -350,21 +373,22 @@ export function BookshopAndAuthor({
                 value={familyName}
                 onChange={(e) => setFamilyName(e.target.value)}
                 placeholder="Parent or teacher name (optional)"
-                className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#3d2817] focus:border-[#3f9cd8] focus:outline-none"
+                className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2d1e12] focus:border-[#2f96eb] focus:outline-none"
               />
               <input
+                ref={emailInputRef}
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="parent@example.com"
-                className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#3d2817] focus:border-[#3f9cd8] focus:outline-none"
+                className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2d1e12] focus:border-[#2f96eb] focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#49a7e0] to-[#2e85be] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:brightness-105 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[#2f96eb] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#1f83d6] disabled:opacity-60"
             >
               <Mail className="h-3.5 w-3.5" />
               {submitting ? "Joining..." : "Join Free Printable Club"}
@@ -382,25 +406,25 @@ export function BookshopAndAuthor({
         </div>
 
         {/* About the Author — Josie M. Morris */}
-        <div className="rounded-3xl border border-[#c5dccb] bg-gradient-to-br from-[#eef7f1] to-[#fffdf7] p-6 shadow-2xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#2f5b4e]">
-            <Heart className="h-3.5 w-3.5 text-[#d86838]" />
+        <div className="rounded-3xl border border-[#bae5cb] bg-gradient-to-br from-[#ecfaf1] to-[#ffffff] p-6 shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#287d43]">
+            <Heart className="h-3.5 w-3.5 text-[#f26a2e]" />
             ABOUT THE CREATOR &amp; AUTHOR
           </div>
-          <h3 className="mt-2 font-display text-2xl font-bold text-[#3d2817]">
+          <h3 className="mt-2 font-display text-2xl font-bold text-[#2d1e12]">
             Josie M. Morris
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-[#4f3d2e]">
             Creator of <strong>Bennie the Cat</strong> and Founder &amp; CEO of{" "}
             <strong>{ECOSYSTEM_META.mediaCompany}</strong>. Josie created Whiskerly Woods so every
-            child has a warm, gentle place to practice reading, name big feelings with Bennie&apos;s
-            Magical Blue Bow, and know that being calm and kind helps feelings grow.
+            child has a bright, gentle place to practice reading, name big feelings with
+            Bennie&apos;s Magical Blue Bow, and know that being calm and kind helps feelings grow.
           </p>
           <button
             onClick={onOpenPlayground}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#3f9cd8] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#2e85be]"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#3ea357] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#318a47]"
           >
-            Visit Bennie&apos;s Kids Interactive Playground →
+            Visit Play &amp; Feelings Playground →
           </button>
         </div>
       </section>
