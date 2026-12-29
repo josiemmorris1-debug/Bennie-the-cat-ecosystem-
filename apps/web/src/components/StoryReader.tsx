@@ -551,22 +551,24 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
     }
   }, [initialStoryId]);
 
-  useEffect(() => {
-    if (selectedBookNum === 1 && currentPageNum >= 2) {
-      awardKidStar("lost-toy-reader", 1);
-    }
-  }, [selectedBookNum, currentPageNum]);
-
-  useEffect(() => {
-    return () => stopSpeaking();
-  }, []);
-
   const currentSpreadIdx = pageNumberToSpreadIdx(currentPageNum);
   const visiblePageNumbers =
     viewMode === "spread" ? BOOK_SPREADS[currentSpreadIdx] : [currentPageNum];
   const visiblePages = visiblePageNumbers
     .map((num) => pkg.pages.find((p) => p.pageNumber === num))
     .filter((p): p is AutonomousBookPage => Boolean(p));
+
+  const hasVisibleStoryPage = visiblePageNumbers.some((n) => n >= 3);
+
+  useEffect(() => {
+    if (selectedBookNum === 1 && hasVisibleStoryPage) {
+      awardKidStar("lost-toy-reader", 1);
+    }
+  }, [selectedBookNum, hasVisibleStoryPage]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
 
   const handleStop = () => {
     stopSpeaking();
