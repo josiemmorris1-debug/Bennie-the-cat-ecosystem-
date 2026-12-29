@@ -78,13 +78,16 @@ export function PurchaseSuccess({
           items: data.items,
         };
         setOrder(verified);
-        recordVerifiedOrder({
-          sessionId,
-          purchasedAt: new Date().toISOString(),
-          customerEmail: verified.customerEmail,
-          amountTotalCents: verified.amountTotal ?? verified.items.length * 999,
-          titles: verified.items.map((item) => item.title),
-        });
+        recordVerifiedOrder(
+          {
+            sessionId,
+            purchasedAt: new Date().toISOString(),
+            customerEmail: verified.customerEmail,
+            amountTotalCents: verified.amountTotal ?? verified.items.length * 999,
+            titles: verified.items.map((item) => item.title),
+          },
+          verified.items.map((item) => item.productId)
+        );
       })
       .catch(() => {
         if (!cancelled) {

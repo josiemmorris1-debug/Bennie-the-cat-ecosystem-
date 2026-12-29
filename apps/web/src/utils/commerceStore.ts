@@ -187,12 +187,14 @@ export function toggleOwnedBook(bookNumber: number) {
   });
 }
 
-export function recordVerifiedOrder(order: SavedOrderRecord) {
+export function recordVerifiedOrder(order: SavedOrderRecord, purchasedProductIds?: string[]) {
   const cur = readState();
   if (cur.savedOrders.some((o) => o.sessionId === order.sessionId)) return;
+  const purchasedSet =
+    purchasedProductIds && purchasedProductIds.length > 0 ? new Set(purchasedProductIds) : null;
   writeState({
     ...cur,
-    cart: [],
+    cart: purchasedSet ? cur.cart.filter((item) => !purchasedSet.has(item.productId)) : cur.cart,
     savedOrders: [order, ...cur.savedOrders].slice(0, 25),
     parentEmail: cur.parentEmail || order.customerEmail || "",
   });
