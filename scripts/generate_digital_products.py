@@ -168,7 +168,8 @@ def build_printable_activity_bundle():
     mx0, my0, mx1, my1 = 72, y + 6, W - 72, y + 486
     d.rounded_rectangle([mx0, my0, mx1, my1], radius=20, fill=CREAM, outline=GOLD_BORDER, width=3)
     mw, mh = (mx1 - mx0 - 60), (my1 - my0 - 60)
-    # Plot all 52 fixed canon coordinates (World Atlas viewBox 0 0 1200 800)
+    # Pass 1: Plot all 52 fixed canon coordinates (World Atlas viewBox 0 0 1200 800)
+    key_labels = []
     for idx, loc in enumerate(canon_locations, 1):
         px = mx0 + 30 + int((max(0, min(1200, loc["x"])) / 1200.0) * mw)
         py = my0 + 30 + int((max(0, min(800, loc["y"])) / 800.0) * mh)
@@ -176,9 +177,15 @@ def build_printable_activity_bundle():
         r = 10 if is_key else 6
         d.ellipse([px - r, py - r, px + r, py + r], fill=TERRACOTTA if loc["id"] == "LOC-001" else (SKY if is_key else SAGE), outline=WHITE, width=2)
         if is_key:
-            lbl = f"{loc['id']} {loc['name'][:18]}"
-            lx = min(px + 13, mx1 - 210)
-            d.text((lx, py - 9), lbl, fill=ESPRESSO, font=FONT_SMALL)
+            key_labels.append((px, py, f"{loc['id']} {loc['name'][:18]}"))
+    # Pass 2: Draw key landmark labels on top of all pins with crisp pill backgrounds
+    for px, py, lbl in key_labels:
+        bbox = d.textbbox((0, 0), lbl, font=FONT_SMALL)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        lx = min(px + 13, mx1 - tw - 16)
+        ly = max(my0 + 8, min(py - th // 2, my1 - th - 12))
+        d.rounded_rectangle([lx - 6, ly - 3, lx + tw + 6, ly + th + 4], radius=6, fill=WHITE, outline=GOLD_BORDER, width=1)
+        d.text((lx, ly), lbl, fill=ESPRESSO, font=FONT_SMALL)
     # Compact 3-column numbered legend of all 52 official canon landmarks
     d.text((72, my1 + 14), "Official 52-Location Canon Directory (LOC-001 to LOC-052):", fill=ESPRESSO, font=FONT_H3)
     tiny_font = load_font(12, bold=False)
