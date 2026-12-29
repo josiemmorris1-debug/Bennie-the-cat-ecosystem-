@@ -673,7 +673,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
         (b) =>
           b.title.toLowerCase().includes(q) ||
           b.theme.toLowerCase().includes(q)
-      ).slice(0, 12);
+      );
     }
     if (shelfFilter === "featured") {
       return BOOK_REGISTRY_250.filter((b) =>
@@ -874,7 +874,12 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
         </div>
 
         {/* Hardcover Book Covers Grid */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {shelfSearch.trim() && (
+          <p className="mt-3 text-xs font-bold text-[#6b543c]">
+            Showing {shelfBooks.length} matching {shelfBooks.length === 1 ? "book" : "books"}
+          </p>
+        )}
+        <div className="mt-4 grid max-h-[30rem] gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {shelfBooks.map((b) => {
             const active = b.bookNumber === selectedBookNum;
             const coverImg = getBookCoverArt(b.bookNumber);
