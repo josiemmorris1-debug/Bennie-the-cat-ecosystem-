@@ -722,7 +722,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
                     </div>
                   ) : (
                     <div className="mt-1 font-bold text-[#2b241d]">
-                      {selectedLocation.primaryCharacters.join(", ")}
+                      {(selectedLocation.primaryCharacters ?? []).join(", ")}
                     </div>
                   )}
                 </div>
