@@ -3,6 +3,7 @@ import {
   BookOpen,
   ChevronDown,
   Compass,
+  Crown,
   Heart,
   Home,
   Library,
@@ -11,9 +12,11 @@ import {
   Music,
   Printer,
   ShoppingBag,
+  ShoppingCart,
   Sparkles,
   X,
 } from "lucide-react";
+import { useCommerceStore } from "../utils/commerceStore";
 import { useKidRewards } from "../utils/kidRewards";
 
 export type AppTab =
@@ -25,6 +28,7 @@ export type AppTab =
   | "sing"
   | "bible"
   | "shop"
+  | "club"
   | "printables"
   | "studio";
 
@@ -32,6 +36,7 @@ interface NavbarProps {
   activeTab: AppTab;
   onSelectTab: (tab: AppTab) => void;
   onOpenStickers?: () => void;
+  onOpenCart?: () => void;
 }
 
 const PRIMARY_NAV: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
@@ -47,10 +52,12 @@ const EXPLORE_NAV: Array<{ id: AppTab; label: string; desc: string; icon: typeof
   { id: "sing", label: "Sing With Bennie", desc: "Music House songs & rhythm pads", icon: Music },
   { id: "bible", label: "World Bible", desc: "Characters, Blue Bow & feelings", icon: Library },
   { id: "printables", label: "Printables", desc: "Maps, flashcards & coloring sheets", icon: Printer },
+  { id: "club", label: "Little Paws Club", desc: "Family account, downloads & wish list", icon: Crown },
 ];
 
-export function Navbar({ activeTab, onSelectTab, onOpenStickers }: NavbarProps) {
+export function Navbar({ activeTab, onSelectTab, onOpenStickers, onOpenCart }: NavbarProps) {
   const rewards = useKidRewards();
+  const { cartCount } = useCommerceStore();
   const [exploreOpen, setExploreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -172,6 +179,26 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers }: NavbarProps) 
 
         {/* Right Utilities */}
         <div className="flex items-center gap-2">
+          {onOpenCart && (
+            <button
+              onClick={() => {
+                setExploreOpen(false);
+                setMobileOpen(false);
+                onOpenCart();
+              }}
+              aria-label={`Open shopping cart (${cartCount} items)`}
+              className="relative inline-flex items-center gap-1.5 rounded-full border border-[#f0d8a8] bg-white px-3 py-1.5 text-xs font-extrabold text-[#2d1e12] transition hover:bg-[#fff6cf]"
+            >
+              <ShoppingCart className="h-4 w-4 text-[#f26a2e]" />
+              <span className="hidden sm:inline">Cart</span>
+              {cartCount > 0 && (
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#f26a2e] px-1 text-[11px] font-extrabold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          )}
+
           <button
             onClick={() => {
               setExploreOpen(false);

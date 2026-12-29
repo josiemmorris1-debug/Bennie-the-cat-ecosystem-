@@ -13,6 +13,17 @@ import { GrownUpsGate } from "./components/GrownUpsGate";
 import { PrintablesStudio, type PrintableKind } from "./components/PrintablesStudio";
 import { PurchaseSuccess } from "./components/PurchaseSuccess";
 import { StorybookBanner } from "./components/StorybookBanner";
+import { CartDrawer } from "./components/CartDrawer";
+import { LittlePawsClub } from "./components/LittlePawsClub";
+
+function readInitialTabFromUrl(): AppTab {
+  if (typeof window === "undefined") return "home";
+  const tab = new URLSearchParams(window.location.search).get("tab");
+  if (tab === "shop" || tab === "club" || tab === "atlas" || tab === "stories" || tab === "play") {
+    return tab;
+  }
+  return "home";
+}
 
 function readPurchaseSuccessFromUrl(): { active: boolean; sessionId: string | null } {
   if (typeof window === "undefined") return { active: false, sessionId: null };
@@ -25,7 +36,8 @@ function readPurchaseSuccessFromUrl(): { active: boolean; sessionId: string | nu
 
 export function App() {
   const initialPurchase = readPurchaseSuccessFromUrl();
-  const [activeTab, setActiveTab] = useState<AppTab>("home");
+  const [activeTab, setActiveTab] = useState<AppTab>(() => readInitialTabFromUrl());
+  const [cartOpen, setCartOpen] = useState<boolean>(false);
   const [purchaseSessionId, setPurchaseSessionId] = useState<string | null>(
     initialPurchase.sessionId
   );
@@ -98,6 +110,13 @@ export function App() {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
         onOpenStickers={() => handleOpenPlayground("stickers")}
+        onOpenCart={() => setCartOpen(true)}
+      />
+
+      <CartDrawer
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        onBrowseBookshop={() => handleNavigate("shop")}
       />
 
       <main
@@ -225,8 +244,18 @@ export function App() {
               onReadBook002={() => handleNavigate("stories", "book-002-surprise-party")}
               onOpenBookplate={() => handleNavigate("printables", undefined, "bookplate")}
               onOpenPlayground={() => handleOpenPlayground("feelings")}
+              onOpenCart={() => setCartOpen(true)}
+              onOpenClub={() => handleNavigate("club")}
             />
           </>
+        )}
+
+        {activeTab === "club" && (
+          <LittlePawsClub
+            onOpenShop={() => handleNavigate("shop")}
+            onOpenReadAlong={() => handleNavigate("stories", "book-001-lost-toy")}
+            onOpenAtlas={() => handleNavigate("atlas")}
+          />
         )}
 
         {activeTab === "studio" && (
