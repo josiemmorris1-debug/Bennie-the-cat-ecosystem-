@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Batch-render full-bleed text-over-art 24-page KDP print PDFs for any range of
- * Bennie the Cat books (e.g. `node scripts/batch_render_books.mjs 1 10` or `1 250`).
+ * Bennie the Cat books (e.g. `npx tsx scripts/batch_render_books.mjs 1 10` or `1 250`).
  *
  * Usage:
- *   node scripts/batch_render_books.mjs [startBook=1] [endBook=10] [outDir=/home/ubuntu/bennie-print-pdfs]
+ *   npx tsx scripts/batch_render_books.mjs [startBook=1] [endBook=10] [outDir=/home/ubuntu/bennie-print-pdfs]
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -23,10 +23,18 @@ const outDir = path.resolve(process.argv[4] ?? "/home/ubuntu/bennie-print-pdfs")
 
 fs.mkdirSync(outDir, { recursive: true });
 
-// Dynamically import built or tsx canon package
-const { generateAutonomousBookPackage } = await import(
-  path.join(repoRoot, "packages", "canon", "src", "bookPipeline.ts")
-);
+// Dynamically import canon pipeline (requires tsx for extensionless TS imports)
+let generateAutonomousBookPackage;
+try {
+  ({ generateAutonomousBookPackage } = await import(
+    path.join(repoRoot, "packages", "canon", "src", "bookPipeline.ts")
+  ));
+} catch (err) {
+  console.error(
+    "ERROR: Run this script with tsx so TypeScript modules resolve:\n  npx tsx scripts/batch_render_books.mjs 1 10"
+  );
+  process.exit(1);
+}
 
 function slugify(text) {
   return text
