@@ -45,7 +45,7 @@ const DIGITAL_PRODUCTS: DigitalProductCard[] = [
     price: "$9.99",
     description:
       "Instant-download Whiskerly Woods story maps, sight-word flashcards, This Book Belongs To bookplate, and reading passport PDFs.",
-    art: "/art/bennie-bookplate-rainbow.jpg",
+    art: "/art/bennie-rainbow-mural.jpg",
     checkoutUrl: STRIPE_PRINTABLES_URL,
   },
   {
