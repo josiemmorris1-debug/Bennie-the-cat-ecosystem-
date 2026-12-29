@@ -3,7 +3,9 @@ import {
   BOOK_REGISTRY_250,
   formatBookPackageMarkdown,
   generateAutonomousBookPackage,
+  validateAutonomousBookPackage,
   type AutonomousBookPackage,
+  type AutonomousBookPage,
 } from "@bennie/canon";
 import {
   CheckCircle2,
@@ -17,12 +19,23 @@ import {
 } from "lucide-react";
 
 interface AutonomousBookFactoryProps {
+  ownerAccessToken?: string;
+  savedDrafts: Record<number, AutonomousBookPackage>;
+  onSaveDraft: (pkg: AutonomousBookPackage) => void;
+  onClearDraft: (bookNumber: number) => void;
   onSubmitBookForProduction: (
     bookNumber: number,
     bookCode: string,
     title: string,
     qaSummary: string
   ) => void;
+}
+
+function getPageImageSrc(page: AutonomousBookPage, origin?: string): string {
+  if (page.mapSvg) {
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(page.mapSvg)}`;
+  }
+  return origin ? `${origin}${page.artAsset}` : page.artAsset;
 }
 
 function escapeHtml(raw: string): string {
@@ -35,18 +48,84 @@ function escapeHtml(raw: string): string {
 }
 
 export function AutonomousBookFactory({
+  ownerAccessToken,
+  savedDrafts,
+  onSaveDraft,
+  onClearDraft,
   onSubmitBookForProduction,
 }: AutonomousBookFactoryProps) {
   const [selectedBookNum, setSelectedBookNum] = useState<number>(1);
-  const [pkg, setPkg] = useState<AutonomousBookPackage>(() => generateAutonomousBookPackage(1));
+  const [templatePkg, setTemplatePkg] = useState<AutonomousBookPackage>(() =>
+    generateAutonomousBookPackage(1)
+  );
   const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
+  const [isEnhancingLlm, setIsEnhancingLlm] = useState<boolean>(false);
   const [activePreviewPage, setActivePreviewPage] = useState<number>(1);
 
-  const handleRunPipeline = (bookNum: number) => {
+  const pkg = savedDrafts[selectedBookNum] ?? templatePkg;
+
+  const handleSelectBook = (bookNum: number) => {
     setSelectedBookNum(bookNum);
-    setPkg(generateAutonomousBookPackage(bookNum));
+    setTemplatePkg(generateAutonomousBookPackage(bookNum));
     setActivePreviewPage(1);
     setSubmittedNotice(null);
+  };
+
+  const handleRunPipeline = (bookNum: number) => {
+    if (savedDrafts[bookNum]) {
+      const confirmed = window.confirm(
+        `BOOK-${String(bookNum).padStart(3, "0")} has AI-enhanced prose in this session. Regenerating from the canon template will replace that draft. Continue?`
+      );
+      if (!confirmed) return;
+      onClearDraft(bookNum);
+    }
+    setSelectedBookNum(bookNum);
+    setTemplatePkg(generateAutonomousBookPackage(bookNum));
+    setActivePreviewPage(1);
+    setSubmittedNotice(null);
+  };
+
+  const handleEnhanceWithLlm = async () => {
+    setIsEnhancingLlm(true);
+    setSubmittedNotice(null);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (ownerAccessToken) {
+        headers.Authorization = `Bearer ${ownerAccessToken}`;
+      }
+      const resp = await fetch("/.netlify/functions/generate-book-prose", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ bookNumber: pkg.bookNumber, package: pkg }),
+      });
+      const data = (await resp.json().catch(() => null)) as {
+        ok?: boolean;
+        provider?: string;
+        model?: string;
+        pages?: AutonomousBookPage[];
+        message?: string;
+      } | null;
+      if (!resp.ok || !data?.ok || !Array.isArray(data.pages)) {
+        setSubmittedNotice(
+          data?.message ??
+            "LLM prose worker is not active locally — deploy on Netlify with GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY to enable bespoke AI prose."
+        );
+        return;
+      }
+      const updatedDraft = { ...pkg, pages: data.pages };
+      const qaReport = validateAutonomousBookPackage(updatedDraft);
+      const nextPkg = { ...updatedDraft, qaReport };
+      onSaveDraft(nextPkg);
+      setSubmittedNotice(
+        `Enhanced ${pkg.bookCode} prose via ${data.provider ?? "LLM"} (${data.model ?? "model"}) — Canon QA: ${qaReport.passedCount}/${qaReport.totalCount} passed.`
+      );
+    } catch {
+      setSubmittedNotice(
+        "Could not reach /.netlify/functions/generate-book-prose. Add GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in Netlify Environment Variables."
+      );
+    } finally {
+      setIsEnhancingLlm(false);
+    }
   };
 
   const handleDownloadMarkdown = () => {
@@ -81,7 +160,7 @@ export function AutonomousBookFactory({
 
     const pagesHtml = pkg.pages
       .map((page) => {
-        const imgUrl = `${origin}${page.artAsset}`;
+        const imgUrl = getPageImageSrc(page, origin);
         return `
           <section class="kdp-page">
             <div class="kdp-header">
@@ -89,7 +168,7 @@ export function AutonomousBookFactory({
               <span>${escapeHtml(page.locationId)} · Page ${page.pageNumber} of 24</span>
             </div>
             <div class="kdp-art-wrap">
-              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.heading)}" />
+              <img class="${page.mapSvg ? "is-map" : ""}" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.heading)}" />
             </div>
             <div class="kdp-text-box">
               <h2>${escapeHtml(page.heading)}</h2>
@@ -116,6 +195,7 @@ export function AutonomousBookFactory({
     .kdp-header { display: flex; justify-content: space-between; font-family: system-ui, sans-serif; font-size: 10pt; color: #8c6a4a; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
     .kdp-art-wrap { flex: 1; margin: 0.2in 0; border-radius: 18px; overflow: hidden; border: 3px solid #e8d2a8; background: #fff5dd; display: flex; align-items: center; justify-content: center; }
     .kdp-art-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .kdp-art-wrap img.is-map { object-fit: contain; background: #fcf3d6; }
     .kdp-text-box { background: #fffdf7; border: 2px solid #e8d2a8; border-radius: 16px; padding: 0.22in 0.28in; }
     .kdp-text-box h2 { margin: 0 0 6px; font-size: 18pt; color: #3d2817; }
     .kdp-text-box p { margin: 0; font-size: 12.5pt; line-height: 1.48; color: #4e341f; }
@@ -173,7 +253,7 @@ export function AutonomousBookFactory({
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={selectedBookNum}
-              onChange={(e) => handleRunPipeline(Number(e.target.value))}
+              onChange={(e) => handleSelectBook(Number(e.target.value))}
               className="max-w-[290px] rounded-xl border border-[#d9c096] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#3d2817] focus:border-indigo-500 focus:outline-none"
             >
               {BOOK_REGISTRY_250.map((b) => (
@@ -194,6 +274,14 @@ export function AutonomousBookFactory({
 
         {/* Action Strip */}
         <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#e8d2a8] pt-4">
+          <button
+            onClick={() => void handleEnhanceWithLlm()}
+            disabled={isEnhancingLlm}
+            className="inline-flex items-center gap-1.5 rounded-full bg-purple-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-purple-700 disabled:opacity-60"
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            {isEnhancingLlm ? "Writing Bespoke AI Prose..." : "Enhance Prose with AI (LLM)"}
+          </button>
           <button
             onClick={handlePrintKdpPdf}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#d86838] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#c05427]"
@@ -343,9 +431,13 @@ export function AutonomousBookFactory({
         <div className="mt-4 grid items-center gap-5 md:grid-cols-12">
           <div className="overflow-hidden rounded-2xl border border-[#e3cba0] bg-[#fff9ec] md:col-span-5">
             <img
-              src={previewPage.artAsset}
+              src={getPageImageSrc(previewPage)}
               alt={previewPage.heading}
-              className="aspect-square w-full object-cover"
+              className={
+                previewPage.mapSvg
+                  ? "aspect-[3/2] w-full bg-[#fcf3d6] object-contain"
+                  : "aspect-square w-full object-cover"
+              }
             />
           </div>
           <div className="space-y-3 md:col-span-7">

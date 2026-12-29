@@ -1,0 +1,4 @@
+[build]
+  command = "pnpm --filter @bennie/web build"
+  publish = "apps/web/dist"
+  functions = "netlify/functions"

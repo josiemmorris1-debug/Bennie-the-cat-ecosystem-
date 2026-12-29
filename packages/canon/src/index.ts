@@ -51,6 +51,7 @@ export {
   EMOTIONAL_LEARNING_BIBLE_META,
 } from "./emotions";
 export {
+  buildWhiskerlyRouteMapSvg,
   formatBookPackageMarkdown,
   generateAutonomousBookPackage,
   validateAutonomousBookPackage,
@@ -59,6 +60,7 @@ export {
   type CanonQaCheckResult,
   type CanonQaReport,
   type KdpMetadataPackage,
+  type RouteAtlasStop,
 } from "./bookPipeline";
 
 import { CORE_LOCATIONS } from "./locations-core";

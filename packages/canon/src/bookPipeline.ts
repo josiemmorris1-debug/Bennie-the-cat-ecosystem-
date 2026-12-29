@@ -55,6 +55,14 @@ export interface AutonomousBookPage {
   illustrationPrompt: string;
   artAsset: string;
   locationId: string;
+  mapSvg?: string;
+}
+
+export interface RouteAtlasStop {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
 }
 
 export interface KdpMetadataPackage {
@@ -112,10 +120,84 @@ export interface AutonomousBookPackage {
     primaryId: string;
     celebrationId: string;
   };
+  routeStops: RouteAtlasStop[];
   sightWords: string[];
   pages: AutonomousBookPage[];
   kdpMetadata: KdpMetadataPackage;
   qaReport: CanonQaReport;
+}
+
+function escapeXml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+export function buildWhiskerlyRouteMapSvg(
+  routeStops: RouteAtlasStop[],
+  focusLocationId: string,
+  bannerTitle: string
+): string {
+  const dots = PIPELINE_LOCATIONS.map(
+    (loc) =>
+      `<circle cx="${loc.coords.x}" cy="${loc.coords.y}" r="5" fill="#c7a97a" opacity="0.55" />`
+  ).join("");
+
+  const closedRoute =
+    routeStops.length > 0 ? [...routeStops, routeStops[0]] : routeStops;
+  const pathPoints = closedRoute.map((s) => `${s.x},${s.y}`).join(" ");
+
+  const pins = routeStops
+    .map((stop, idx) => {
+      const isFocus = stop.id === focusLocationId;
+      const labelY = stop.y > 700 ? stop.y - 24 : stop.y + 30;
+      const labelX = Math.max(120, Math.min(1080, stop.x));
+      return `
+        <g>
+          ${
+            isFocus
+              ? `<circle cx="${stop.x}" cy="${stop.y}" r="30" fill="#60b6e5" opacity="0.28" />`
+              : ""
+          }
+          <circle cx="${stop.x}" cy="${stop.y}" r="${isFocus ? 18 : 13}" fill="${
+            isFocus ? "#2b7fb8" : "#e0723e"
+          }" stroke="#fffaf0" stroke-width="4" />
+          <text x="${stop.x}" y="${stop.y + 5}" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#ffffff">${idx + 1}</text>
+          <rect x="${labelX - 115}" y="${labelY - 16}" width="230" height="26" rx="13" fill="#fffdf7" stroke="#d9bc8c" stroke-width="2" />
+          <text x="${labelX}" y="${labelY + 1}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#3d2817">${escapeXml(stop.id)} · ${escapeXml(stop.name.slice(0, 22))}</text>
+        </g>`;
+    })
+    .join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+    <defs>
+      <linearGradient id="parchment" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff8e3" />
+        <stop offset="55%" stop-color="#f8eccb" />
+        <stop offset="100%" stop-color="#e8f3e4" />
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="800" rx="28" fill="url(#parchment)" />
+    <path d="M 40 620 Q 280 510 520 590 T 1160 470" fill="none" stroke="#9cd0eb" stroke-width="26" stroke-linecap="round" opacity="0.55" />
+    <ellipse cx="260" cy="240" rx="180" ry="95" fill="#d9e8c8" opacity="0.45" />
+    <ellipse cx="920" cy="230" rx="210" ry="110" fill="#d9e8c8" opacity="0.42" />
+    <ellipse cx="640" cy="650" rx="240" ry="95" fill="#e5ecd0" opacity="0.42" />
+    <rect x="20" y="20" width="1160" height="760" rx="22" fill="none" stroke="#d5b682" stroke-width="4" stroke-dasharray="10 6" />
+    ${dots}
+    <polyline points="${pathPoints}" fill="none" stroke="#d4882a" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round" stroke-linejoin="round" />
+    ${pins}
+    <g transform="translate(1115, 95)">
+      <circle cx="0" cy="0" r="36" fill="#fffdf7" stroke="#d5b682" stroke-width="3" />
+      <polygon points="0,-24 7,-4 0,-9 -7,-4" fill="#2b7fb8" />
+      <polygon points="0,24 7,4 0,9 -7,4" fill="#d4882a" />
+      <text x="0" y="-26" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-weight="bold" fill="#3d2817">N</text>
+    </g>
+    <rect x="44" y="40" width="620" height="44" rx="22" fill="#fffdf7" stroke="#d5b682" stroke-width="2.5" />
+    <text x="68" y="68" font-family="Georgia, serif" font-size="20" font-weight="bold" fill="#3d2817">${escapeXml(bannerTitle)}</text>
+  </svg>`;
 }
 
 const TITLE_STOPWORDS = new Set([
@@ -220,6 +302,11 @@ export function validateAutonomousBookPackage(
   const plotAligned =
     titleTerms.length === 0 || titleTerms.every((term) => mainStoryText.includes(term));
 
+  const atlasPages = pkg.pages.filter((p) => p.section === "Whiskerly Woods Atlas");
+  const hasAtlasMaps =
+    atlasPages.length === 5 &&
+    atlasPages.every((p) => Boolean(p.mapSvg && p.mapSvg.includes("<svg")));
+
   const kdpReady =
     pkg.kdpMetadata.keywords.length === 7 &&
     pkg.kdpMetadata.categories.length === 3 &&
@@ -232,6 +319,14 @@ export function validateAutonomousBookPackage(
       label: "24-Page Standard Format (Main + 3 Short Stories + 2 Paws + 5p Atlas)",
       passed: hasExact24Format,
       detail: `Verified ${pkg.pages.length}/24 pages: 2 Title, 6 Main Story, 2 Paws Pages, 3×3 Short Stories, and 5-page Route Atlas.`,
+    },
+    {
+      id: "atlas-map-plates",
+      label: "5-Page Illustrated Route Atlas Maps",
+      passed: hasAtlasMaps,
+      detail: hasAtlasMaps
+        ? "All 5 Route Atlas pages include generated Whiskerly Woods trail maps plotted on fixed LOC-001–LOC-052 coordinates."
+        : "One or more Route Atlas pages are missing an illustrated map graphic.",
     },
     {
       id: "central-plot-alignment",
@@ -313,6 +408,16 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
   const celebrationLoc = nonStartLocations[(entry.bookNumber * 7 + 5) % nonStartLocations.length];
   const companionLoc1 = nonStartLocations[(entry.bookNumber * 5 + 2) % nonStartLocations.length];
   const companionLoc2 = nonStartLocations[(entry.bookNumber * 11 + 3) % nonStartLocations.length];
+
+  const routeStops: RouteAtlasStop[] = [
+    startLoc,
+    primaryLoc,
+    companionLoc1,
+    companionLoc2,
+    celebrationLoc,
+  ]
+    .filter((loc, idx, arr) => arr.findIndex((x) => x.id === loc.id) === idx)
+    .map((loc) => ({ id: loc.id, name: loc.name, x: loc.coords.x, y: loc.coords.y }));
 
   const sightWords = buildSightWords(entry.title, emotion);
   const art = (idx: number) => ART_PLATES[(entry.bookNumber + idx) % ART_PLATES.length];
@@ -566,6 +671,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
       illustrationPrompt: `Golden watercolor illustrated overview map of Whiskerly Woods showing winding trails and cozy cottages.`,
       artAsset: "/art/bennie-clouds-banner.jpg",
       locationId: startLoc.id,
+      mapSvg: buildWhiskerlyRouteMapSvg(routeStops, startLoc.id, `Whiskerly Woods Atlas · ${entry.title}`),
     },
     {
       pageNumber: 21,
@@ -575,6 +681,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
       illustrationPrompt: `Illustrated watercolor map inset highlighting ${startLoc.name} (${startLoc.id}) with a dotted golden trail marker.`,
       artAsset: "/art/bennie-bedroom-search.jpg",
       locationId: startLoc.id,
+      mapSvg: buildWhiskerlyRouteMapSvg(routeStops, startLoc.id, `Stop 1: ${startLoc.id} · ${startLoc.name}`),
     },
     {
       pageNumber: 22,
@@ -586,6 +693,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
       illustrationPrompt: `Illustrated watercolor map inset highlighting ${primaryLoc.name} (${primaryLoc.id}) with tiny paw-print trail markers.`,
       artAsset: "/art/bennie-woodland-tree-friends.jpg",
       locationId: primaryLoc.id,
+      mapSvg: buildWhiskerlyRouteMapSvg(routeStops, primaryLoc.id, `Stop 2: ${primaryLoc.id} · ${primaryLoc.name}`),
     },
     {
       pageNumber: 23,
@@ -595,15 +703,21 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
       illustrationPrompt: `Illustrated watercolor map spread connecting ${companionLoc1.name}, ${companionLoc2.name}, and ${celebrationLoc.name}.`,
       artAsset: "/art/bennie-garden-friends.jpg",
       locationId: companionLoc1.id,
+      mapSvg: buildWhiskerlyRouteMapSvg(routeStops, companionLoc1.id, `Companion Stops: ${companionLoc1.id} & ${companionLoc2.id}`),
     },
     {
       pageNumber: 24,
       section: "Whiskerly Woods Atlas",
       heading: "Atlas Page 5 — Grown-Up Guide & Next Book Trail",
-      bodyText: `Route Summary: ${startLoc.id} → ${primaryLoc.id} → ${celebrationLoc.id} → ${startLoc.id}. Ask your child: "How did Bennie's blue bow help with ${emotion.emotion.toLowerCase()}?" Next adventure: Book ${String(Math.min(entry.bookNumber + 1, 250)).padStart(3, "0")} at Bennie the Cat Media Co.!`,
+      bodyText: `Route Summary: ${[...routeStops.map((s) => s.id), startLoc.id].join(" → ")}. Ask your child: "How did Bennie's blue bow help with ${emotion.emotion.toLowerCase()}?" Next adventure: Book ${String(Math.min(entry.bookNumber + 1, 250)).padStart(3, "0")} at Bennie the Cat Media Co.!`,
       illustrationPrompt: `Cozy watercolor back-of-atlas compass rose and Grown-Up reflection box with Bennie waving goodbye.`,
       artAsset: "/art/bennie-sparkle-bear-hug.jpg",
       locationId: celebrationLoc.id,
+      mapSvg: buildWhiskerlyRouteMapSvg(
+        routeStops,
+        celebrationLoc.id,
+        `Full Loop: ${[...routeStops.map((s) => s.id), startLoc.id].join(" → ")}`
+      ),
     },
   ];
 
@@ -660,6 +774,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
       primaryId: primaryLoc.id,
       celebrationId: celebrationLoc.id,
     },
+    routeStops,
     sightWords,
     pages,
     kdpMetadata,

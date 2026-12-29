@@ -9,6 +9,7 @@ import {
   KDP_PRINT_COMPATIBILITY_SPECS,
   STANDARD_BOOK_FORMAT_24P,
   type ApprovalTier,
+  type AutonomousBookPackage,
   type BookApprovalStatus,
   type OwnerApprovalTask,
 } from "@bennie/canon";
@@ -46,6 +47,10 @@ type StudioTab = "books" | "factory" | "format" | "agents" | "approvals" | "aoe"
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
+let sessionEnhancedBookDrafts: {
+  ownerToken: string;
+  drafts: Record<number, AutonomousBookPackage>;
+} | null = null;
 
 function mergeQueueWithDefaults(saved: OwnerApprovalTask[]): OwnerApprovalTask[] {
   const byId = new Map(saved.map((item) => [item.id, item]));
@@ -395,6 +400,20 @@ export function MasterStudio() {
   const [ownerSession, setOwnerSession] = useState<SupabaseOwnerSession | null>(() =>
     getStoredOwnerSession()
   );
+  const [enhancedBookDrafts, setEnhancedBookDrafts] = useState<
+    Record<number, AutonomousBookPackage>
+  >(() => {
+    const activeSession = getStoredOwnerSession();
+    if (
+      activeSession?.isOwnerRole &&
+      sessionEnhancedBookDrafts &&
+      sessionEnhancedBookDrafts.ownerToken === activeSession.accessToken
+    ) {
+      return { ...sessionEnhancedBookDrafts.drafts };
+    }
+    sessionEnhancedBookDrafts = null;
+    return {};
+  });
   const [showOwnerLogin, setShowOwnerLogin] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -441,7 +460,9 @@ export function MasterStudio() {
   const handleOwnerSignOut = () => {
     signOutSupabaseOwner();
     setOwnerSession(null);
-    setSyncNotice("Signed out of Supabase Owner session (local browser autosave still active).");
+    sessionEnhancedBookDrafts = null;
+    setEnhancedBookDrafts({});
+    setSyncNotice("Signed out of Supabase Owner session and cleared in-memory AI drafts.");
   };
 
   return (
@@ -805,7 +826,36 @@ export function MasterStudio() {
 
       {/* TAB 1B: AUTONOMOUS AI BOOK FACTORY */}
       {tab === "factory" && (
-        <AutonomousBookFactory onSubmitBookForProduction={queueBookForOwnerApproval} />
+        <AutonomousBookFactory
+          ownerAccessToken={ownerSession?.accessToken}
+          savedDrafts={enhancedBookDrafts}
+          onSaveDraft={(draftPkg) =>
+            setEnhancedBookDrafts((prev) => {
+              const next = { ...prev, [draftPkg.bookNumber]: draftPkg };
+              if (ownerSession?.isOwnerRole) {
+                sessionEnhancedBookDrafts = {
+                  ownerToken: ownerSession.accessToken,
+                  drafts: next,
+                };
+              }
+              return next;
+            })
+          }
+          onClearDraft={(bookNum) =>
+            setEnhancedBookDrafts((prev) => {
+              const next = { ...prev };
+              delete next[bookNum];
+              if (ownerSession?.isOwnerRole) {
+                sessionEnhancedBookDrafts = {
+                  ownerToken: ownerSession.accessToken,
+                  drafts: next,
+                };
+              }
+              return next;
+            })
+          }
+          onSubmitBookForProduction={queueBookForOwnerApproval}
+        />
       )}
 
       {/* TAB 2: 24-PAGE BOOK FORMAT */}
