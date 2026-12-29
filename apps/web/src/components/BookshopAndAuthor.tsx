@@ -101,9 +101,19 @@ export function BookshopAndAuthor({
   const handleNewsletterSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const res = await subscribeParentNewsletter(email, familyName);
+    const requestedRelease = alertBookTitle;
+    const source = requestedRelease
+      ? `launch-alert:${requestedRelease}`
+      : "bookshop-free-printable-club";
+    const res = await subscribeParentNewsletter(email, familyName, source);
     setSubmitting(false);
-    setNewsletterMsg({ ok: res.ok, text: res.message });
+    setNewsletterMsg({
+      ok: res.ok,
+      text:
+        res.ok && requestedRelease
+          ? `Got it! You're on the launch alert list for ${requestedRelease}.`
+          : res.message,
+    });
     if (res.ok) {
       setEmail("");
       setFamilyName("");
