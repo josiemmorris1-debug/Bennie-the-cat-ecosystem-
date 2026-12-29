@@ -118,8 +118,14 @@ def save_pdf(pages: list[Image.Image], out_path: Path):
     print(f"WROTE {out_path.name} ({len(rgb_pages)} pages, {out_path.stat().st_size // 1024} KB)")
 
 
-def load_canon_locations():
-    node_script = "import { ALL_LOCATIONS } from './packages/canon/src/index.ts'; console.log(JSON.stringify(ALL_LOCATIONS.map(l => ({ id: l.id, name: l.name, x: l.coords.x, y: l.coords.y }))));"
+def load_canon_data():
+    node_script = (
+        "import { ALL_LOCATIONS, BOOK_REGISTRY_250 } from './packages/canon/src/index.ts';"
+        "console.log(JSON.stringify({"
+        "locations: ALL_LOCATIONS.map(l => ({ id: l.id, name: l.name, x: l.coords.x, y: l.coords.y })),"
+        "v1Books: BOOK_REGISTRY_250.slice(0, 10).map(b => ({ num: String(b.bookNumber).padStart(3, '0'), title: b.title }))"
+        "}));"
+    )
     proc = subprocess.run(
         ["npx", "tsx", "-e", node_script],
         cwd=str(REPO_ROOT),
@@ -133,7 +139,9 @@ def load_canon_locations():
 def build_printable_activity_bundle():
     pages = []
     total = 8
-    canon_locations = load_canon_locations()
+    canon_data = load_canon_data()
+    canon_locations = canon_data["locations"]
+    v1_books = canon_data["v1Books"]
 
     # Page 1: Cover
     p, d, y = new_page("Printable Activity Bundle", "Bennie's Activity Bundle", "52-landmark story map, feelings chart, character cards, sight-word flashcards, passport & bookplate.", 1, total)
@@ -160,15 +168,17 @@ def build_printable_activity_bundle():
     mx0, my0, mx1, my1 = 72, y + 6, W - 72, y + 486
     d.rounded_rectangle([mx0, my0, mx1, my1], radius=20, fill=CREAM, outline=GOLD_BORDER, width=3)
     mw, mh = (mx1 - mx0 - 60), (my1 - my0 - 60)
-    # Plot all 52 fixed canon coordinates
+    # Plot all 52 fixed canon coordinates (World Atlas viewBox 0 0 1200 800)
     for idx, loc in enumerate(canon_locations, 1):
-        px = mx0 + 30 + int((loc["x"] / 100.0) * mw)
-        py = my0 + 30 + int((loc["y"] / 100.0) * mh)
+        px = mx0 + 30 + int((max(0, min(1200, loc["x"])) / 1200.0) * mw)
+        py = my0 + 30 + int((max(0, min(800, loc["y"])) / 800.0) * mh)
         is_key = loc["id"] in ("LOC-001", "LOC-004", "LOC-007", "LOC-016")
-        r = 12 if is_key else 8
+        r = 10 if is_key else 6
         d.ellipse([px - r, py - r, px + r, py + r], fill=TERRACOTTA if loc["id"] == "LOC-001" else (SKY if is_key else SAGE), outline=WHITE, width=2)
         if is_key:
-            d.text((px + 14, py - 9), f"{loc['id']} {loc['name'][:18]}", fill=ESPRESSO, font=FONT_SMALL)
+            lbl = f"{loc['id']} {loc['name'][:18]}"
+            lx = min(px + 13, mx1 - 210)
+            d.text((lx, py - 9), lbl, fill=ESPRESSO, font=FONT_SMALL)
     # Compact 3-column numbered legend of all 52 official canon landmarks
     d.text((72, my1 + 14), "Official 52-Location Canon Directory (LOC-001 to LOC-052):", fill=ESPRESSO, font=FONT_H3)
     tiny_font = load_font(12, bold=False)
@@ -270,27 +280,16 @@ def build_printable_activity_bundle():
     d.rounded_rectangle([72, y + 8, W - 72, y + 110], radius=18, fill=CREAM, outline=GOLD_BORDER, width=2)
     d.text((98, y + 26), "Explorer Name: ____________________________________________", fill=ESPRESSO, font=FONT_H3)
     d.text((98, y + 66), "Favorite Whiskerly Woods Spot: _______________________________", fill=COCOA, font=FONT_BODY)
-    v1_books = [
-        "001 · Bennie and the Lost Toy",
-        "002 · Bennie and the Surprise Party",
-        "003 · Bennie's Big Adventure",
-        "004 · Bennie Makes a New Friend",
-        "005 · Bennie and the Rainy Day",
-        "006 · Bennie's Garden Helper",
-        "007 · Bennie and the Quiet Forest",
-        "008 · Bennie's Sharing Picnic",
-        "009 · Bennie and the Starry Night",
-        "010 · Bennie's Kindness Parade",
-    ]
     py = y + 130
-    for i, btitle in enumerate(v1_books):
+    for i, book in enumerate(v1_books):
+        btitle = f"{book['num']} · {book['title']}"
         col = i % 2
         row = i // 2
         x0 = 72 + col * 490
         y0 = py + row * 150
         d.rounded_rectangle([x0, y0, x0 + 465, y0 + 132], radius=16, fill=WHITE, outline=SAGE, width=2)
-        d.text((x0 + 20, y0 + 18), btitle, fill=ESPRESSO, font=FONT_H3)
-        d.text((x0 + 20, y0 + 58), "Date Read: ________________", fill=COCOA, font=FONT_SMALL)
+        draw_wrapped(d, btitle, x0 + 20, y0 + 16, 26, FONT_H3, ESPRESSO, 28)
+        d.text((x0 + 20, y0 + 86), "Date Read: ________________", fill=COCOA, font=FONT_SMALL)
         d.ellipse([x0 + 365, y0 + 44, x0 + 440, y0 + 119], fill=CREAM, outline=GOLD_BORDER, width=3)
         d.text((x0 + 378, y0 + 72), "STAMP", fill=TERRACOTTA, font=FONT_SMALL)
     pages.append(p)
@@ -313,10 +312,10 @@ def build_printable_activity_bundle():
         bx0 = 72 + i * 326
         by0 = y + 544
         d.rounded_rectangle([bx0, by0, bx0 + 302, by0 + 330], radius=18, fill=CREAM, outline=bcol, width=4)
-        d.text((bx0 + 24, by0 + 24), btag.upper(), fill=bcol, font=FONT_BADGE)
-        d.text((bx0 + 24, by0 + 70), btitle, fill=ESPRESSO, font=FONT_H2)
-        draw_wrapped(d, bquote, bx0 + 24, by0 + 130, 22, FONT_BODY, COCOA, 28)
-        d.text((bx0 + 24, by0 + 275), "Bennie the Cat Media Co.", fill=bcol, font=FONT_SMALL)
+        d.text((bx0 + 22, by0 + 24), btag.upper(), fill=bcol, font=FONT_BADGE)
+        draw_wrapped(d, btitle, bx0 + 22, by0 + 68, 15, FONT_H3, ESPRESSO, 30)
+        draw_wrapped(d, bquote, bx0 + 22, by0 + 148, 20, FONT_BODY, COCOA, 28)
+        d.text((bx0 + 22, by0 + 275), "Bennie the Cat Media Co.", fill=bcol, font=FONT_SMALL)
     pages.append(p)
 
     # Page 8: Draw Your Own Adventure
