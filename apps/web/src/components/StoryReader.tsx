@@ -398,13 +398,6 @@ function getSectionTone(section: AutonomousBookPage["section"]): {
   }
 }
 
-function splitPhonicsFallback(word: string): string {
-  const chunks = word
-    .toLowerCase()
-    .match(/ch|sh|th|wh|ph|ck|ng|oy|oi|ay|ai|oo|ee|ea|ow|ou|ar|er|ir|or|ur|[a-z]/g);
-  return chunks ? chunks.join("-") : word.toLowerCase();
-}
-
 function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
   const knownByLower = new Map<string, { phonics: string; meaning: string; example?: string }>([
     ...BOOK_001_LOST_TOY.sightWords.map(
@@ -435,7 +428,7 @@ function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
     const known = knownByLower.get(lower);
     result.push({
       word: w,
-      phonics: known?.phonics ?? splitPhonicsFallback(lower),
+      phonics: known?.phonics ?? "",
       meaning: known?.meaning ?? `A key reading word from "${pkg.title}".`,
       example: known?.example ?? `Find "${w}" inside "${pkg.title}" and read it aloud!`,
     });
@@ -670,7 +663,11 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
           type="button"
           onClick={() => handleWordClick(match)}
           className="mx-0.5 inline-block rounded-md bg-amber-100/95 px-1.5 py-0.5 font-extrabold text-amber-950 underline decoration-amber-500 decoration-2 underline-offset-2 transition hover:bg-amber-200"
-          title={`Tap to hear "${match.word}" (${match.phonics})`}
+          title={
+            match.phonics
+              ? `Tap to hear "${match.word}" (${match.phonics})`
+              : `Tap to hear "${match.word}"`
+          }
         >
           {token}
         </button>
@@ -1240,9 +1237,11 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                     <Volume2 className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="mt-1 font-mono text-sm font-bold text-[#1e78c8]">
-                  {activeWord.phonics}
-                </div>
+                {activeWord.phonics && (
+                  <div className="mt-1 font-mono text-sm font-bold text-[#1e78c8]">
+                    {activeWord.phonics}
+                  </div>
+                )}
                 <p className="mt-2 text-sm text-[#4f4337]">{activeWord.meaning}</p>
                 <p className="mt-2 rounded-xl bg-[#fdf8ef] p-2.5 text-xs italic text-[#5c5042]">
                   &ldquo;{activeWord.example}&rdquo;
