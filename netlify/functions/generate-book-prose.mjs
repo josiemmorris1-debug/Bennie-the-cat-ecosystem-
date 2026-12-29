@@ -130,7 +130,11 @@ async function callGemini(userPrompt) {
     throw new Error(`Gemini API error (${resp.status})`);
   }
   const data = await resp.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const text = parts
+    .filter((part) => !part?.thought && typeof part?.text === "string")
+    .map((part) => part.text)
+    .join("");
   if (!text) throw new Error("Empty Gemini response");
   try {
     return { provider: "gemini", model, parsed: JSON.parse(text) };
