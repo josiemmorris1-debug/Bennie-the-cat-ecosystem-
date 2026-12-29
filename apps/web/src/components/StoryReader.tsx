@@ -398,6 +398,13 @@ function getSectionTone(section: AutonomousBookPage["section"]): {
   }
 }
 
+function splitPhonicsFallback(word: string): string {
+  const chunks = word
+    .toLowerCase()
+    .match(/ch|sh|th|wh|ph|ck|ng|oy|oi|ay|ai|oo|ee|ea|ow|ou|ar|er|ir|or|ur|[a-z]/g);
+  return chunks ? chunks.join("-") : word.toLowerCase();
+}
+
 function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
   const knownByLower = new Map<string, { phonics: string; meaning: string; example?: string }>([
     ...BOOK_001_LOST_TOY.sightWords.map(
@@ -407,6 +414,7 @@ function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
       (sw) => [sw.word.toLowerCase(), { phonics: sw.phonics, meaning: sw.meaning, example: sw.example }] as const
     ),
     ["bennie", { phonics: "b-en-nie", meaning: "Our kind tuxedo cat hero with her sparkly blue bow." }],
+    ["toy", { phonics: "t-oy", meaning: "A favorite plaything like Bennie's cuddly little bear." }],
     ["bow", { phonics: "b-ow", meaning: "Bennie's centered sparkly blue bow that shows her feelings." }],
     ["calm", { phonics: "c-alm", meaning: "Peaceful, gentle, and steady inside." }],
     ["kind", { phonics: "k-ind", meaning: "Caring and helpful toward yourself and friends." }],
@@ -427,7 +435,7 @@ function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
     const known = knownByLower.get(lower);
     result.push({
       word: w,
-      phonics: known?.phonics ?? lower.split("").join("-"),
+      phonics: known?.phonics ?? splitPhonicsFallback(lower),
       meaning: known?.meaning ?? `A key reading word from "${pkg.title}".`,
       example: known?.example ?? `Find "${w}" inside "${pkg.title}" and read it aloud!`,
     });
