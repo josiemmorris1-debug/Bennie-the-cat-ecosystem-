@@ -208,13 +208,19 @@ def main():
     images = [render_page(pkg, p, public_dir) for p in pkg["pages"]]
     if not images:
         raise RuntimeError("No pages to render")
+    if os.environ.get("BENNIE_DIGITAL_EDITION") == "1":
+        images = [im.resize((960, 960), Image.Resampling.LANCZOS) for im in images]
+        save_dpi = 113.0
+    else:
+        save_dpi = float(DPI)
     os.makedirs(os.path.dirname(os.path.abspath(out_pdf)), exist_ok=True)
     images[0].save(
         out_pdf,
         "PDF",
-        resolution=float(DPI),
+        resolution=save_dpi,
         save_all=True,
         append_images=images[1:],
+        quality=78,
     )
     print(f"RENDERED_PDF={out_pdf} PAGES={len(images)}")
 
