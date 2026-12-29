@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Render a print-ready 24-page Amazon KDP interior PDF (8.5 x 8.5 in No Bleed at 150 DPI,
-with golden watercolor storybook styling, embedded Canva artwork, and auto-generated
-Whiskerly Woods Route Atlas trail maps on Pages 20-24) from a JSON package produced by
-@bennie/canon's generateAutonomousBookPackage().
+Render a print-ready 24-page Amazon KDP interior PDF (8.25 x 11.25 in Portrait, No Bleed
+at 150 DPI, per APR-007, with golden watercolor storybook styling, embedded Canva artwork,
+and auto-generated Whiskerly Woods Route Atlas trail maps on Pages 20-24) from a JSON
+package produced by @bennie/canon's generateAutonomousBookPackage().
 """
 import json
 import os
@@ -12,8 +12,8 @@ import textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 DPI = 150
-PAGE_W = int(8.5 * DPI)  # 1275 px
-PAGE_H = int(8.5 * DPI)  # 1275 px
+PAGE_W = int(8.25 * DPI)  # 1237 px
+PAGE_H = int(11.25 * DPI)  # 1687 px
 
 
 def load_font(size: int, bold: bool = False):
@@ -145,9 +145,14 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
         font=header_font,
     )
 
-    art_box = (margin + 32, margin + 68, PAGE_W - margin - 32, margin + 740)
-    art_w = art_box[2] - art_box[0]
-    art_h = art_box[3] - art_box[1]
+    # Keep the art crop box at the same width:height ratio the illustrations were
+    # composed for (1103:672 on the original 8.5x8.5 canvas), so existing artwork
+    # with text baked near its edges isn't cropped more aggressively on the taller page.
+    interior_top = margin + 68
+    interior_bottom = PAGE_H - margin - 28
+    art_w = PAGE_W - 2 * margin - 64
+    art_h = int(art_w * 672 / 1103)
+    art_box = (margin + 32, interior_top, margin + 32 + art_w, interior_top + art_h)
 
     if page.get("section") == "Whiskerly Woods Atlas":
         draw_atlas_map(canvas, art_box, pkg, page)
@@ -173,7 +178,7 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
 
     draw.rectangle(art_box, outline=(227, 203, 160), width=4)
 
-    text_box = (margin + 32, margin + 766, PAGE_W - margin - 32, PAGE_H - margin - 28)
+    text_box = (margin + 32, art_box[3] + 26, PAGE_W - margin - 32, interior_bottom)
     draw.rounded_rectangle(
         text_box,
         radius=20,
@@ -209,7 +214,9 @@ def main():
     if not images:
         raise RuntimeError("No pages to render")
     if os.environ.get("BENNIE_DIGITAL_EDITION") == "1":
-        images = [im.resize((960, 960), Image.Resampling.LANCZOS) for im in images]
+        target_w = 960
+        target_h = int(target_w * PAGE_H / PAGE_W)
+        images = [im.resize((target_w, target_h), Image.Resampling.LANCZOS) for im in images]
         save_dpi = 113.0
     else:
         save_dpi = float(DPI)

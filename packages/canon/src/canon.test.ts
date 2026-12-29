@@ -296,6 +296,17 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
     expect(book1MainText).toContain("lost toy");
     expect(book1MainText).toContain("little bear");
 
+    // APR-001: gold pendant necklace must appear across all 6 main-story spreads.
+    const book1MainPages = book1.pages.filter((p) => p.section === "Main Story");
+    expect(book1MainPages).toHaveLength(6);
+    for (const page of book1MainPages) {
+      expect(`${page.bodyText} ${page.illustrationPrompt}`.toLowerCase()).toContain("gold pendant");
+    }
+    expect(book1.qaReport.checks.find((c) => c.id === "protected-gold-pendant")?.passed).toBe(true);
+
+    // APR-007: locked KDP trim is 8.25 x 11.25 in Portrait, not the old 8.5 x 8.5 square.
+    expect(book1.kdpMetadata.trimSize).toContain("8.25 × 11.25 in Portrait");
+
     const brokenPages = book1.pages.map((p, i) =>
       i === 5 ? { ...p, bodyText: "Bennie saw a bright red barn." } : p
     );

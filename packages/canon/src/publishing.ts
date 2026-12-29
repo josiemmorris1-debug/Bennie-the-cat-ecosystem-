@@ -361,7 +361,7 @@ export const INITIAL_OWNER_APPROVAL_QUEUE: OwnerApprovalTask[] = [
     category: "Publishing & IP",
     summary:
       "Amazon KDP caps custom paperback width at 8.5 inches and requires Premium Color for 24-page books. Confirm portrait 8.25×11.25 for KDP or separate landscape editions via Lulu Direct before formatting all 250 books.",
-    status: "pending",
+    status: "approved",
     options: [
       "8.25×11.25 Portrait (Unified KDP + Lulu Direct)",
       "Dual Trim: 8.25×11.25 Portrait (KDP) + 11.25×8.25 Landscape (Lulu Direct)",

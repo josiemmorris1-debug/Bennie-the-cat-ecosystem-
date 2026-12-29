@@ -290,6 +290,7 @@ export function validateAutonomousBookPackage(
     countSection("Whiskerly Woods Atlas") === 5;
 
   const hasBlueBow = /blue bow/i.test(fullText);
+  const hasGoldPendant = /gold pendant/i.test(fullText);
   const noRedViolation = !/\b(bright red|crimson|scarlet|blood red)\b/i.test(fullText);
   const allLocationsValid = pkg.pages.every((p) => Boolean(PIPELINE_LOCATION_BY_ID[p.locationId]));
   const validSiblingNames = new Set(BENNIE_SIBLINGS.map((s) => s.name));
@@ -343,6 +344,14 @@ export function validateAutonomousBookPackage(
       detail: `Features Bennie's Magical Blue Bow expression (${pkg.emotion.blueBowExpression}).`,
     },
     {
+      id: "protected-gold-pendant",
+      label: "Protected Gold Pendant Continuity",
+      passed: hasGoldPendant,
+      detail: hasGoldPendant
+        ? "Bennie's gold pendant necklace appears in the book text, consistent with her Protected Character Identity."
+        : "Bennie's gold pendant necklace is missing from the book text — revise before publishing.",
+    },
+    {
       id: "no-red-rule",
       label: "Books Bible No-Red Palette Rule",
       passed: noRedViolation,
@@ -366,7 +375,7 @@ export function validateAutonomousBookPackage(
       id: "kdp-metadata-ready",
       label: "Amazon KDP Metadata & No-Bleed Spec",
       passed: kdpReady,
-      detail: `${pkg.kdpMetadata.keywords.length} KDP keywords, ${pkg.kdpMetadata.categories.length} BISAC categories, and 8.5×8.5 in No-Bleed spec ready.`,
+      detail: `${pkg.kdpMetadata.keywords.length} KDP keywords, ${pkg.kdpMetadata.categories.length} BISAC categories, and ${pkg.kdpMetadata.trimSize} spec ready.`,
     },
   ];
 
@@ -428,8 +437,8 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
           pageNumber: 3,
           section: "Main Story",
           heading: "The Missing Favorite Toy",
-          bodyText: `Morning sunlight poured into ${startLoc.name}, but Bennie gasped — her favorite toy (her cozy little bear and rolling ball) was missing! She peeked under her patchwork quilt and beside the window seat, searching for the lost toy.`,
-          illustrationPrompt: `Warm golden watercolor illustration of Bennie the black tuxedo cat searching her cozy cottage bedroom at ${startLoc.name}, sparkly sky-blue bow centered on her head.`,
+          bodyText: `Morning sunlight poured into ${startLoc.name}, catching the gold pendant at Bennie's neck, but she gasped — her favorite toy (her cozy little bear and rolling ball) was missing! She peeked under her patchwork quilt and beside the window seat, searching for the lost toy.`,
+          illustrationPrompt: `Warm golden watercolor illustration of Bennie the black tuxedo cat searching her cozy cottage bedroom at ${startLoc.name}, sparkly sky-blue bow centered on her head and gold pendant at her neck.`,
           artAsset: "/art/bennie-bedroom-search.jpg",
           locationId: startLoc.id,
         },
@@ -437,8 +446,8 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
           pageNumber: 4,
           section: "Main Story",
           heading: "Big Feelings and a Glowing Blue Bow",
-          bodyText: `When Bennie could not find the lost toy, a big wave of ${emotion.emotion.toLowerCase()} rose inside her chest. Her sparkly blue bow showed a ${emotion.blueBowExpression.toLowerCase()}. "${sibling1.name}, my toy is lost!" Bennie whispered softly.`,
-          illustrationPrompt: `Expressive golden watercolor of Bennie touching her sparkly blue bow while ${sibling1.name} listens kindly beside the cottage door.`,
+          bodyText: `When Bennie could not find the lost toy, a big wave of ${emotion.emotion.toLowerCase()} rose inside her chest. Her sparkly blue bow showed a ${emotion.blueBowExpression.toLowerCase()}. "${sibling1.name}, my toy is lost!" Bennie whispered softly, one paw resting on her gold pendant.`,
+          illustrationPrompt: `Expressive golden watercolor of Bennie touching her sparkly blue bow and gold pendant while ${sibling1.name} listens kindly beside the cottage door.`,
           artAsset: "/art/bennie-big-feelings.jpg",
           locationId: startLoc.id,
         },
@@ -446,8 +455,8 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
           pageNumber: 5,
           section: "Main Story",
           heading: "A Calm Breath Before Searching",
-          bodyText: `${sibling1.name} and ${friend1.name} knelt beside Bennie on the sunny porch. Together they practiced a gentle 4-4-4 breath: breathe in for 4, hold for 4, breathe out for 4. ${emotion.copingStrategy} "Now let's retrace your steps to find the lost toy!"`,
-          illustrationPrompt: `Peaceful watercolor porch scene with Bennie, ${sibling1.name}, and ${friend1.name} taking a calm breath surrounded by dappled golden light.`,
+          bodyText: `${sibling1.name} and ${friend1.name} knelt beside Bennie on the sunny porch. Together they practiced a gentle 4-4-4 breath: breathe in for 4, hold for 4, breathe out for 4. ${emotion.copingStrategy} Bennie's gold pendant rose and fell gently with each calming breath. "Now let's retrace your steps to find the lost toy!"`,
+          illustrationPrompt: `Peaceful watercolor porch scene with Bennie, ${sibling1.name}, and ${friend1.name} taking a calm breath surrounded by dappled golden light, Bennie's gold pendant resting softly over her chest.`,
           artAsset: "/art/bennie-hello-friend.jpg",
           locationId: startLoc.id,
         },
@@ -455,8 +464,8 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
           pageNumber: 6,
           section: "Main Story",
           heading: `Clues Along ${primaryLoc.name}`,
-          bodyText: `Following soft paw prints toward ${primaryLoc.name}, Bennie spotted ${friend2.name} waving near the ferns while tiny ${worldCreature.name.toLowerCase()} twinkled overhead. "I saw a little bear tumbling near the mossy tree roots!" cheered ${friend2.name}.`,
-          illustrationPrompt: `Golden watercolor woodland trail at ${primaryLoc.name} with Bennie, ${friend1.name}, and ${friend2.name} following clues as ${worldCreature.name} glow softly.`,
+          bodyText: `Following soft paw prints toward ${primaryLoc.name}, Bennie spotted ${friend2.name} waving near the ferns while tiny ${worldCreature.name.toLowerCase()} twinkled overhead. "I saw a little bear tumbling near the mossy tree roots!" cheered ${friend2.name}, and Bennie's gold pendant glimmered as she hurried closer.`,
+          illustrationPrompt: `Golden watercolor woodland trail at ${primaryLoc.name} with Bennie, ${friend1.name}, and ${friend2.name} following clues as ${worldCreature.name} glow softly and Bennie's gold pendant catches the dappled light.`,
           artAsset: "/art/bennie-woodland-tree-friends.jpg",
           locationId: primaryLoc.id,
         },
@@ -464,8 +473,8 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
           pageNumber: 7,
           section: "Main Story",
           heading: "Found at Last!",
-          bodyText: `Right beside the sunlit clover at ${celebrationLoc.name}, Bennie spotted her lost toy peeking out safely from a cozy leaf pile! She scooped her little bear into a joyful hug as her sparkly blue bow shone bright sky-blue.`,
-          illustrationPrompt: `Joyful watercolor spread of Bennie hugging her recovered little bear toy at ${celebrationLoc.name} while ${friend1.name} and ${friend2.name} celebrate.`,
+          bodyText: `Right beside the sunlit clover at ${celebrationLoc.name}, Bennie spotted her lost toy peeking out safely from a cozy leaf pile! She scooped her little bear into a joyful hug as her sparkly blue bow shone bright sky-blue and her gold pendant sparkled with happiness.`,
+          illustrationPrompt: `Joyful watercolor spread of Bennie hugging her recovered little bear toy at ${celebrationLoc.name} while ${friend1.name} and ${friend2.name} celebrate, her gold pendant and bow both glowing with joy.`,
           artAsset: "/art/bennie-sparkle-bear-hug.jpg",
           locationId: celebrationLoc.id,
         },
@@ -473,8 +482,8 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
           pageNumber: 8,
           section: "Main Story",
           heading: "Home Safe With a Grateful Heart",
-          bodyText: `Walking home to ${startLoc.name} with her found toy tucked close, Bennie thanked ${sibling1.name}, ${friend1.name}, and ${friend2.name}. She smiled and said her affirmation out loud: "${emotion.affirmation}"`,
-          illustrationPrompt: `Golden-hour watercolor walk back to ${startLoc.name} with Bennie holding her recovered toy and smiling warmly with her friends.`,
+          bodyText: `Walking home to ${startLoc.name} with her found toy tucked close, Bennie thanked ${sibling1.name}, ${friend1.name}, and ${friend2.name}. Her gold pendant caught the golden-hour light as she smiled and said her affirmation out loud: "${emotion.affirmation}"`,
+          illustrationPrompt: `Golden-hour watercolor walk back to ${startLoc.name} with Bennie holding her recovered toy and smiling warmly with her friends, her gold pendant glinting in the light.`,
           artAsset: "/art/bennie-meadow-rainbow.jpg",
           locationId: startLoc.id,
         },
@@ -732,7 +741,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
     publisher: "Bennie the Cat Media Co.",
     ageRange: "4–8 years",
     gradeRange: "Preschool – Grade 3",
-    trimSize: "8.5 × 8.5 in (Premium Color, No Bleed — 0.55 in safe margins)",
+    trimSize: "8.25 × 11.25 in Portrait (Premium Color, No Bleed — 0.75 in safe margins)",
     interiorType: "Premium Color Interior with White Paper",
     pageCount: 24,
     paperbackPriceUsd: 12.99,
