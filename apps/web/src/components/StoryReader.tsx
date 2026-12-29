@@ -3,7 +3,6 @@ import {
   BOOK_REGISTRY_250,
   BOOK_VOLUMES,
   LOCATION_BY_ID,
-  STORIES,
   generateAutonomousBookPackage,
   type AutonomousBookPackage,
   type AutonomousBookPage,
@@ -319,19 +318,17 @@ const BOOK_COVER_PLATES = [
 
 const STORY_ID_TO_BOOK_NUMBER: Record<string, number> = {
   "book-001-lost-toy": 1,
-  "book-002-surprise-party": 2,
-  ...Object.fromEntries(STORIES.map((s) => [s.id, s.bookNumber])),
+  "book-002-surprise-party": 3,
 };
 
 const BOOK_NUMBER_TO_ATLAS_STORY_ID: Record<number, string> = {
   1: BOOK_001_LOST_TOY.id,
-  2: BOOK_002_SURPRISE_PARTY.id,
-  ...Object.fromEntries(STORIES.map((s) => [s.bookNumber, s.id])),
+  3: BOOK_002_SURPRISE_PARTY.id,
 };
 
 function getBookCoverArt(bookNumber: number): string {
   if (bookNumber === 1) return "/art/bennie-lost-toy-cover.jpg";
-  if (bookNumber === 2) return "/art/bennie-surprise-party.jpg";
+  if (bookNumber === 3) return "/art/bennie-surprise-party.jpg";
   return BOOK_COVER_PLATES[(bookNumber - 1) % BOOK_COVER_PLATES.length];
 }
 
@@ -486,7 +483,7 @@ function pageNumberToSpreadIdx(pageNum: number): number {
 
 interface StoryReaderProps {
   initialStoryId?: string | null;
-  onShowOnAtlas: (storyId: string) => void;
+  onShowOnAtlas: (storyId?: string) => void;
 }
 
 export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReaderProps) {
@@ -656,8 +653,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
     return BOOK_REGISTRY_250.filter((b) => b.volumeNumber === shelfFilter);
   }, [shelfFilter, shelfSearch]);
 
-  const atlasStoryId =
-    BOOK_NUMBER_TO_ATLAS_STORY_ID[selectedBookNum] ?? BOOK_001_LOST_TOY.id;
+  const atlasStoryId = BOOK_NUMBER_TO_ATLAS_STORY_ID[selectedBookNum];
 
   const renderBookPageCard = (page: AutonomousBookPage, side: "solo" | "left" | "right") => {
     const tone = getSectionTone(page.section);

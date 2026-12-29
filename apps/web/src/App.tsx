@@ -204,7 +204,10 @@ export function App() {
                     />
                     <StoryReader
                       initialStoryId={focusedStoryId}
-                      onShowOnAtlas={(storyId) => handleNavigate("atlas", storyId)}
+                      onShowOnAtlas={(storyId) => {
+                        setFocusedStoryId(storyId ?? null);
+                        handleNavigate("atlas", storyId);
+                      }}
                     />
                   </>
                 ) : (
