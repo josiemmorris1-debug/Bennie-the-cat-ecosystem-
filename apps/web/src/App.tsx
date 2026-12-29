@@ -73,6 +73,10 @@ export function App() {
     if (tab === "printables") {
       setFocusedPrintableKind(printableKind ?? "story-map");
     }
+    if (tab === "play") {
+      handleOpenPlayground("feelings");
+      return;
+    }
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -96,7 +100,13 @@ export function App() {
         onOpenStickers={() => handleOpenPlayground("stickers")}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <main
+        className={
+          activeTab === "home" && !showPurchaseSuccess
+            ? "w-full flex-1"
+            : "page-fade mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8"
+        }
+      >
         {showPurchaseSuccess ? (
           <PurchaseSuccess
             sessionId={purchaseSessionId}
@@ -250,29 +260,45 @@ export function App() {
         )}
       </main>
 
-      <footer className="no-print mt-12 border-t border-[#e2c99e] bg-[#fff9ec]/90">
-        <div className="watercolor-rainbow-bar h-1 w-full" />
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs font-semibold text-[#6c4f37] sm:px-6 lg:px-8">
+      <footer className="no-print border-t border-[#f0e2c6] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs font-semibold text-[#5c4330] sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
-            <span className="font-display text-sm font-bold text-[#3d2817]">
+            <span className="font-display text-sm font-bold text-[#2d1e12]">
               Bennie the Cat Media Co.
             </span>
             <span>·</span>
             <span>Created by Josie M. Morris</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              onClick={() => handleNavigate("stories", "book-001-lost-toy")}
+              className="hover:text-[#1e78c8]"
+            >
+              Read-Along
+            </button>
+            <button
+              onClick={() => handleNavigate("play")}
+              className="hover:text-[#1e78c8]"
+            >
+              Play &amp; Feelings
+            </button>
+            <button
+              onClick={() => handleNavigate("printables")}
+              className="hover:text-[#1e78c8]"
+            >
+              Free Printables
+            </button>
             <button
               onClick={() => handleNavigate("shop")}
-              className="underline decoration-[#c85628]/50 underline-offset-2 hover:text-[#3d2817]"
+              className="font-bold text-[#f26a2e] hover:underline"
             >
-              Bookshop &amp; About Josie
+              Bookshop
             </button>
-            <span>·</span>
             <button
               onClick={() => handleNavigate("studio")}
-              className="underline decoration-[#2f5b4e]/50 underline-offset-2 hover:text-[#3d2817]"
+              className="text-[#7c5a3c] hover:text-[#2d1e12]"
             >
-              Grown-Ups / Master Studio
+              Grown-Ups
             </button>
           </div>
         </div>

@@ -328,12 +328,15 @@ export async function upsertLiveApproval(
 
 export async function subscribeParentNewsletter(
   email: string,
-  familyName?: string
+  familyName?: string,
+  source = "bookshop-free-printable-club"
 ): Promise<{ ok: boolean; savedToSupabase: boolean; message: string }> {
   const cleanEmail = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
     return { ok: false, savedToSupabase: false, message: "Please enter a valid email address." };
   }
+
+  const cleanSource = source.trim().slice(0, 120) || "bookshop-free-printable-club";
 
   const root = baseUrl();
   if (root && SUPABASE_PUBLISHABLE_KEY) {
@@ -349,7 +352,7 @@ export async function subscribeParentNewsletter(
         body: JSON.stringify({
           email: cleanEmail,
           family_name: familyName?.trim() || null,
-          source: "bookshop-free-printable-club",
+          source: cleanSource,
           status: "pending_confirmation",
         }),
       });

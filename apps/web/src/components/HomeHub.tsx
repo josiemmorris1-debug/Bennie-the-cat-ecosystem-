@@ -1,19 +1,12 @@
 import {
-  ALL_LOCATIONS,
-  BENNIE_EMOTIONS_25,
-  BOOK_REGISTRY_250,
-  CHARACTERS,
-  STORIES,
-} from "@bennie/canon";
-import {
   ArrowRight,
   BookOpen,
   Compass,
-  Crown,
   Heart,
   Library,
   Music,
   Printer,
+  ShoppingBag,
   Sparkles,
 } from "lucide-react";
 import type { AppTab } from "./Navbar";
@@ -24,374 +17,367 @@ interface HomeHubProps {
 }
 
 export function HomeHub({ onNavigate }: HomeHubProps) {
-  const pillars = [
+  const storybookPages = [
     {
+      step: "Page 1",
+      src: "/art/bennie-lost-toy-cover.jpg",
+      title: "Book 001 Cover",
+      caption: "When what's lost leads to what matters — by Josie M. Morris",
+      cta: "Open Book 001",
+      tab: "stories" as const,
+      storyId: "book-001-lost-toy",
+    },
+    {
+      step: "Page 2",
+      src: "/art/bennie-hello-friend.jpg",
+      title: "Hello, Friend! I'm Bennie",
+      caption: "With my bow on tight and my heart intact — learn how feelings grow.",
+      cta: "Read Along",
+      tab: "stories" as const,
+      storyId: "book-001-lost-toy",
+    },
+    {
+      step: "Page 3",
+      src: "/art/bennie-bedroom-search.jpg",
+      title: "Searching High & Low",
+      caption: "Bennie peeks under pillows and sheets searching for Sparkle Bear.",
+      cta: "Follow the Search",
+      tab: "stories" as const,
+      storyId: "book-001-lost-toy",
+    },
+    {
+      step: "Page 4",
+      src: "/art/bennie-big-feelings.jpg",
+      title: "Big Feelings & Gentle Breath",
+      caption: "When Bennie's bow droops, kind friends help her breathe and try again.",
+      cta: "Try Calm Breathing",
       tab: "play" as const,
-      title: "Kids Interactive Playground",
-      description:
-        "Blue Bow Feelings Check-In, animated Calm Breathing Bubble, Watercolor Coloring Pad, Siblings Memory Match, and Sticker Book.",
+    },
+    {
+      step: "Page 5",
+      src: "/art/bennie-woodland-tree-friends.jpg",
+      title: "Friends Under the Big Tree",
+      caption: "Bennie, Sparkle Bear, Hazel the Rabbit, and Ollie share calm hope.",
+      cta: "Meet the Friends",
+      tab: "bible" as const,
+    },
+    {
+      step: "Page 6",
+      src: "/art/bennie-rainbow-crayons.jpg",
+      title: "This Book Belongs To:",
+      caption: "Print your own watercolor bookplate and color your name in every shade.",
+      cta: "Print Bookplate",
+      tab: "printables" as const,
+      printableKind: "bookplate" as const,
+    },
+  ];
+
+  const rooms = [
+    {
+      num: "01",
+      tab: "stories" as const,
+      title: "Read-Along Storybooks",
+      description: "Read aloud with Bennie, tap glowing sight words, and play a story quiz.",
+      action: "Start Reading",
+      badgeColor: "bg-[#ffefe6] text-[#d9531e]",
+      icon: BookOpen,
+      art: "/art/bennie-surprise-party.jpg",
+      artAlt: "Bennie and the Surprise Party watercolor illustration",
+    },
+    {
+      num: "02",
+      tab: "play" as const,
+      title: "Play & Feelings",
+      description: "Blue Bow check-in, calm breathing bubble, coloring pad, and memory match.",
+      action: "Start Playing",
+      badgeColor: "bg-[#e7f4ff] text-[#1e78c8]",
       icon: Heart,
       art: "/art/bennie-rainbow-mural.jpg",
       artAlt: "Bennie painting a cheerful watercolor rainbow",
-      pillClass: "bg-[#eaf6fd] text-[#1e608a] border-[#b5daf0]",
-      cta: "Open Playground",
     },
     {
+      num: "03",
       tab: "atlas" as const,
-      title: "Whiskerly Woods World Atlas",
-      description:
-        "Explore all 52 fixed locations (LOC-001–LOC-052) and trace every story's route across the permanent Whiskerly Woods map.",
+      title: "Whiskerly Woods Atlas",
+      description: "Click through all 52 woodland landmarks and trace Bennie's story routes.",
+      action: "Open Map",
+      badgeColor: "bg-[#e9f8ee] text-[#287d43]",
       icon: Compass,
-      art: "/art/bennie-clouds-banner.jpg",
-      artAlt: "Bennie the Cat floating on watercolor clouds with woodland birds",
-      pillClass: "bg-[#e3f1ea] text-[#335e4a] border-[#b7d6c6]",
-      cta: "Open World Atlas",
+      art: "/art/bennie-woodland-tree-friends.jpg",
+      artAlt: "Bennie and woodland friends under a sunlit tree",
     },
     {
-      tab: "stories" as const,
-      title: "Read-Along Storybooks",
-      description:
-        "Read aloud with Bennie, tap glowing sight words for phonics help, and finish each adventure with a Story Trail Quiz.",
-      icon: BookOpen,
-      art: "/art/bennie-surprise-party.jpg",
-      artAlt: "Bennie and the Surprise Party watercolor illustration with woodland friends",
-      pillClass: "bg-[#fdebe0] text-[#9b441d] border-[#ecc3a8]",
-      cta: "Start Reading",
-    },
-    {
+      num: "04",
       tab: "phonics" as const,
-      title: "Phonics & Word Builder",
-      description:
-        "Snap phonics sound tiles together to spell Whiskerly Woods words and practice the interactive Sight-Word Sound Wall.",
+      title: "Phonics & Sight Words",
+      description: "Tap bright sound tiles, blend early-reader words, and earn reading stars.",
+      action: "Play Phonics",
+      badgeColor: "bg-[#fff6cc] text-[#9b6000]",
       icon: Sparkles,
-      art: "/art/bennie-garden-friends.jpg",
-      artAlt: "Bennie and friends searching the sunny garden for Sparkle Bear",
-      pillClass: "bg-[#fdf3cf] text-[#805514] border-[#ead38b]",
-      cta: "Play Phonics",
+      art: "/art/bennie-hello-friend.jpg",
+      artAlt: "Bennie greeting early readers",
     },
     {
+      num: "05",
       tab: "sing" as const,
-      title: "Sing With Bennie (Music House)",
-      description:
-        "Visit LOC-016 Music House with Maestro Melody for glowing sing-along songs, rhythm pads, and joyful campfire celebrations.",
+      title: "Sing With Bennie",
+      description: "Play gentle nursery rhymes and tap rhythm pads inside Bennie's Music House.",
+      action: "Play Music",
+      badgeColor: "bg-[#f3ebff] text-[#6d3fc0]",
       icon: Music,
-      art: "/art/bennie-campfire-party.jpg",
-      artAlt: "Bennie the Cat at a whimsical lantern-lit campfire party with star cupcakes, puppets, bear, and friends",
-      pillClass: "bg-[#e4f3fc] text-[#1e608a] border-[#b5daf0]",
-      cta: "Visit Music House",
+      art: "/art/bennie-meadow-rainbow.jpg",
+      artAlt: "Bennie smiling beneath a watercolor rainbow",
     },
     {
+      num: "06",
       tab: "bible" as const,
-      title: "World Bible & Emotional Learning",
-      description:
-        "Explore Bennie's protected identity, the Magical Blue Bow, all 25 emotional experiences, 37 characters, and 52 locations.",
+      title: "World Bible & Friends",
+      description: "Meet Bennie's 4 siblings, 18 animal friends, and the Magical Blue Bow.",
+      action: "Meet Everyone",
+      badgeColor: "bg-[#e7f4ff] text-[#1e78c8]",
       icon: Library,
-      art: "/art/bennie-morning-joy.jpg",
-      artAlt: "Bennie waking up with a sparkle and grin in her cozy bedroom",
-      pillClass: "bg-[#f3e9f9] text-[#5e387a] border-[#d8c1e8]",
-      cta: "Open World Bible",
+      art: "/art/bennie-big-feelings.jpg",
+      artAlt: "Bennie and friends talking about feelings",
     },
     {
-      tab: "shop" as const,
-      title: "Bennie Bookshop & About Josie",
-      description:
-        "Browse Volume 1 (Books 001–010), read Book 001 right here, preview Personalized Bennie Books, and meet author Josie M. Morris.",
-      icon: Crown,
-      art: "/art/bennie-lost-toy-cover.jpg",
-      artAlt: "Bennie and the Lost Toy official watercolor book cover by Josie M. Morris",
-      pillClass: "bg-[#e8f0ec] text-[#2f5b4e] border-[#b7cfc5]",
-      cta: "Visit Bookshop",
-    },
-    {
+      num: "07",
       tab: "printables" as const,
-      title: "Printables & Coloring Studio",
-      description:
-        "Print back-of-book Story Geography maps, cut-out sight-word flashcards, and Young Reader Passports for home or classroom.",
+      title: "Free Printables Studio",
+      description: "Print story maps, sight-word flashcards, coloring pages, and bookplates.",
+      action: "Open Printables",
+      badgeColor: "bg-[#e9f8ee] text-[#287d43]",
       icon: Printer,
       art: "/art/bennie-rainbow-crayons.jpg",
-      artAlt: "This Book Belongs To watercolor page with Bennie, Sparkle Bear, and crayons",
-      pillClass: "bg-[#fce8e4] text-[#94382c] border-[#ecc0b7]",
-      cta: "Open Printables",
+      artAlt: "Watercolor rainbow bookplate and crayons",
+    },
+    {
+      num: "08",
+      tab: "shop" as const,
+      title: "Bookshop & Digital Packs",
+      description: "Shop instant-download activity bundles, storybooks, and parent club extras.",
+      action: "Visit Bookshop",
+      badgeColor: "bg-[#ffefe6] text-[#d9531e]",
+      icon: ShoppingBag,
+      art: "/art/bennie-lost-toy-cover.jpg",
+      artAlt: "Bennie and the Lost Toy cover",
     },
   ];
 
   return (
-    <div className="space-y-9">
-      {/* Hand-Painted Watercolor Storybook Hero */}
-      <section className="storybook-card relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-[#fff5d6] via-[#fffaf0] to-[#eaf4ec] p-6 sm:p-9 lg:p-10">
-        <div className="watercolor-rainbow-bar absolute inset-x-0 top-0 h-2" />
+    <div className="page-fade">
+      {/* HERO — Bright sunlit golden-sky watercolor welcome */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#fff5c8] via-[#fffdf4] to-[#ffffff]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-[#bde5ff]/35 blur-3xl"
+        />
 
-        <div className="grid items-center gap-8 lg:grid-cols-12">
-          {/* Left Storybook Copy */}
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#d9ba85] bg-[#fff9ec] px-3.5 py-1 text-xs font-extrabold tracking-wide text-[#8c4b23] shadow-2xs">
-              <Sparkles className="h-3.5 w-3.5 text-[#3f9cd8]" />
-              BENNIE THE CAT · BY JOSIE M. MORRIS
-            </div>
-
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.12] tracking-tight text-[#3d2817] sm:text-5xl">
-              Hello, friend! Welcome to{" "}
-              <span className="text-[#c85628]">Whiskerly Woods.</span>
-            </h1>
-
-            <p className="mt-4 text-base leading-relaxed text-[#5c3d24] sm:text-lg">
-              A warm watercolor storybook world where learning to read is fun and{" "}
-              <span className="font-bold text-[#3d2817]">
-                being calm and kind helps feelings grow.
-              </span>{" "}
-              Explore the interactive World Atlas, Read-Along stories, Phonics games, Sing With
-              Bennie, and the 250-Book Publishing Studio.
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
+          <div className="space-y-6 lg:col-span-6">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#bfe2ff] bg-white px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#1e78c8] shadow-2xs">
+              <Sparkles className="h-3.5 w-3.5 text-[#f26a2e]" />
+              Welcome to Whiskerly Woods
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <h1 className="font-display text-4xl leading-[1.1] font-bold text-[#2d1e12] sm:text-5xl lg:text-[3.35rem]">
+              Read, play, and grow with{" "}
+              <span className="text-[#2f96eb]">Bennie the Cat</span>.
+            </h1>
+
+            <p className="max-w-lg text-base leading-relaxed text-[#5c4330] sm:text-lg">
+              A bright, cheerful storybook world by Josie M. Morris — where young readers ages 4–8
+              read along, practice calm breathing with Bennie&apos;s Magical Blue Bow, and explore
+              all 52 cozy places of Whiskerly Woods.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 onClick={() => onNavigate("stories", "book-001-lost-toy")}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e0723e] to-[#c65524] px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:brightness-105"
+                className="inline-flex items-center gap-2 rounded-full bg-[#f26a2e] px-7 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_26px_-10px_rgba(242,106,46,0.75)] transition hover:-translate-y-0.5 hover:bg-[#df591e]"
               >
                 <BookOpen className="h-4 w-4" />
-                Read Book 001 With Bennie
+                1. Start Book 001 Read-Along
               </button>
               <button
                 onClick={() => onNavigate("play")}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#49a7e0] to-[#2e85be] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:brightness-105"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-[#2f96eb] bg-white px-6 py-3.5 text-sm font-extrabold text-[#1e78c8] transition hover:-translate-y-0.5 hover:bg-[#eef7ff]"
               >
-                <Heart className="h-4 w-4" />
-                Play &amp; Feelings
-              </button>
-              <button
-                onClick={() => onNavigate("atlas", STORIES[0].id)}
-                className="inline-flex items-center gap-2 rounded-full border-2 border-[#3f9cd8] bg-[#fffdf7] px-5 py-3 text-sm font-extrabold text-[#236a99] shadow-2xs transition hover:bg-[#eaf6fd]"
-              >
-                <Compass className="h-4 w-4" />
-                Explore World Atlas
+                <Heart className="h-4 w-4 text-[#2f96eb]" />
+                2. Play &amp; Feelings
               </button>
             </div>
 
-            {/* Storybook Quote Strip */}
-            <div className="mt-6 flex items-center gap-3 rounded-2xl border border-[#e5cfa4] bg-[#fff8e6]/90 px-4 py-3 text-sm text-[#5c3d24]">
-              <Heart className="h-5 w-5 shrink-0 text-[#d86838]" />
-              <p className="italic">
-                &ldquo;With my bow on tight and my heart intact — in each new tale, come along with
-                me, we&apos;ll learn how feelings shape what we see.&rdquo;
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-bold text-[#6c4f37]">
+              <span>✓ Kid-Safe &amp; Ad-Free</span>
+              <span>✓ Ages 4–8 Early Reader</span>
+              <span>✓ Read-Aloud Narration</span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="art-plate overflow-hidden rounded-[2rem] border-4 border-white bg-white">
+              <img
+                src="/art/bennie-meadow-rainbow.jpg"
+                alt="Bennie the Cat smiling under a hand-painted watercolor rainbow"
+                className="w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* STEP 1 — Inside Book 001 in page-by-page order */}
+      <section className="border-y border-[#e7f1fa] bg-gradient-to-b from-[#f3faff] to-[#ffffff] py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center rounded-full bg-[#e3f3ff] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#1e78c8]">
+                Step 1 · Inside Book 001
+              </span>
+              <h2 className="mt-2.5 font-display text-3xl font-bold text-[#2d1e12] sm:text-4xl">
+                Bennie and the Lost Toy
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#5c4330] sm:text-base">
+                Follow the story pages in order — tap any watercolor page below to jump straight
+                into reading, calm breathing, meeting friends, or printing your bookplate.
               </p>
             </div>
+            <button
+              onClick={() => onNavigate("stories", "book-001-lost-toy")}
+              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#2f96eb] px-5 py-2.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#1f83d6] sm:self-auto"
+            >
+              Open Full Read-Along
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
 
-          {/* Right Watercolor Picture-Book Plate */}
-          <div className="lg:col-span-6">
-            <div className="relative">
-              <div className="art-plate overflow-hidden rounded-[1.75rem] bg-[#fff9ec]">
-                <img
-                  src="/art/bennie-meadow-rainbow.jpg"
-                  alt="Bennie the Cat in a sunlit daisy and bluebell meadow beneath a watercolor rainbow"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              </div>
-
-              {/* Floating Book 001 Cover Keepsake Badge */}
+          <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {storybookPages.map((page) => (
               <button
-                onClick={() => onNavigate("studio")}
-                className="art-plate group absolute -bottom-4 -left-2 hidden w-44 overflow-hidden rounded-2xl bg-[#fff9ec] text-left transition hover:-translate-y-1 sm:block"
+                key={page.title}
+                onClick={() => onNavigate(page.tab, page.storyId, page.printableKind)}
+                className="group flex flex-col overflow-hidden rounded-3xl border border-[#e7eef5] bg-white p-3 text-left shadow-[0_10px_28px_-18px_rgba(45,30,18,0.22)] transition duration-300 hover:-translate-y-1 hover:border-[#bfe2ff] hover:shadow-lg"
               >
-                <img
-                  src="/art/bennie-lost-toy-cover.jpg"
-                  alt="Bennie and the Lost Toy cover"
-                  className="h-24 w-full object-cover"
-                />
-                <div className="bg-[#fff9ec] px-2.5 py-1.5">
-                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#2f6f5e]">
-                    Book 001 · Approved
+                <div className="relative overflow-hidden rounded-2xl bg-[#fffdf7]">
+                  <span className="absolute top-2.5 left-2.5 z-10 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-extrabold text-[#1e78c8] shadow-2xs">
+                    {page.step}
+                  </span>
+                  <img
+                    src={page.src}
+                    alt={page.title}
+                    className="aspect-[4/3] w-full object-contain transition duration-500 group-hover:scale-[1.03]"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col justify-between px-2 pt-3 pb-1">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#2d1e12] group-hover:text-[#1e78c8]">
+                      {page.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#5c4330]">{page.caption}</p>
                   </div>
-                  <div className="font-display text-xs font-bold text-[#3d2817] group-hover:text-[#c85628]">
-                    Bennie &amp; the Lost Toy →
-                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-[#f26a2e] group-hover:gap-1.5">
+                    {page.cta}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
                 </div>
               </button>
-            </div>
+            ))}
           </div>
-        </div>
-
-        {/* Ecosystem Canon Stats */}
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            {
-              label: "Fixed Locations",
-              value: `${ALL_LOCATIONS.length}`,
-              sub: "LOC-001 to LOC-052",
-              accent: "text-[#3f7a53]",
-            },
-            {
-              label: "Canon Characters",
-              value: `${CHARACTERS.length}`,
-              sub: "Family, Guides & Friends",
-              accent: "text-[#c85628]",
-            },
-            {
-              label: "250-Book Empire",
-              value: `${BOOK_REGISTRY_250.length}`,
-              sub: "10 Volumes · 10 Approved",
-              accent: "text-[#2574a9]",
-            },
-            {
-              label: "Emotional Learning",
-              value: `${BENNIE_EMOTIONS_25.length}`,
-              sub: "Blue Bow Feelings & Paws Pages",
-              accent: "text-[#8e5324]",
-            },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-2xl border border-[#e3cba0] bg-[#fffdf7]/95 p-4 shadow-2xs"
-            >
-              <div className="font-display text-2xl font-bold text-[#3d2817]">{stat.value}</div>
-              <div className={`text-xs font-extrabold ${stat.accent}`}>{stat.label}</div>
-              <div className="text-[11px] text-[#7c5f43]">{stat.sub}</div>
-            </div>
-          ))}
         </div>
       </section>
 
-      {/* Featured Storybook Spread — Book 001 Gallery */}
-      <section className="storybook-card overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#e7f1ec] via-[#fffaf0] to-[#fff2cc] p-6 sm:p-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#a9c7ba] bg-[#f1f8f4] px-3 py-0.5 text-xs font-extrabold text-[#2f5b4e]">
-              ✨ FEATURED STORYBOOK ARTWORK
+      {/* STEP 2 — Every Room in Clear Order (01–08) */}
+      <section className="bg-[#ffffff] py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-xl">
+            <span className="inline-flex items-center rounded-full bg-[#fff5c8] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#9b6000]">
+              Step 2 · Choose Your Adventure in Order
             </span>
-            <h2 className="mt-2 font-display text-2xl font-bold text-[#3d2817] sm:text-3xl">
-              Bennie and the Lost Toy — Inside the Storybook
+            <h2 className="mt-2.5 font-display text-3xl font-bold text-[#2d1e12] sm:text-4xl">
+              Eight joyful rooms to explore
             </h2>
-            <p className="mt-1 text-sm text-[#6c4f37]">
-              Soft whimsical watercolor pages crafted for early readers, emotional growth, and cozy
-              family storytime.
+            <p className="mt-2 text-sm leading-relaxed text-[#5c4330] sm:text-base">
+              Start at Room 01 and work your way through stories, feelings, maps, phonics, songs,
+              characters, free printables, and the Bookshop.
             </p>
           </div>
-          <button
-            onClick={() => onNavigate("printables", undefined, "bookplate")}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d6b681] bg-[#fff9ec] px-4 py-2 text-xs font-extrabold text-[#5c3d24] transition hover:bg-[#f7e7c2]"
-          >
-            <Printer className="h-3.5 w-3.5 text-[#c85628]" />
-            Open Printables &amp; Bookplates
-          </button>
-        </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              src: "/art/bennie-lost-toy-cover.jpg",
-              title: "Book 001 Cover",
-              caption: "When what's lost leads to what matters — Author: Josie M. Morris",
-              tab: "studio" as const,
-            },
-            {
-              src: "/art/bennie-hello-friend.jpg",
-              title: "Hello, Friend! I'm Bennie",
-              caption: "With my bow on tight and my heart intact — learn how feelings grow.",
-              tab: "bible" as const,
-            },
-            {
-              src: "/art/bennie-bedroom-search.jpg",
-              title: "Searching High & Low",
-              caption: "Bennie peeks under pillows and sheets searching for Sparkle Bear (Book 001).",
-              tab: "studio" as const,
-            },
-            {
-              src: "/art/bennie-big-feelings.jpg",
-              title: "Big Feelings & Self-Compassion",
-              caption: "When Bennie's bow droops, gentle friends help her breathe and try again.",
-              tab: "bible" as const,
-            },
-            {
-              src: "/art/bennie-woodland-tree-friends.jpg",
-              title: "Friends Under the Big Tree",
-              caption: "Bennie, Sparkle Bear, Hazel the Rabbit, and Ollie the Owl share calm hope.",
-              tab: "bible" as const,
-            },
-            {
-              src: "/art/bennie-rainbow-crayons.jpg",
-              title: "This Book Belongs To:",
-              caption: "Add your name in every color you love most on the rainbow path!",
-              tab: "printables" as const,
-              printableKind: "bookplate" as const,
-            },
-          ].map((plate) => (
-            <button
-              key={plate.title}
-              onClick={() => onNavigate(plate.tab, undefined, "printableKind" in plate ? plate.printableKind : undefined)}
-              className="group overflow-hidden rounded-2xl border border-[#e3cba0] bg-[#fffdf7] p-2.5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-[#3f9cd8] hover:shadow-md"
-            >
-              <div className="overflow-hidden rounded-xl">
-                <img
-                  src={plate.src}
-                  alt={plate.title}
-                  className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                  loading="lazy"
-                />
-              </div>
-              <div className="px-1.5 pb-1 pt-3">
-                <div className="font-display text-base font-bold text-[#3d2817] group-hover:text-[#c85628]">
-                  {plate.title}
-                </div>
-                <p className="mt-0.5 text-xs leading-relaxed text-[#6c4f37]">{plate.caption}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Illustrated Ecosystem Pillars */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#3d2817] sm:text-3xl">
-              Explore Every Corner of Whiskerly Woods
-            </h2>
-            <p className="text-sm text-[#6c4f37]">
-              Pick a storybook room to read, play phonics games, sing, print, or manage the empire.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {pillars.map((p) => {
-            const Icon = p.icon;
-            return (
-              <button
-                key={p.tab}
-                onClick={() => onNavigate(p.tab)}
-                className="storybook-card group flex flex-col justify-between overflow-hidden rounded-[1.75rem] text-left transition hover:-translate-y-1 hover:border-[#3f9cd8] hover:shadow-lg"
-              >
-                <div>
-                  <div className="relative h-44 w-full overflow-hidden border-b border-[#e5cfa4] bg-[#fdf3d7]">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {rooms.map((room) => {
+              const Icon = room.icon;
+              return (
+                <button
+                  key={room.tab}
+                  onClick={() => onNavigate(room.tab)}
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-[#f0e5d1] bg-[#fffefb] text-left shadow-[0_8px_24px_-18px_rgba(45,30,18,0.2)] transition duration-300 hover:-translate-y-1 hover:border-[#ffd24c] hover:bg-white hover:shadow-lg"
+                >
+                  <div className="relative overflow-hidden bg-[#fff9e8]">
+                    <span
+                      className={`absolute top-2.5 left-2.5 z-10 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold shadow-2xs ${room.badgeColor}`}
+                    >
+                      {room.num}
+                    </span>
                     <img
-                      src={p.art}
-                      alt={p.artAlt}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      src={room.art}
+                      alt={room.artAlt}
+                      className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                       loading="lazy"
                     />
-                    <span
-                      className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold shadow-xs backdrop-blur-xs ${p.pillClass}`}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      {p.cta}
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <div className="flex items-center gap-1.5 text-[#1e78c8]">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <h3 className="font-display text-base font-bold text-[#2d1e12] group-hover:text-[#1e78c8]">
+                          {room.title}
+                        </h3>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#5c4330]">
+                        {room.description}
+                      </p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-[#f26a2e] group-hover:gap-1.5">
+                      {room.action}
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-                  <div className="p-5">
-                    <h3 className="font-display text-xl font-bold text-[#3d2817] group-hover:text-[#c85628]">
-                      {p.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#6c4f37]">{p.description}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-[#efe0c2] bg-[#fff5df]/70 px-5 py-3 text-sm font-extrabold text-[#236a99]">
-                  <span>{p.cta}</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </div>
-              </button>
-            );
-          })}
+      {/* STEP 3 — Bright Bookshop & Printables Closing Invitation */}
+      <section className="border-t border-[#f3e4be] bg-gradient-to-b from-[#fff7d1] to-[#fffefb] py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <span className="inline-flex items-center rounded-full bg-white px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#d9531e] shadow-2xs">
+            Step 3 · Bring Bennie Home
+          </span>
+          <h2 className="mt-3 font-display text-3xl font-bold text-[#2d1e12] sm:text-4xl">
+            Storybooks, printable packs &amp; free family activities
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#5c4330] sm:text-base">
+            Download instant $9.99 watercolor activity bundles, print free Whiskerly Woods maps and
+            flashcards, or join Josie&apos;s parent &amp; teacher club.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <button
+              onClick={() => onNavigate("shop")}
+              className="inline-flex items-center gap-2 rounded-full bg-[#2f96eb] px-7 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1f83d6]"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              Visit the Bookshop
+            </button>
+            <button
+              onClick={() => onNavigate("printables")}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[#f26a2e] bg-white px-6 py-3.5 text-sm font-extrabold text-[#d9531e] transition hover:-translate-y-0.5 hover:bg-[#fff4ee]"
+            >
+              <Printer className="h-4 w-4" />
+              Print Free Activities
+            </button>
+          </div>
         </div>
       </section>
     </div>
