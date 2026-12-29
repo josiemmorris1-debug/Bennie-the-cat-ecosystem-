@@ -27,6 +27,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { AOSCommandPanel } from "./AOSCommandPanel";
+import { AutonomousBookFactory } from "./AutonomousBookFactory";
 import { OrderEnginePanel } from "./OrderEnginePanel";
 import {
   checkSupabaseConnection,
@@ -41,7 +42,7 @@ import {
   type SupabaseOwnerSession,
 } from "../lib/supabase";
 
-type StudioTab = "books" | "format" | "agents" | "approvals" | "aoe" | "aos";
+type StudioTab = "books" | "factory" | "format" | "agents" | "approvals" | "aoe" | "aos";
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
@@ -222,6 +223,45 @@ export function MasterStudio() {
     persistBookOverrides({ ...base, [bookNumber]: status });
     if (ownerSession?.isOwnerRole) {
       void saveLiveBookStatus(ownerSession.accessToken, bookNumber, status).then((res) => {
+        setSyncNotice(res.message);
+      });
+    }
+  };
+
+  const queueBookForOwnerApproval = (
+    bookNumber: number,
+    bookCode: string,
+    title: string,
+    qaSummary: string
+  ) => {
+    setBookStatus(bookNumber, "in-production");
+    const taskId = `APR-${bookCode}`;
+    const nextTask: OwnerApprovalTask = {
+      id: taskId,
+      title: `Approve 24-Page KDP Package: ${bookCode} — ${title}`,
+      agentId: "bennie-master-ai",
+      tier: "RED",
+      category: "Book Production",
+      summary: `Autonomous AI Book Factory generated a 24-page KDP interior & metadata kit (${qaSummary}). Review in AI Book Factory and approve before KDP upload.`,
+      status: "pending",
+      bookNumber,
+    };
+    const latestQueue = readLatestQueue();
+    const exists = latestQueue.some((item) => item.id === taskId);
+    const nextQueue = exists
+      ? latestQueue.map((item) => (item.id === taskId ? nextTask : item))
+      : [nextTask, ...latestQueue];
+    persistQueue(nextQueue);
+    if (ownerSession?.isOwnerRole) {
+      void upsertLiveApproval(ownerSession.accessToken, {
+        id: nextTask.id,
+        title: nextTask.title,
+        category: nextTask.category,
+        tier: nextTask.tier,
+        status: "pending-owner",
+        selected_option: null,
+        description: nextTask.summary,
+      }).then((res) => {
         setSyncNotice(res.message);
       });
     }
@@ -568,6 +608,7 @@ export function MasterStudio() {
         <div className="mt-5 flex flex-wrap gap-2">
           {[
             { id: "books" as const, label: "250-Book Registry (10 Volumes)", icon: BookMarked },
+            { id: "factory" as const, label: "AI Book Factory (24p KDP)", icon: Cpu },
             { id: "format" as const, label: "24-Page Book Format", icon: FileText },
             { id: "agents" as const, label: "7 AI Agents", icon: Bot },
             {
@@ -760,6 +801,11 @@ export function MasterStudio() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB 1B: AUTONOMOUS AI BOOK FACTORY */}
+      {tab === "factory" && (
+        <AutonomousBookFactory onSubmitBookForProduction={queueBookForOwnerApproval} />
       )}
 
       {/* TAB 2: 24-PAGE BOOK FORMAT */}
