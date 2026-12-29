@@ -109,11 +109,13 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
   const seasonTheme = SEASON_THEMES[season];
 
   const residentCharacters = useMemo(() => {
-    if (!selectedLocation?.primaryCharacters?.length) return [];
-    const names = selectedLocation.primaryCharacters.map((n) => n.toLowerCase());
-    return CHARACTERS.filter((ch) =>
-      names.some((n) => ch.name.toLowerCase().includes(n) || n.includes(ch.name.toLowerCase()))
-    );
+    if (!selectedLocation) return [];
+    const names = (selectedLocation.primaryCharacters ?? []).map((n) => n.trim().toLowerCase());
+    return CHARACTERS.filter((ch) => {
+      if (ch.homeLocationId === selectedLocation.id) return true;
+      const charName = ch.name.trim().toLowerCase();
+      return names.some((n) => n === charName || n.startsWith(`${charName} `));
+    });
   }, [selectedLocation]);
 
   const activeStory: StoryBook | null = useMemo(
@@ -697,7 +699,8 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
                 </div>
               </div>
 
-              {selectedLocation.primaryCharacters && selectedLocation.primaryCharacters.length > 0 && (
+              {(residentCharacters.length > 0 ||
+                (selectedLocation.primaryCharacters && selectedLocation.primaryCharacters.length > 0)) && (
                 <div className="mt-3 rounded-2xl border border-[#dbeafe] bg-[#f4faff] p-3 text-xs">
                   <div className="flex items-center gap-1.5 font-extrabold text-[#1e5da8]">
                     <Home className="h-3.5 w-3.5" />
