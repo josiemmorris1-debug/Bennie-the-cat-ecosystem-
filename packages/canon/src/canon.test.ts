@@ -266,7 +266,13 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
       const pkg = generateAutonomousBookPackage(num);
       expect(pkg.bookNumber).toBe(num);
       expect(pkg.pages).toHaveLength(24);
+      expect(pkg.pages.filter((p) => p.section === "Main Story")).toHaveLength(6);
+      expect(pkg.pages.filter((p) => p.section === "Short Story 1")).toHaveLength(3);
+      expect(pkg.pages.filter((p) => p.section === "Short Story 2")).toHaveLength(3);
+      expect(pkg.pages.filter((p) => p.section === "Short Story 3")).toHaveLength(3);
+      expect(pkg.pages.filter((p) => p.section === "Whiskerly Woods Atlas")).toHaveLength(5);
       expect(pkg.kdpMetadata.pageCount).toBe(24);
+      expect(pkg.kdpMetadata.trimSize).toContain("No Bleed");
       expect(pkg.kdpMetadata.keywords).toHaveLength(7);
       expect(pkg.kdpMetadata.categories).toHaveLength(3);
       expect(pkg.qaReport.readyForOwnerApproval).toBe(true);
@@ -277,11 +283,18 @@ describe("Bennie the Cat — Whiskerly Woods Canon Integrity", () => {
       expect(md).toContain("### Page 24");
     }
 
-    const sample = generateAutonomousBookPackage(1);
-    const brokenPages = sample.pages.map((p, i) =>
+    const book1 = generateAutonomousBookPackage(1);
+    const book1MainText = book1.pages
+      .filter((p) => p.section === "Main Story")
+      .map((p) => p.bodyText.toLowerCase())
+      .join(" ");
+    expect(book1MainText).toContain("lost toy");
+    expect(book1MainText).toContain("little bear");
+
+    const brokenPages = book1.pages.map((p, i) =>
       i === 5 ? { ...p, bodyText: "Bennie saw a bright red barn." } : p
     );
-    const qa = validateAutonomousBookPackage({ ...sample, pages: brokenPages });
+    const qa = validateAutonomousBookPackage({ ...book1, pages: brokenPages });
     expect(qa.readyForOwnerApproval).toBe(false);
     expect(qa.checks.find((c) => c.id === "no-red-rule")?.passed).toBe(false);
   });
