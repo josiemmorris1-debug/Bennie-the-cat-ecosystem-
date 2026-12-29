@@ -20,6 +20,9 @@ import {
 
 interface AutonomousBookFactoryProps {
   ownerAccessToken?: string;
+  savedDrafts: Record<number, AutonomousBookPackage>;
+  onSaveDraft: (pkg: AutonomousBookPackage) => void;
+  onClearDraft: (bookNumber: number) => void;
   onSubmitBookForProduction: (
     bookNumber: number,
     bookCode: string,
@@ -44,65 +47,40 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, "&#39;");
 }
 
-const FACTORY_DRAFTS_KEY = "bennie-factory-drafts-v1";
-
-function loadSavedBookDraft(bookNum: number): AutonomousBookPackage | null {
-  try {
-    const raw = localStorage.getItem(FACTORY_DRAFTS_KEY);
-    if (!raw) return null;
-    const map = JSON.parse(raw) as Record<string, AutonomousBookPackage>;
-    return map[String(bookNum)] ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function saveBookDraft(pkg: AutonomousBookPackage) {
-  try {
-    const raw = localStorage.getItem(FACTORY_DRAFTS_KEY);
-    const map = raw ? (JSON.parse(raw) as Record<string, AutonomousBookPackage>) : {};
-    map[String(pkg.bookNumber)] = pkg;
-    localStorage.setItem(FACTORY_DRAFTS_KEY, JSON.stringify(map));
-  } catch {
-    // ignore storage quota errors
-  }
-}
-
-function clearBookDraft(bookNum: number) {
-  try {
-    const raw = localStorage.getItem(FACTORY_DRAFTS_KEY);
-    if (!raw) return;
-    const map = JSON.parse(raw) as Record<string, AutonomousBookPackage>;
-    delete map[String(bookNum)];
-    localStorage.setItem(FACTORY_DRAFTS_KEY, JSON.stringify(map));
-  } catch {
-    // ignore
-  }
-}
-
 export function AutonomousBookFactory({
   ownerAccessToken,
+  savedDrafts,
+  onSaveDraft,
+  onClearDraft,
   onSubmitBookForProduction,
 }: AutonomousBookFactoryProps) {
   const [selectedBookNum, setSelectedBookNum] = useState<number>(1);
-  const [pkg, setPkg] = useState<AutonomousBookPackage>(
-    () => loadSavedBookDraft(1) ?? generateAutonomousBookPackage(1)
+  const [templatePkg, setTemplatePkg] = useState<AutonomousBookPackage>(() =>
+    generateAutonomousBookPackage(1)
   );
   const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
   const [isEnhancingLlm, setIsEnhancingLlm] = useState<boolean>(false);
   const [activePreviewPage, setActivePreviewPage] = useState<number>(1);
 
+  const pkg = savedDrafts[selectedBookNum] ?? templatePkg;
+
   const handleSelectBook = (bookNum: number) => {
     setSelectedBookNum(bookNum);
-    setPkg(loadSavedBookDraft(bookNum) ?? generateAutonomousBookPackage(bookNum));
+    setTemplatePkg(generateAutonomousBookPackage(bookNum));
     setActivePreviewPage(1);
     setSubmittedNotice(null);
   };
 
   const handleRunPipeline = (bookNum: number) => {
-    clearBookDraft(bookNum);
+    if (savedDrafts[bookNum]) {
+      const confirmed = window.confirm(
+        `BOOK-${String(bookNum).padStart(3, "0")} has AI-enhanced prose in this session. Regenerating from the canon template will replace that draft. Continue?`
+      );
+      if (!confirmed) return;
+      onClearDraft(bookNum);
+    }
     setSelectedBookNum(bookNum);
-    setPkg(generateAutonomousBookPackage(bookNum));
+    setTemplatePkg(generateAutonomousBookPackage(bookNum));
     setActivePreviewPage(1);
     setSubmittedNotice(null);
   };
@@ -137,8 +115,7 @@ export function AutonomousBookFactory({
       const updatedDraft = { ...pkg, pages: data.pages };
       const qaReport = validateAutonomousBookPackage(updatedDraft);
       const nextPkg = { ...updatedDraft, qaReport };
-      setPkg(nextPkg);
-      saveBookDraft(nextPkg);
+      onSaveDraft(nextPkg);
       setSubmittedNotice(
         `Enhanced ${pkg.bookCode} prose via ${data.provider ?? "LLM"} (${data.model ?? "model"}) — Canon QA: ${qaReport.passedCount}/${qaReport.totalCount} passed.`
       );

@@ -9,6 +9,7 @@ import {
   KDP_PRINT_COMPATIBILITY_SPECS,
   STANDARD_BOOK_FORMAT_24P,
   type ApprovalTier,
+  type AutonomousBookPackage,
   type BookApprovalStatus,
   type OwnerApprovalTask,
 } from "@bennie/canon";
@@ -395,6 +396,9 @@ export function MasterStudio() {
   const [ownerSession, setOwnerSession] = useState<SupabaseOwnerSession | null>(() =>
     getStoredOwnerSession()
   );
+  const [enhancedBookDrafts, setEnhancedBookDrafts] = useState<
+    Record<number, AutonomousBookPackage>
+  >({});
   const [showOwnerLogin, setShowOwnerLogin] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -441,7 +445,8 @@ export function MasterStudio() {
   const handleOwnerSignOut = () => {
     signOutSupabaseOwner();
     setOwnerSession(null);
-    setSyncNotice("Signed out of Supabase Owner session (local browser autosave still active).");
+    setEnhancedBookDrafts({});
+    setSyncNotice("Signed out of Supabase Owner session and cleared in-memory AI drafts.");
   };
 
   return (
@@ -807,6 +812,17 @@ export function MasterStudio() {
       {tab === "factory" && (
         <AutonomousBookFactory
           ownerAccessToken={ownerSession?.accessToken}
+          savedDrafts={enhancedBookDrafts}
+          onSaveDraft={(draftPkg) =>
+            setEnhancedBookDrafts((prev) => ({ ...prev, [draftPkg.bookNumber]: draftPkg }))
+          }
+          onClearDraft={(bookNum) =>
+            setEnhancedBookDrafts((prev) => {
+              const next = { ...prev };
+              delete next[bookNum];
+              return next;
+            })
+          }
           onSubmitBookForProduction={queueBookForOwnerApproval}
         />
       )}
