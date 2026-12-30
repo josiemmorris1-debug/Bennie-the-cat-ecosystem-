@@ -348,8 +348,13 @@ export function getPublicBookTitle(bookNumber: number, rawTitle: string): string
   if (!/^Book\s+\d+/i.test(rawTitle)) {
     return rawTitle;
   }
-  const emotion = BENNIE_EMOTIONS_25[(bookNumber - 1) % BENNIE_EMOTIONS_25.length]?.emotion;
-  return emotion ? `Bennie's ${emotion} Story` : "Whiskerly Woods Adventure";
+  const emotion =
+    BENNIE_EMOTIONS_25[(bookNumber - 1) % BENNIE_EMOTIONS_25.length]?.emotion ?? "Kindness";
+  const entry = BOOK_REGISTRY_250[bookNumber - 1];
+  if (!entry || entry.volumeNumber === 1) {
+    return `Bennie's ${emotion} Story`;
+  }
+  return `Bennie's ${emotion} Story · Volume ${entry.volumeNumber}`;
 }
 
 function cleanPublicText(raw: string): string {
@@ -428,18 +433,31 @@ function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
     ["heart", { phonics: "h-ear-t", meaning: "The warm place inside where kindness and courage grow." }],
   ]);
 
+  const publicTitle = getPublicBookTitle(pkg.bookNumber, pkg.title);
+  const publicBookText = [
+    publicTitle,
+    ...pkg.pages
+      .filter((p) => p.pageNumber > 1)
+      .map((p) => `${cleanPublicText(p.heading)} ${cleanPublicText(p.bodyText)}`),
+  ]
+    .join(" ")
+    .toLowerCase();
+
   const seen = new Set<string>();
   const result: SightWord[] = [];
   for (const w of pkg.sightWords) {
     const lower = w.toLowerCase();
     if (seen.has(lower)) continue;
+    if (!new RegExp(`\\b${lower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(publicBookText)) {
+      continue;
+    }
     seen.add(lower);
     const known = knownByLower.get(lower);
     result.push({
       word: w,
       phonics: known?.phonics ?? "",
-      meaning: known?.meaning ?? `A key reading word from "${getPublicBookTitle(pkg.bookNumber, pkg.title)}".`,
-      example: known?.example ?? `Find "${w}" inside "${getPublicBookTitle(pkg.bookNumber, pkg.title)}" and read it aloud!`,
+      meaning: known?.meaning ?? `A key reading word from "${publicTitle}".`,
+      example: known?.example ?? `Find "${w}" inside "${publicTitle}" and read it aloud!`,
     });
   }
   return result;
@@ -678,8 +696,13 @@ export function StoryReader({
 
   const handleReadVisiblePages = () => {
     if (visiblePages.length === 0) return;
+    const publicTitle = getPublicBookTitle(pkg.bookNumber, pkg.title);
     const spoken = visiblePages
-      .map((p) => `${cleanPublicText(p.heading)}. ${cleanPublicText(p.bodyText)}`)
+      .map((p) =>
+        p.pageNumber === 1
+          ? `${publicTitle}. Written by Josie M. Morris.`
+          : `${cleanPublicText(p.heading)}. ${cleanPublicText(p.bodyText)}`
+      )
       .join(" ");
     setIsSpeaking(true);
     speakText(spoken, {
