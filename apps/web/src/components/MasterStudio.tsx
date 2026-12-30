@@ -22,6 +22,7 @@ import {
   Crown,
   Download,
   FileText,
+  Palette,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -29,6 +30,7 @@ import {
 } from "lucide-react";
 import { AOSCommandPanel } from "./AOSCommandPanel";
 import { AutonomousBookFactory } from "./AutonomousBookFactory";
+import { BennieArtStudio, type GeneratedArtItem } from "./BennieArtStudio";
 import { OrderEnginePanel } from "./OrderEnginePanel";
 import {
   checkSupabaseConnection,
@@ -43,13 +45,17 @@ import {
   type SupabaseOwnerSession,
 } from "../lib/supabase";
 
-type StudioTab = "books" | "factory" | "format" | "agents" | "approvals" | "aoe" | "aos";
+type StudioTab = "books" | "factory" | "art" | "format" | "agents" | "approvals" | "aoe" | "aos";
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
 let sessionEnhancedBookDrafts: {
   ownerToken: string;
   drafts: Record<number, AutonomousBookPackage>;
+} | null = null;
+let sessionGeneratedArtGallery: {
+  ownerToken: string;
+  items: GeneratedArtItem[];
 } | null = null;
 
 function mergeQueueWithDefaults(saved: OwnerApprovalTask[]): OwnerApprovalTask[] {
@@ -414,6 +420,18 @@ export function MasterStudio() {
     sessionEnhancedBookDrafts = null;
     return {};
   });
+  const [artGallery, setArtGallery] = useState<GeneratedArtItem[]>(() => {
+    const activeSession = getStoredOwnerSession();
+    if (
+      activeSession?.isOwnerRole &&
+      sessionGeneratedArtGallery &&
+      sessionGeneratedArtGallery.ownerToken === activeSession.accessToken
+    ) {
+      return [...sessionGeneratedArtGallery.items];
+    }
+    sessionGeneratedArtGallery = null;
+    return [];
+  });
   const [showOwnerLogin, setShowOwnerLogin] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -462,7 +480,11 @@ export function MasterStudio() {
     setOwnerSession(null);
     sessionEnhancedBookDrafts = null;
     setEnhancedBookDrafts({});
-    setSyncNotice("Signed out of Supabase Owner session and cleared in-memory AI drafts.");
+    sessionGeneratedArtGallery = null;
+    setArtGallery([]);
+    setSyncNotice(
+      "Signed out of Supabase Owner session and cleared in-memory AI drafts and generated art."
+    );
   };
 
   return (
@@ -630,6 +652,7 @@ export function MasterStudio() {
           {[
             { id: "books" as const, label: "250-Book Registry (10 Volumes)", icon: BookMarked },
             { id: "factory" as const, label: "AI Book Factory (24p KDP)", icon: Cpu },
+            { id: "art" as const, label: "Bennie Art Generator", icon: Palette },
             { id: "format" as const, label: "24-Page Book Format", icon: FileText },
             { id: "agents" as const, label: "7 AI Agents", icon: Bot },
             {
@@ -855,6 +878,26 @@ export function MasterStudio() {
             })
           }
           onSubmitBookForProduction={queueBookForOwnerApproval}
+        />
+      )}
+
+      {/* TAB 1C: BENNIE ART GENERATOR STUDIO */}
+      {tab === "art" && (
+        <BennieArtStudio
+          ownerAccessToken={ownerSession?.accessToken}
+          gallery={artGallery}
+          onAddArt={(item) =>
+            setArtGallery((prev) => {
+              const next = [item, ...prev];
+              if (ownerSession?.isOwnerRole) {
+                sessionGeneratedArtGallery = {
+                  ownerToken: ownerSession.accessToken,
+                  items: next,
+                };
+              }
+              return next;
+            })
+          }
         />
       )}
 

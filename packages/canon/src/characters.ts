@@ -95,6 +95,8 @@ export const CHARACTERS: Character[] = [
     group: "family",
     relationship: "parent",
     homeLocationId: "LOC-045",
+    appearance:
+      "All-gray cat with a soft white patch on her chest, white-tipped paws, gentle warm eyes, and her Bluebell Apron.",
     personality: "Gentle, encouraging, and patient; makes bedtime storytime a treasured daily ritual.",
     emotionalRole: "Models warm listening, patience, and unconditional family love.",
     readingTrait: "Asks open-ended questions that help Bennie predict what happens next.",
@@ -109,6 +111,8 @@ export const CHARACTERS: Character[] = [
     group: "family",
     relationship: "parent",
     homeLocationId: "LOC-045",
+    appearance:
+      "Sleek all-black cat with a white patch on his chest, white-tipped paws, warm steady eyes, and his Wooden Sketchbook.",
     personality: "Steady, playful, and handy; builds bookshelves and reads with lively character voices.",
     emotionalRole: "Brings steady reassurance, playful humor, and everyday curiosity.",
     readingTrait: "Turns everyday walks into word-spotting games along the trail.",
@@ -123,6 +127,8 @@ export const CHARACTERS: Character[] = [
     group: "family",
     relationship: "grandparent",
     homeLocationId: "LOC-046",
+    appearance:
+      "Deep brown tabby cat with black stripes all over, round gold glasses, gentle warm smile, and her Rose Teapot.",
     personality: "Kind, poetic, and full of old Whiskerly Woods folktales.",
     emotionalRole: "Offers comforting family wisdom and gentle perspective.",
     readingTrait: "Shares rhyming stories over chamomile tea on Rosehill Veranda.",
@@ -137,6 +143,8 @@ export const CHARACTERS: Character[] = [
     group: "family",
     relationship: "grandparent",
     homeLocationId: "LOC-046",
+    appearance:
+      "Big dark-gray cat wearing black glasses, a blue handkerchief collar around his neck, and carrying his Brass Pocket Compass.",
     personality: "Thoughtful, calm, and fascinated by stars, maps, and clocks.",
     emotionalRole: "Encourages wonder, patience, and steady navigation through new places.",
     readingTrait: "Teaches Bennie how to read compass points and map symbols.",

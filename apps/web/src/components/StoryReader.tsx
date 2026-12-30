@@ -490,6 +490,28 @@ function buildQuizForPackage(pkg: AutonomousBookPackage) {
     ];
   }
 
+  if (pkg.bookNumber === 4) {
+    return [
+      {
+        question: 'What big feeling did Bennie practice in "Bennie\'s Sad Day"?',
+        options: [
+          "Sadness — letting tears out and using calm breaths and a hug",
+          "Being grumpy forever",
+          "Hiding her feelings from everyone",
+        ],
+        correctIndex: 0,
+        hint: "Look back at Pages 8–11 — Bennie took three slow flower breaths and named her sadness with Mama Bella!",
+      },
+      {
+        question:
+          "Which Whiskerly Woods landmark did Bennie cross to practice her 5 Woodland Senses?",
+        options: ["A snowy volcano on Mars", "Bluebell Bridge", "An underwater pirate castle"],
+        correctIndex: 1,
+        hint: "Check Page 13 — Bennie paused on Bluebell Bridge to notice bluebells, a songbird, and cool water!",
+      },
+    ];
+  }
+
   return [
     {
       question: `What big feeling did Bennie practice in "${getPublicBookTitle(pkg.bookNumber, pkg.title)}"?`,

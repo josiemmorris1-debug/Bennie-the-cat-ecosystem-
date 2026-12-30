@@ -19,6 +19,36 @@ import { BookMarked, Compass, Home, Search, ShieldCheck, Sparkles, Users } from 
 
 type BibleSection = "bennie-identity" | "locations" | "characters" | "residential-rule" | "trails";
 
+const CHARACTER_PORTRAIT_IDS = new Set([
+  "bennie",
+  "mama-bella",
+  "papa-benjamin",
+  "grandma-mae",
+  "grandpa-theo",
+  "brucie",
+  "bear",
+  "phineas",
+  "casper",
+  "sandy",
+  "hazel",
+  "maple",
+  "bluebell",
+  "pip",
+  "dottie",
+  "fern",
+  "willow",
+  "ollie",
+  "coral",
+  "luna",
+  "peanut",
+  "clover",
+  "rusty",
+  "sunny",
+  "ember",
+  "tilly",
+  "river",
+]);
+
 export function WorldBible() {
   const [section, setSection] = useState<BibleSection>("characters");
   const [selectedEmotion, setSelectedEmotion] = useState(
@@ -511,11 +541,24 @@ export function WorldBible() {
                 : c.workLocationId
                   ? LOCATION_BY_ID[c.workLocationId]
                   : null;
+              const portraitSrc =
+                c.portraitAsset ??
+                (CHARACTER_PORTRAIT_IDS.has(c.id) ? `/art/characters/${c.id}.jpg` : null);
               return (
                 <div
                   key={c.id}
-                  className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs"
+                  className="overflow-hidden rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 shadow-2xs"
                 >
+                  {portraitSrc && (
+                    <div className="mb-3 overflow-hidden rounded-2xl border border-[#efe2cb] bg-[#fff7e6]">
+                      <img
+                        src={portraitSrc}
+                        alt={`${c.name} — ${c.role}`}
+                        loading="lazy"
+                        className="aspect-square w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className="rounded-full px-3 py-0.5 text-xs font-bold text-white"
