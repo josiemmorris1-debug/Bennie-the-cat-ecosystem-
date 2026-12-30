@@ -777,7 +777,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
               <button
                 type="button"
                 onClick={goNext}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 Open Book (Page 2)
@@ -859,7 +859,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
               setShelfSearch("");
               setShelfFilter("featured");
             }}
-            className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${
+            className={`rounded-full px-3 py-3.5 text-sm font-extrabold transition ${
               !shelfSearch && shelfFilter === "featured"
                 ? "bg-[#f26a2e] text-white shadow-2xs"
                 : "bg-[#fff4ec] text-[#b44b19] hover:bg-[#ffe7d8]"
@@ -875,7 +875,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                 setShelfSearch("");
                 setShelfFilter(vol.volumeNumber);
               }}
-              className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${
+              className={`rounded-full px-3 py-3.5 text-sm font-extrabold transition ${
                 !shelfSearch && shelfFilter === vol.volumeNumber
                   ? "bg-[#2f96eb] text-white shadow-2xs"
                   : "bg-[#f5f0e6] text-[#5c4330] hover:bg-[#ebe1d0]"
@@ -960,7 +960,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                 <button
                   type="button"
                   onClick={() => setViewMode("spread")}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-3.5 text-sm transition ${
                     viewMode === "spread"
                       ? "bg-[#2d1e12] text-white"
                       : "text-[#5c4330] hover:bg-[#f7efe0]"
@@ -972,7 +972,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                 <button
                   type="button"
                   onClick={() => setViewMode("single")}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-3.5 text-sm transition ${
                     viewMode === "single"
                       ? "bg-[#2d1e12] text-white"
                       : "text-[#5c4330] hover:bg-[#f7efe0]"
@@ -988,7 +988,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                   <button
                     type="button"
                     onClick={handleStop}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-rose-700"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-xs hover:bg-rose-700"
                   >
                     <Square className="h-3.5 w-3.5 fill-current" />
                     Stop Reading
@@ -997,7 +997,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                   <button
                     type="button"
                     onClick={handleReadVisiblePages}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#1e78c8]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-3.5 text-sm font-extrabold text-white shadow-xs hover:bg-[#1e78c8]"
                   >
                     <Volume2 className="h-3.5 w-3.5" />
                     Read Aloud
@@ -1007,7 +1007,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
               <button
                 type="button"
                 onClick={() => onShowOnAtlas(atlasStoryId)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100"
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-3.5 text-sm font-extrabold text-emerald-800 hover:bg-emerald-100"
               >
                 <Compass className="h-3.5 w-3.5" />
                 View on Atlas
@@ -1112,7 +1112,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                   <button
                     type="button"
                     onClick={() => handleSelectBook(selectedBookNum + 1)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-2.5 text-sm font-extrabold text-white shadow-xs hover:bg-[#dc561b]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs hover:bg-[#dc561b]"
                   >
                     Read Next 24-Page Book
                     <ArrowRight className="h-4 w-4" />
@@ -1128,7 +1128,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
               type="button"
               onClick={goPrev}
               disabled={!showQuiz && currentPageNum === 1}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-2 text-sm font-extrabold text-[#4f4337] transition hover:bg-[#f3eadb] disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-3.5 text-sm font-extrabold text-[#4f4337] transition hover:bg-[#f3eadb] disabled:opacity-40"
             >
               <ArrowLeft className="h-4 w-4" />
               Previous
@@ -1149,7 +1149,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
               type="button"
               onClick={goNext}
               disabled={showQuiz}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2d1e12] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#46311f] disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2d1e12] px-4 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#46311f] disabled:opacity-40"
             >
               {currentPageNum >= 24 && !showQuiz ? "Story Quiz" : "Turn Page"}
               <ArrowRight className="h-4 w-4" />

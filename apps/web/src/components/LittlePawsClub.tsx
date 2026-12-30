@@ -158,7 +158,7 @@ export function LittlePawsClub({
               <button
                 type="button"
                 onClick={() => setSelectedTier("free")}
-                className="mt-4 w-full rounded-full border border-[#2f96eb] bg-white py-2 text-xs font-extrabold text-[#1f80d4] hover:bg-[#eaf6ff]"
+                className="mt-4 w-full rounded-full border border-[#2f96eb] bg-white py-3.5 text-sm font-extrabold text-[#1f80d4] hover:bg-[#eaf6ff]"
               >
                 {selectedTier === "free" ? "Selected · Free Club" : "Choose Free Club"}
               </button>
@@ -198,7 +198,7 @@ export function LittlePawsClub({
               <button
                 type="button"
                 onClick={() => setSelectedTier("premium_waitlist")}
-                className="mt-4 w-full rounded-full bg-[#f26a2e] py-2 text-xs font-extrabold text-white hover:bg-[#dc561b]"
+                className="mt-4 w-full rounded-full bg-[#f26a2e] py-3.5 text-sm font-extrabold text-white hover:bg-[#dc561b]"
               >
                 {selectedTier === "premium_waitlist"
                   ? "Selected · Join Premium Waitlist"
@@ -251,7 +251,7 @@ export function LittlePawsClub({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2f96eb] px-5 py-3 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#1f80d4] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2f96eb] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#1f80d4] disabled:opacity-60"
             >
               <Mail className="h-4 w-4" />
               {submitting
@@ -310,7 +310,7 @@ export function LittlePawsClub({
           </div>
           <button
             onClick={onOpenShop}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#dc561b]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-[#dc561b]"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             Visit Bookshop
@@ -344,7 +344,7 @@ export function LittlePawsClub({
                 </div>
                 <a
                   href={`/?purchase=success&session_id=${encodeURIComponent(order.sessionId)}`}
-                  className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#1f80d4]"
+                  className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-[#1f80d4]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Open Download Center
@@ -383,7 +383,7 @@ export function LittlePawsClub({
             <button
               key={v}
               onClick={() => setActiveVolume(v)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+              className={`rounded-full px-3.5 py-3.5 text-sm font-extrabold transition ${
                 activeVolume === v
                   ? "bg-[#2f96eb] text-white"
                   : "bg-[#fff8e6] text-[#5c3d24] hover:bg-[#ffefc2]"

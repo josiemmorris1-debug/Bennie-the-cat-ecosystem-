@@ -127,7 +127,7 @@ export function WorldBible() {
               <button
                 key={tab.id}
                 onClick={() => setSection(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-3.5 text-sm font-bold transition ${
                   active
                     ? "bg-[#2b241d] text-white"
                     : "bg-[#f3eadb] text-[#574a3c] hover:bg-[#e8dcc8]"

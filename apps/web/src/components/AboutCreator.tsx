@@ -45,21 +45,21 @@ export function AboutCreator({ onNavigate }: AboutCreatorProps) {
             <div className="flex flex-wrap gap-2.5 pt-2">
               <button
                 onClick={() => onNavigate("stories", "book-001-lost-toy")}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 Read Bennie&apos;s First Story
               </button>
               <button
                 onClick={() => onNavigate("shop")}
-                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2f96eb] bg-white px-5 py-2.5 text-xs font-extrabold text-[#1e78c8] transition hover:bg-[#eef7ff]"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2f96eb] bg-white px-5 py-3.5 text-sm font-extrabold text-[#1e78c8] transition hover:bg-[#eef7ff]"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 Visit Bookshop
               </button>
               <button
                 onClick={() => onNavigate("club")}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#f5c75d] bg-[#fff7d1] px-5 py-2.5 text-xs font-extrabold text-[#8a4d09] transition hover:bg-[#ffefaa]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#f5c75d] bg-[#fff7d1] px-5 py-3.5 text-sm font-extrabold text-[#8a4d09] transition hover:bg-[#ffefaa]"
               >
                 <Crown className="h-3.5 w-3.5" />
                 Join Little Paws Club

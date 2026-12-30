@@ -334,7 +334,7 @@ export function KidsPlayground({
               <button
                 key={item.id}
                 onClick={() => setSubTab(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-3.5 text-sm font-extrabold transition ${
                   active
                     ? "bg-[#2f96eb] text-white shadow-sm"
                     : "bg-[#fff8d6] text-[#3d2817] hover:bg-[#ffefaa]"
@@ -405,7 +405,7 @@ export function KidsPlayground({
                 </div>
                 <button
                   onClick={handleSpeakAffirmation}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#3f9cd8] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#2e85be]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#3f9cd8] px-4 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#2e85be]"
                 >
                   <Volume2 className="h-4 w-4" />
                   Hear Bennie&apos;s Kind Words
@@ -470,7 +470,7 @@ export function KidsPlayground({
             <div className="w-full space-y-2">
               <button
                 onClick={() => setBreathingActive((b) => !b)}
-                className={`w-full rounded-full px-5 py-3 text-sm font-extrabold text-white shadow-sm transition ${
+                className={`w-full rounded-full px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition ${
                   breathingActive
                     ? "bg-[#c85628] hover:bg-[#b0491e]"
                     : "bg-[#3f9cd8] hover:bg-[#2e85be]"
@@ -507,14 +507,14 @@ export function KidsPlayground({
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={handleClearCanvas}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#d9c096] bg-white px-4 py-2 text-xs font-extrabold text-[#5c3d24] hover:bg-[#f7ebcf]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#d9c096] bg-white px-4 py-3.5 text-sm font-extrabold text-[#5c3d24] hover:bg-[#f7ebcf]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset Outline
               </button>
               <button
                 onClick={handleSaveDrawing}
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#e0723e] to-[#c65524] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:brightness-105"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#e0723e] to-[#c65524] px-4 py-3.5 text-sm font-extrabold text-white shadow-sm hover:brightness-105"
               >
                 <Download className="h-3.5 w-3.5" />
                 Save My Painting (+2 ⭐)
@@ -615,7 +615,7 @@ export function KidsPlayground({
               </span>
               <button
                 onClick={resetMemoryGame}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#3f9cd8] px-4 py-1.5 text-xs font-extrabold text-white hover:bg-[#2e85be]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#3f9cd8] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-[#2e85be]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Play Again

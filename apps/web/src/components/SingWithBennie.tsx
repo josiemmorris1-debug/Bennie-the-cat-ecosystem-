@@ -118,7 +118,7 @@ export function SingWithBennie() {
               {isPlaying ? (
                 <button
                   onClick={stopSong}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-rose-700"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-rose-700"
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
                   Stop Melody
@@ -126,7 +126,7 @@ export function SingWithBennie() {
               ) : (
                 <button
                   onClick={handlePlayMelody}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-purple-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-purple-700"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-purple-600 px-5 py-3.5 text-sm font-bold text-white shadow-xs hover:bg-purple-700"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   Play Sing-Along Melody
@@ -134,7 +134,7 @@ export function SingWithBennie() {
               )}
               <button
                 onClick={() => speakText(song.fullLyrics.join(" "), { rate: 0.85 })}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-2.5 text-sm font-bold text-[#4f4337] hover:bg-[#f3eadb]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-3.5 text-sm font-bold text-[#4f4337] hover:bg-[#f3eadb]"
               >
                 <Volume2 className="h-4 w-4" />
                 Speak Lyrics

@@ -113,7 +113,7 @@ export function BookshopAndAuthor({
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 onClick={onReadBook001}
-                className="inline-flex items-center gap-2 rounded-full bg-[#f26a2e] px-6 py-3 text-sm font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#df591e]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#f26a2e] px-6 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#df591e]"
               >
                 <BookOpen className="h-4 w-4" />
                 Read Story Preview
@@ -123,7 +123,7 @@ export function BookshopAndAuthor({
                   href={BOOK_001_AMAZON_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#232f3e] px-5 py-3 text-sm font-extrabold text-[#ff9900] shadow-sm transition hover:brightness-110"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#232f3e] px-5 py-3.5 text-sm font-extrabold text-[#ff9900] shadow-sm transition hover:brightness-110"
                 >
                   <ExternalLink className="h-4 w-4" />
                   Buy Paperback on Amazon
@@ -131,7 +131,7 @@ export function BookshopAndAuthor({
               ) : (
                 <button
                   onClick={() => jumpToLaunchAlert("Bennie and the Lost Toy (Paperback)")}
-                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#f5c75d] bg-[#fff7d1] px-5 py-3 text-sm font-extrabold text-[#8a4d09] transition hover:bg-[#ffefaa]"
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#f5c75d] bg-[#fff7d1] px-5 py-3.5 text-sm font-extrabold text-[#8a4d09] transition hover:bg-[#ffefaa]"
                 >
                   <Bell className="h-4 w-4" />
                   Get Paperback Launch Alert
@@ -139,7 +139,7 @@ export function BookshopAndAuthor({
               )}
               <button
                 onClick={onOpenBookplate}
-                className="inline-flex items-center gap-2 rounded-full border-2 border-[#2f96eb] bg-white px-5 py-3 text-sm font-extrabold text-[#1e78c8] transition hover:bg-[#eef7ff]"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-[#2f96eb] bg-white px-5 py-3.5 text-sm font-extrabold text-[#1e78c8] transition hover:bg-[#eef7ff]"
               >
                 <Printer className="h-4 w-4" />
                 Free Bookplate
@@ -201,7 +201,7 @@ export function BookshopAndAuthor({
                       addToCart(product.stripeProductId, 1);
                       onOpenCart?.();
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-3.5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" />
                     Add to Cart
@@ -210,7 +210,7 @@ export function BookshopAndAuthor({
                     href={product.checkoutUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#2f96eb] bg-white px-3 py-2 text-xs font-extrabold text-[#1e78c8] transition hover:bg-[#eef7ff]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#2f96eb] bg-white px-3 py-3.5 text-sm font-extrabold text-[#1e78c8] transition hover:bg-[#eef7ff]"
                   >
                     <ExternalLink className="h-3 w-3" />
                     Buy Now
@@ -228,7 +228,7 @@ export function BookshopAndAuthor({
             </div>
             <button
               onClick={onOpenClub}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#1f80d4]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-[#1f80d4]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Open Little Paws Club
@@ -278,21 +278,21 @@ export function BookshopAndAuthor({
                   {book.bookNumber === 1 ? (
                     <button
                       onClick={onReadBook001}
-                      className="rounded-full bg-[#2f96eb] px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#1f83d6]"
+                      className="rounded-full bg-[#2f96eb] px-3.5 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#1f83d6]"
                     >
                       Read Now
                     </button>
                   ) : book.bookNumber === 2 ? (
                     <button
                       onClick={onReadBook002}
-                      className="rounded-full bg-[#f26a2e] px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#df591e]"
+                      className="rounded-full bg-[#f26a2e] px-3.5 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#df591e]"
                     >
                       Read Now
                     </button>
                   ) : (
                     <button
                       onClick={() => jumpToLaunchAlert(book.title)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#fff5c8] px-3.5 py-1.5 text-xs font-extrabold text-[#8a4d09] transition hover:bg-[#ffeb99]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#fff5c8] px-3.5 py-3.5 text-sm font-extrabold text-[#8a4d09] transition hover:bg-[#ffeb99]"
                     >
                       <Bell className="h-3 w-3" />
                       Notify Me
@@ -323,7 +323,7 @@ export function BookshopAndAuthor({
           </div>
           <button
             onClick={onOpenBookplate}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-3 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#df591e]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#df591e]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Personalize Your Free Bookplate
@@ -375,7 +375,7 @@ export function BookshopAndAuthor({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-full bg-[#2f96eb] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#1f83d6] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#2f96eb] px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#1f83d6] disabled:opacity-60"
           >
             <Mail className="h-3.5 w-3.5" />
             {submitting ? "Joining..." : "Join Free Printable Club"}

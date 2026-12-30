@@ -45,7 +45,7 @@ export function PrintablesStudio({ initialKind }: PrintablesStudioProps) {
               <button
                 key={item.id}
                 onClick={() => setKind(item.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                className={`rounded-full px-4 py-3.5 text-sm font-bold transition ${
                   kind === item.id
                     ? "bg-blue-600 text-white"
                     : "bg-[#f3eadb] text-[#574a3c] hover:bg-[#e8dcc8]"
@@ -83,7 +83,7 @@ export function PrintablesStudio({ initialKind }: PrintablesStudioProps) {
           )}
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-full bg-[#2b241d] px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-[#44392e]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#2b241d] px-5 py-3.5 text-sm font-bold text-white shadow-xs hover:bg-[#44392e]"
           >
             <Printer className="h-4 w-4" />
             Print / Save PDF

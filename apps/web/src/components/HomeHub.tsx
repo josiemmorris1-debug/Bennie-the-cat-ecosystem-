@@ -136,7 +136,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
             </div>
             <button
               onClick={() => onNavigate("stories", "book-001-lost-toy")}
-              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#f26a2e] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b] sm:self-auto"
+              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#f26a2e] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#dc561b] sm:self-auto"
             >
               Open Stories Section
               <ArrowRight className="h-4 w-4" />
@@ -243,7 +243,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
             </div>
             <button
               onClick={() => onNavigate("play")}
-              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#2f96eb] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#1f80d4] sm:self-auto"
+              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#2f96eb] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#1f80d4] sm:self-auto"
             >
               Open Play Section
               <ArrowRight className="h-4 w-4" />
@@ -347,7 +347,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
             </div>
             <button
               onClick={() => onNavigate("atlas")}
-              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#2f9d57] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#258347] sm:self-auto"
+              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#2f9d57] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#258347] sm:self-auto"
             >
               Explore World Section
               <ArrowRight className="h-4 w-4" />
@@ -428,7 +428,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
             </div>
             <button
               onClick={() => onNavigate("shop")}
-              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#f26a2e] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b] sm:self-auto"
+              className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#f26a2e] px-5 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#dc561b] sm:self-auto"
             >
               Open Full Bookshop
               <ArrowRight className="h-4 w-4" />
@@ -467,7 +467,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
                       addToCart(product.stripeProductId, 1);
                       onOpenCart?.();
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-4 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" />
                     Add to Cart
@@ -537,7 +537,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
             </div>
             <button
               onClick={() => onNavigate("about")}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#2f9d57] px-6 py-3 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#258347]"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#2f9d57] px-6 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#258347]"
             >
               Read Josie&apos;s Story
               <ArrowRight className="h-4 w-4" />

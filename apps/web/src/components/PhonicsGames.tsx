@@ -130,7 +130,7 @@ export function PhonicsGames() {
           <p className="text-base font-bold text-[#4f4337]">{challenge.hint}</p>
           <button
             onClick={() => speakText(challenge.targetWord, { rate: 0.8 })}
-            className="mt-3 inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-blue-700"
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3.5 text-sm font-bold text-white shadow-xs hover:bg-blue-700"
           >
             <Volume2 className="h-4 w-4" />
             Hear the Word
@@ -187,14 +187,14 @@ export function PhonicsGames() {
           <div className="mt-6 flex items-center justify-center gap-3">
             <button
               onClick={resetChallenge}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-2 text-sm font-bold text-[#4f4337] hover:bg-[#f3eadb]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-3.5 text-sm font-bold text-[#4f4337] hover:bg-[#f3eadb]"
             >
               <RotateCcw className="h-4 w-4" />
               Reset
             </button>
             <button
               onClick={nextChallenge}
-              className="rounded-full bg-[#2b241d] px-5 py-2 text-sm font-bold text-white hover:bg-[#44392e]"
+              className="rounded-full bg-[#2b241d] px-5 py-3.5 text-sm font-bold text-white hover:bg-[#44392e]"
             >
               Next Word →
             </button>
