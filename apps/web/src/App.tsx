@@ -172,11 +172,6 @@ export function App() {
     } catch {
       // ignore storage errors
     }
-    if (activeTab !== "home") {
-      clearPurchaseQuery();
-      setActiveTab("home");
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
