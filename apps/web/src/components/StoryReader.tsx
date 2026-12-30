@@ -852,14 +852,14 @@ export function StoryReader({
           tabIndex={0}
           role="region"
           aria-label={`Page ${page.pageNumber} story text`}
-          className="relative z-10 mt-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f80e0] sm:max-h-[58%]"
+          className="relative z-10 mt-auto flex min-h-0 flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f80e0] sm:max-h-[62%]"
         >
           {/* Scalloped cream cloud ridge with delicate golden rim */}
           <svg
             viewBox="0 0 600 38"
             preserveAspectRatio="none"
             aria-hidden="true"
-            className="-mb-px block h-6 w-full drop-shadow-[0_-3px_5px_rgba(108,78,42,0.16)] sm:h-7"
+            className="-mb-px block h-6 w-full shrink-0 drop-shadow-[0_-3px_5px_rgba(108,78,42,0.16)] sm:h-7"
           >
             <path
               d="M0,38 L0,28 Q37,6 75,20 Q112,2 150,16 Q187,0 225,14 Q262,-2 300,12 Q337,-2 375,14 Q412,0 450,16 Q487,2 525,20 Q562,6 600,28 L600,38 Z"
@@ -873,7 +873,7 @@ export function StoryReader({
             />
           </svg>
 
-          <div className="bg-[#fffcf5]/97 px-4 pt-1 pb-3.5 sm:max-h-[215px] sm:overflow-y-auto sm:px-5 sm:pb-4">
+          <div className="min-h-0 flex-1 overflow-y-auto bg-[#fffcf5]/97 px-4 pt-1 pb-3.5 sm:px-5 sm:pb-4">
             {isCover ? (
               <div className="text-center">
                 <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#8a5c24]">
