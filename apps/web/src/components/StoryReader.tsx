@@ -514,16 +514,36 @@ function pageNumberToSpreadIdx(pageNum: number): number {
   return Math.floor(pageNum / 2);
 }
 
+function resolveBookNumber(storyId?: string | null): number | null {
+  if (!storyId) return null;
+  if (STORY_ID_TO_BOOK_NUMBER[storyId]) {
+    return STORY_ID_TO_BOOK_NUMBER[storyId];
+  }
+  const match = storyId.match(/^book-(\d+)$/i);
+  if (match) {
+    const num = Number(match[1]);
+    if (num >= 1 && num <= BOOK_REGISTRY_250.length) {
+      return num;
+    }
+  }
+  return null;
+}
+
 interface StoryReaderProps {
   initialStoryId?: string | null;
+  requestKey?: number;
   onShowOnAtlas: (storyId?: string) => void;
 }
 
-export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReaderProps) {
-  const initialBookNum =
-    (initialStoryId && STORY_ID_TO_BOOK_NUMBER[initialStoryId]) || 1;
+export function StoryReader({
+  initialStoryId = null,
+  requestKey = 0,
+  onShowOnAtlas,
+}: StoryReaderProps) {
+  const initialResolvedBook = resolveBookNumber(initialStoryId);
 
-  const [selectedBookNum, setSelectedBookNum] = useState<number>(initialBookNum);
+  const [selectedBookNum, setSelectedBookNum] = useState<number>(initialResolvedBook ?? 1);
+  const [isBookOpen, setIsBookOpen] = useState<boolean>(Boolean(initialResolvedBook));
   const [shelfFilter, setShelfFilter] = useState<"featured" | number>("featured");
   const [shelfSearch, setShelfSearch] = useState("");
   const [viewMode, setViewMode] = useState<"spread" | "single">("spread");
@@ -543,14 +563,19 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const primaryLoc = LOCATION_BY_ID[pkg.locations.primaryId];
 
   useEffect(() => {
-    if (initialStoryId && STORY_ID_TO_BOOK_NUMBER[initialStoryId]) {
-      setSelectedBookNum(STORY_ID_TO_BOOK_NUMBER[initialStoryId]);
+    const resolved = resolveBookNumber(initialStoryId);
+    if (resolved) {
+      setSelectedBookNum(resolved);
+      setIsBookOpen(true);
       setCurrentPageNum(1);
       setShowQuiz(false);
       setQuizAnswers({});
       setActiveWord(null);
+    } else if (requestKey > 0) {
+      handleStop();
+      setIsBookOpen(false);
     }
-  }, [initialStoryId]);
+  }, [initialStoryId, requestKey]);
 
   const currentSpreadIdx = pageNumberToSpreadIdx(currentPageNum);
   const visiblePageNumbers =
@@ -562,10 +587,10 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const hasVisibleStoryPage = visiblePageNumbers.some((n) => n >= 3);
 
   useEffect(() => {
-    if (selectedBookNum === 1 && hasVisibleStoryPage) {
+    if (isBookOpen && selectedBookNum === 1 && hasVisibleStoryPage) {
       awardKidStar("lost-toy-reader", 1);
     }
-  }, [selectedBookNum, hasVisibleStoryPage, currentPageNum]);
+  }, [isBookOpen, selectedBookNum, hasVisibleStoryPage, currentPageNum]);
 
   useEffect(() => {
     return () => stopSpeaking();
@@ -612,6 +637,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!isBookOpen) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         goNext();
@@ -627,10 +653,18 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const handleSelectBook = (bookNumber: number) => {
     handleStop();
     setSelectedBookNum(bookNumber);
+    setIsBookOpen(true);
     setCurrentPageNum(1);
     setShowQuiz(false);
     setQuizAnswers({});
     setActiveWord(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleBackToShelf = () => {
+    handleStop();
+    setIsBookOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleReadVisiblePages = () => {
@@ -821,8 +855,9 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
 
   return (
     <div className="space-y-6">
-      {/* 24-Page Storybook Library Shelf */}
-      <section className="rounded-3xl border border-[#f2dfd0] bg-white p-5 shadow-2xs">
+      {!isBookOpen ? (
+      /* 24-Page Storybook Library Shelf */
+      <section className="rounded-3xl border border-[#f2dfd0] bg-white p-5 shadow-2xs sm:p-6">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffefe6] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#c84d18]">
@@ -893,7 +928,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
             Showing {shelfBooks.length} matching {shelfBooks.length === 1 ? "book" : "books"}
           </p>
         )}
-        <div className="mt-4 grid max-h-[30rem] gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {shelfBooks.map((b) => {
             const active = b.bookNumber === selectedBookNum;
             const coverImg = getBookCoverArt(b.bookNumber);
@@ -939,13 +974,21 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
           </p>
         )}
       </section>
-
-      {/* Active 24-Page Open-Book Reader */}
+      ) : (
+      /* Active 24-Page Open-Book Reader */
       <div className="grid gap-6 xl:grid-cols-[1fr_290px]">
         <div className="rounded-3xl border border-[#ead8bc] bg-gradient-to-b from-[#fffbf2] to-[#fffdf9] p-4 shadow-sm sm:p-6">
           {/* Reader Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efe3cf] pb-4">
-            <div>
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={handleBackToShelf}
+                className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-3 py-1 text-xs font-extrabold text-[#c84d18] transition hover:bg-[#ffe4cc]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to All Books
+              </button>
               <div className="text-xs font-extrabold uppercase tracking-wide text-[#1e78c8]">
                 24-Page Illustrated Storybook · Volume {pkg.volumeNumber}: {pkg.volumeTheme}
               </div>
@@ -1297,6 +1340,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
           </div>
         </aside>
       </div>
+      )}
     </div>
   );
 }

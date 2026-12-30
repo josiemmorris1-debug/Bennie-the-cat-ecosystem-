@@ -54,8 +54,8 @@ const TOP_SECTIONS: TopSection[] = [
   },
   {
     id: "stories",
-    label: "Stories",
-    desc: "Read-Alongs & Phonics",
+    label: "Books",
+    desc: "24-Page Books & Phonics",
     icon: BookOpen,
     matches: ["stories", "phonics"],
   },
@@ -75,7 +75,7 @@ const TOP_SECTIONS: TopSection[] = [
   },
   {
     id: "shop",
-    label: "Bookshop",
+    label: "Shop",
     desc: "Books & Digital Packs",
     icon: ShoppingBag,
     matches: ["shop"],
