@@ -233,6 +233,7 @@ function extractTitleFocus(title: string): string {
 }
 
 const PROPOSAL_TITLE_PATTERN = /^Book\s+\d+\s*[—-]\s*(.+?)\s*\(Proposal\)$/i;
+const PROPOSAL_HEADER_STOPWORDS = new Set(["foundations", "big"]);
 
 function extractTitleKeyTerms(title: string): string[] {
   const proposalMatch = title.match(PROPOSAL_TITLE_PATTERN);
@@ -241,7 +242,12 @@ function extractTitleKeyTerms(title: string): string[] {
     .replace(/[^a-zA-Z\s]/g, " ")
     .toLowerCase()
     .split(/\s+/)
-    .filter((w) => w.length >= 3 && !TITLE_STOPWORDS.has(w));
+    .filter(
+      (w) =>
+        w.length >= 3 &&
+        !TITLE_STOPWORDS.has(w) &&
+        (!proposalMatch || !PROPOSAL_HEADER_STOPWORDS.has(w))
+    );
 }
 
 function pickEmotionForBook(bookNumber: number, title: string, theme: string): EmotionalLearningEntry {
@@ -304,13 +310,9 @@ export function validateAutonomousBookPackage(
     pkg.cast.siblings.every((s) => validSiblingNames.has(s)) &&
     pkg.cast.friends.every((f) => validFriendNames.has(f));
 
-  const isProposalTitle = PROPOSAL_TITLE_PATTERN.test(pkg.title);
   const titleTerms = extractTitleKeyTerms(pkg.title);
   const plotAligned =
-    titleTerms.length === 0 ||
-    (isProposalTitle
-      ? titleTerms.some((term) => mainStoryText.includes(term))
-      : titleTerms.every((term) => mainStoryText.includes(term)));
+    titleTerms.length === 0 || titleTerms.every((term) => mainStoryText.includes(term));
 
   const atlasPages = pkg.pages.filter((p) => p.section === "Whiskerly Woods Atlas");
   const hasAtlasMaps =
