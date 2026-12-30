@@ -738,12 +738,59 @@ export function StoryReader({
     speakText(`${sw.word}. ${sw.meaning}`, { rate: 0.9 });
   };
 
-  const renderInteractiveText = (text: string) => {
+  const renderInteractiveText = (text: string, withDropCap = false) => {
     const wordMap = new Map(sightWords.map((w) => [w.word.toLowerCase(), w]));
     const tokens = text.split(/(\b[A-Za-z]+\b)/g);
+    const hasDropCap = withDropCap && text.length > 1 && /[A-Za-z]/.test(text[0]);
+    const dropCapTokenIdx = hasDropCap ? tokens.findIndex((t) => /^[A-Za-z]+$/.test(t)) : -1;
 
     return tokens.map((token, idx) => {
       const match = wordMap.get(token.toLowerCase());
+      if (idx === dropCapTokenIdx) {
+        const firstLetter = token[0].toUpperCase();
+        const restLetters = token.slice(1);
+        const badgeClass =
+          "float-left mr-2.5 mb-0.5 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#daae4e] bg-[#269eac] font-display text-2xl leading-none font-bold text-[#fffae8] shadow-xs ring-1 ring-inset ring-[#fff5d0]/70 sm:h-11 sm:w-11 sm:text-[26px]";
+        if (!match) {
+          return (
+            <span key={idx}>
+              <span aria-hidden="true" className={badgeClass}>
+                {firstLetter}
+              </span>
+              <span className="sr-only">{token[0]}</span>
+              {restLetters}
+            </span>
+          );
+        }
+        const title = match.phonics
+          ? `Tap to hear "${match.word}" (${match.phonics})`
+          : `Tap to hear "${match.word}"`;
+        return (
+          <span key={idx}>
+            <button
+              type="button"
+              onClick={() => handleWordClick(match)}
+              className={`${badgeClass} cursor-pointer transition hover:brightness-105`}
+              aria-label={`Hear sight word ${match.word}`}
+              title={title}
+            >
+              {firstLetter}
+            </button>
+            {restLetters && (
+              <button
+                type="button"
+                onClick={() => handleWordClick(match)}
+                className="mr-0.5 inline-block rounded-md bg-amber-100/95 px-1.5 py-0.5 font-extrabold text-amber-950 underline decoration-amber-500 decoration-2 underline-offset-2 transition hover:bg-amber-200"
+                title={title}
+              >
+                <span className="sr-only">{token[0]}</span>
+                {restLetters}
+              </button>
+            )}
+          </span>
+        );
+      }
+
       if (!match) return <span key={idx}>{token}</span>;
       return (
         <button
@@ -928,20 +975,7 @@ export function StoryReader({
                   </div>
                 ) : (
                   <div className="mt-1.5 text-xs leading-relaxed font-semibold text-[#34261a] sm:text-[13.5px]">
-                    {cleanedBody.length > 1 && /[A-Za-z]/.test(cleanedBody[0]) ? (
-                      <>
-                        <span
-                          aria-hidden="true"
-                          className="float-left mr-2.5 mb-0.5 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#daae4e] bg-[#269eac] font-display text-2xl leading-none font-bold text-[#fffae8] shadow-xs ring-1 ring-inset ring-[#fff5d0]/70 sm:h-11 sm:w-11 sm:text-[26px]"
-                        >
-                          {cleanedBody[0].toUpperCase()}
-                        </span>
-                        <span className="sr-only">{cleanedBody[0]}</span>
-                        {renderInteractiveText(cleanedBody.slice(1))}
-                      </>
-                    ) : (
-                      renderInteractiveText(cleanedBody)
-                    )}
+                    {renderInteractiveText(cleanedBody, true)}
                   </div>
                 )}
               </div>
