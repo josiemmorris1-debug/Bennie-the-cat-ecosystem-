@@ -734,7 +734,12 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
     ? pages.map((page) => {
         const override = featuredOverrides[page.pageNumber];
         return override
-          ? { ...page, heading: override.heading, bodyText: override.bodyText }
+          ? {
+              ...page,
+              heading: override.heading,
+              bodyText: override.bodyText,
+              illustrationPrompt: override.illustrationPrompt ?? page.illustrationPrompt,
+            }
           : page;
       })
     : pages;

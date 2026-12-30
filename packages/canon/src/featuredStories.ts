@@ -6,6 +6,7 @@
 export interface FeaturedStoryPageOverride {
   heading: string;
   bodyText: string;
+  illustrationPrompt?: string;
 }
 
 export const FEATURED_GEMINI_STORY_PAGES: Record<
@@ -67,7 +68,8 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     },
     "18": {
       "heading": "Braving a New Verse",
-      "bodyText": "Bear took a deep, calm breath, strummed a gentle chord, and began to sing his sweet woodland melody. His warm voice drifted into the starlight, filling the night air with peace. Everyone listened in cozy silence, mesmerized by every sweet note."
+      "bodyText": "Bear took a deep, calm breath, strummed a gentle chord, and began to sing his sweet woodland melody. His warm voice drifted into the starlight, filling the night air with peace. Everyone listened in cozy silence, mesmerized by every sweet note.",
+      "illustrationPrompt": "Heartwarming watercolor of Bear strumming his small wooden lute and singing happily beside golden lanterns while Bennie and woodland friends listen warmly."
     },
     "19": {
       "heading": "Starlight Cheers in Whiskerly Woods",
@@ -129,7 +131,8 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     },
     "18": {
       "heading": "Braving a New Verse",
-      "bodyText": "Phineas took a gentle breath and strummed the first soft chord, his sweet voice singing of sage green leaves and starry skies. Sparkle Butterflies twirled to his lullaby, casting warm golden light through the woods. Bear and Peanut tapped their paws in soft, steady rhythm."
+      "bodyText": "Phineas took a gentle breath and strummed the first soft chord, his sweet voice singing of sage green leaves and starry skies. Sparkle Butterflies twirled to his lullaby, casting warm golden light through the woods. Bear and Peanut tapped their paws in soft, steady rhythm.",
+      "illustrationPrompt": "Heartwarming watercolor of Phineas strumming his little ukulele and singing happily beside golden lanterns while Bennie, Bear, and Peanut tap along under twinkling Sparkle Butterflies."
     },
     "19": {
       "heading": "Starlight Cheers in Whiskerly Woods",
@@ -191,7 +194,8 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     },
     "18": {
       "heading": "Braving a New Verse",
-      "bodyText": "Casper plucked the strings, singing a sweet surprise melody about the tall trees of Whiskerly Woods. His voice grew stronger with every heartwarming note as Willow clapped along. Braving a new verse felt thrilling, filling the room with happy harmony."
+      "bodyText": "Casper plucked the strings, singing a sweet surprise melody about the tall trees of Whiskerly Woods. His voice grew stronger with every heartwarming note as Willow clapped along. Braving a new verse felt thrilling, filling the room with happy harmony.",
+      "illustrationPrompt": "Heartwarming watercolor of Casper playing his wooden lute and singing happily beside golden lanterns while Bennie and Willow clap along."
     },
     "19": {
       "heading": "Starlight Cheers in Whiskerly Woods",
@@ -253,7 +257,8 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     },
     "18": {
       "heading": "Braving a New Verse",
-      "bodyText": "Brucie stumbled on a high note and felt a brief flutter of stage fright in his chest. Remembering Bennie's breathing lesson, he took a slow, deep breath and smiled. He hummed a soft buttercup yellow tune and found his courage again."
+      "bodyText": "Brucie stumbled on a high note and felt a brief flutter of stage fright in his chest. Remembering Bennie's breathing lesson, he took a slow, deep breath and smiled. He hummed a soft buttercup yellow tune and found his courage again.",
+      "illustrationPrompt": "Heartwarming watercolor of Brucie holding his little wooden lute, taking a calm breath, and humming bravely beside golden lanterns while Bennie smiles encouragingly."
     },
     "19": {
       "heading": "Starlight Cheers in Whiskerly Woods",
@@ -315,7 +320,8 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     },
     "18": {
       "heading": "Braving a New Verse",
-      "bodyText": "Bear took a deep, calm breath, looked at Bennie's friendly face, and sang out the new verse. His deep voice resonated sweetly through the quiet evening air, filling the woods with harmony. Glowing fireflies flickered in rhythm, dancing to every gentle note Bear sang."
+      "bodyText": "Bear took a deep, calm breath, looked at Bennie's friendly face, and sang out the new verse. His deep voice resonated sweetly through the quiet evening air, filling the woods with harmony. Glowing fireflies flickered in rhythm, dancing to every gentle note Bear sang.",
+      "illustrationPrompt": "Heartwarming watercolor of Bear playing his wooden banjo and singing warmly beside golden lanterns and glowing fireflies while Bennie cheers him on."
     },
     "19": {
       "heading": "Starlight Cheers in Whiskerly Woods",
@@ -377,7 +383,8 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     },
     "18": {
       "heading": "A Sweet and Brave Melody",
-      "bodyText": "\"Check what is true right now, Phineas,\" Bennie encouraged warmly. \"Your friends are right here, and we love your song.\" Phineas took a deep, calm breath, touched Bennie's soft bow for good luck, and played a note as sweet as honey."
+      "bodyText": "\"Check what is true right now, Phineas,\" Bennie encouraged warmly. \"Your friends are right here, and we love your song.\" Phineas took a deep, calm breath, touched Bennie's soft bow for good luck, and played a note as sweet as honey.",
+      "illustrationPrompt": "Heartwarming watercolor of Phineas playing a gentle melody on his little wooden flute beside golden twilight lanterns while Bennie encourages him warmly."
     },
     "19": {
       "heading": "Starlight Cheers in the Dell",
