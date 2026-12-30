@@ -706,7 +706,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
     return (
       <article
         key={page.pageNumber}
-        className={`relative flex aspect-[8.625/8.75] flex-col justify-between overflow-hidden bg-[#fff9ec] ${
+        className={`relative flex min-h-[400px] flex-col justify-between overflow-hidden bg-[#fff9ec] sm:min-h-0 sm:aspect-[8.625/8.75] ${
           side === "left"
             ? "rounded-t-2xl border-b border-[#e9d7b8] md:rounded-l-2xl md:rounded-tr-none md:border-r md:border-b-0"
             : side === "right"
@@ -757,7 +757,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
         </div>
 
         {/* Text-Over-Art Feathered Warm Cream Overlay */}
-        <div className="relative z-10 mt-auto bg-gradient-to-t from-[#fffaf0]/97 via-[#fffaf0]/92 to-[#fffaf0]/0 px-4 pt-10 pb-4 sm:px-6 sm:pb-5">
+        <div className="relative z-10 mt-auto bg-gradient-to-t from-[#fffaf0]/97 via-[#fffaf0]/92 to-[#fffaf0]/0 px-4 pt-10 pb-4 sm:max-h-[75%] sm:overflow-y-auto sm:px-6 sm:pb-5">
           {isCover ? (
             <div className="rounded-2xl border border-[#f2dcad] bg-[#fffdf7]/92 p-4 text-center shadow-sm backdrop-blur-xs">
               <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#d9531e]">
