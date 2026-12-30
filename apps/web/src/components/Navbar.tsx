@@ -107,8 +107,9 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers, onOpenCart }: N
   };
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#f0e2c6] bg-white/95 shadow-[0_6px_24px_-16px_rgba(45,30,18,0.18)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+    <header className="no-print sticky top-0 z-30 bg-gradient-to-r from-[#4eb4f7] via-[#349ce9] to-[#288ad9] py-2.5 shadow-[0_8px_24px_-14px_rgba(24,84,140,0.45)]">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8">
+        <div className="flex h-14 items-center justify-between gap-2 rounded-full bg-white/98 px-3 shadow-[0_6px_18px_-8px_rgba(24,84,140,0.28)] ring-2 ring-white/70 sm:gap-3 sm:px-4">
         {/* Brand */}
         <button
           onClick={() => chooseTab("home")}
@@ -124,7 +125,7 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers, onOpenCart }: N
               Bennie the Cat
             </span>
             <span className="hidden text-[11px] font-bold text-[#2f96eb] xl:block">
-              Whiskerly Woods Storybook World
+              Whiskerly Woods
             </span>
           </div>
         </button>
@@ -138,9 +139,9 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers, onOpenCart }: N
               <button
                 key={item.id}
                 onClick={() => chooseTab(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-extrabold transition xl:text-sm ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition xl:text-sm ${
                   active
-                    ? "bg-[#2f96eb] text-white shadow-xs"
+                    ? "bg-[#2f9e5b] text-white shadow-xs"
                     : "text-[#3d2817] hover:bg-[#fff6cf] hover:text-[#2d1e12]"
                 }`}
               >
@@ -208,11 +209,12 @@ export function Navbar({ activeTab, onSelectTab, onOpenStickers, onOpenCart }: N
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
+        </div>
       </div>
 
       {/* Mobile / Tablet Section Menu */}
       {mobileOpen && (
-        <div className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[#f0e2c6] bg-white px-4 py-4 shadow-lg lg:hidden">
+        <div className="mx-3 mt-2 max-h-[calc(100vh-5rem)] overflow-y-auto rounded-3xl border border-[#f0e2c6] bg-white px-4 py-4 shadow-lg sm:mx-6 lg:hidden">
           <div className="grid gap-1.5">
             {TOP_SECTIONS.map((item) => {
               const Icon = item.icon;
