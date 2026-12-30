@@ -4,6 +4,7 @@ import {
   WORLD_CREATURES,
 } from "./characters";
 import { BENNIE_EMOTIONS_25 } from "./emotions";
+import { FEATURED_GEMINI_STORY_PAGES } from "./featuredStories";
 import { CORE_LOCATIONS } from "./locations-core";
 import { EXPANSION_II_LOCATIONS } from "./locations-expansion";
 import { RESIDENTIAL_ESTATE_LOCATIONS } from "./locations-estates";
@@ -728,6 +729,16 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
     },
   ];
 
+  const featuredOverrides = FEATURED_GEMINI_STORY_PAGES[entry.bookNumber];
+  const resolvedPages: AutonomousBookPage[] = featuredOverrides
+    ? pages.map((page) => {
+        const override = featuredOverrides[page.pageNumber];
+        return override
+          ? { ...page, heading: override.heading, bodyText: override.bodyText }
+          : page;
+      })
+    : pages;
+
   const kdpMetadata: KdpMetadataPackage = {
     bookCode,
     bookNumber: entry.bookNumber,
@@ -783,7 +794,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
     },
     routeStops,
     sightWords,
-    pages,
+    pages: resolvedPages,
     kdpMetadata,
   };
 

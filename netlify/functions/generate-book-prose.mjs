@@ -107,42 +107,53 @@ async function callAnthropic(userPrompt) {
 }
 
 async function callGemini(userPrompt) {
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const resp = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": process.env.GEMINI_API_KEY,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0.7,
-          responseMimeType: "application/json",
+  const modelsToTry = process.env.GEMINI_MODEL
+    ? [process.env.GEMINI_MODEL]
+    : ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+
+  let lastStatus = 500;
+  for (const model of modelsToTry) {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
         },
-      }),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+            responseMimeType: "application/json",
+          },
+        }),
+      }
+    );
+    if (!resp.ok) {
+      lastStatus = resp.status;
+      if (resp.status === 404 || resp.status === 503) {
+        continue;
+      }
+      throw new Error(`Gemini API error (${resp.status})`);
     }
-  );
-  if (!resp.ok) {
-    throw new Error(`Gemini API error (${resp.status})`);
+    const data = await resp.json();
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const text = parts
+      .filter((part) => !part?.thought && typeof part?.text === "string")
+      .map((part) => part.text)
+      .join("");
+    if (!text) throw new Error("Empty Gemini response");
+    try {
+      return { provider: "gemini", model, parsed: JSON.parse(text) };
+    } catch {
+      const match = text.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Gemini response did not contain JSON");
+      return { provider: "gemini", model, parsed: JSON.parse(match[0]) };
+    }
   }
-  const data = await resp.json();
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  const text = parts
-    .filter((part) => !part?.thought && typeof part?.text === "string")
-    .map((part) => part.text)
-    .join("");
-  if (!text) throw new Error("Empty Gemini response");
-  try {
-    return { provider: "gemini", model, parsed: JSON.parse(text) };
-  } catch {
-    const match = text.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error("Gemini response did not contain JSON");
-    return { provider: "gemini", model, parsed: JSON.parse(match[0]) };
-  }
+  throw new Error(`Gemini API error (${lastStatus})`);
 }
 
 export async function handler(event) {
