@@ -20,7 +20,7 @@ import { BookMarked, Compass, Home, Search, ShieldCheck, Sparkles, Users } from 
 type BibleSection = "bennie-identity" | "locations" | "characters" | "residential-rule" | "trails";
 
 export function WorldBible() {
-  const [section, setSection] = useState<BibleSection>("locations");
+  const [section, setSection] = useState<BibleSection>("characters");
   const [selectedEmotion, setSelectedEmotion] = useState(
     BENNIE_PROTECTED_IDENTITY.magicalBlueBowSystem[0]
   );
