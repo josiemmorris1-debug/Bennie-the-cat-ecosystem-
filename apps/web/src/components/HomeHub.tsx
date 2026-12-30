@@ -43,7 +43,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
   return (
     <div className="page-fade">
       {/* HERO — Bright sunlit golden-sky watercolor welcome */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#fff5c8] via-[#fffdf4] to-[#ffffff]">
+      <section className="relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-[#bde5ff]/35 blur-3xl"
@@ -117,7 +117,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
       {/* SECTION 1 — STORIES & READING */}
       <section
         id="section-stories"
-        className="scroll-mt-20 border-t border-[#f3e3d3] bg-gradient-to-b from-[#fff8f2] to-[#ffffff] py-16"
+        className="scroll-mt-20 py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -224,7 +224,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
       {/* SECTION 2 — KIDS PLAY, MUSIC & CRAFTS */}
       <section
         id="section-play"
-        className="scroll-mt-20 border-t border-[#dff0fc] bg-gradient-to-b from-[#f3faff] to-[#ffffff] py-16"
+        className="scroll-mt-20 py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -328,7 +328,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
       {/* SECTION 3 — EXPLORE WHISKERLY WOODS */}
       <section
         id="section-world"
-        className="scroll-mt-20 border-t border-[#d8efe0] bg-gradient-to-b from-[#f3fbf6] to-[#ffffff] py-16"
+        className="scroll-mt-20 py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -409,7 +409,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
       {/* SECTION 4 — OFFICIAL BENNIE BOOKSHOP */}
       <section
         id="section-shop"
-        className="scroll-mt-20 border-t border-[#f5e3b8] bg-gradient-to-b from-[#fffbf0] to-[#ffffff] py-16"
+        className="scroll-mt-20 py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -482,7 +482,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
       {/* SECTION 5 — BENNIE'S LITTLE PAWS CLUB */}
       <section
         id="section-club"
-        className="scroll-mt-20 border-t border-[#e8dff8] bg-gradient-to-b from-[#f8f5ff] to-[#ffffff] py-16"
+        className="scroll-mt-20 py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="overflow-hidden rounded-[2rem] border border-[#dfd2f7] bg-white p-6 shadow-xs sm:p-10">
@@ -518,7 +518,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
       {/* SECTION 6 — ABOUT CREATOR JOSIE M. MORRIS */}
       <section
         id="section-about"
-        className="scroll-mt-20 border-t border-[#d8efe0] bg-gradient-to-b from-[#f4fcf7] to-[#ffffff] py-16"
+        className="scroll-mt-20 py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] border border-[#c9ead5] bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-8">

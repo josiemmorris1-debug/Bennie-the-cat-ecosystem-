@@ -21,7 +21,13 @@
 
   body {
     font-family: "Nunito", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    background-color: #fffefb;
+    background: linear-gradient(
+      180deg,
+      var(--bennie-sunshine) 0,
+      var(--bennie-parchment) 50vh,
+      #eef6ff 110vh,
+      var(--bennie-parchment) 170vh
+    );
     color: #2d1e12;
     -webkit-font-smoothing: antialiased;
   }
