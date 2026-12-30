@@ -14,7 +14,7 @@ import json
 import os
 import sys
 import textwrap
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 PAGE_SIZE_PRESETS = {
     "8.625x8.75": (8.625, 8.75),   # Amazon KDP 8.5 x 8.5 in square trim with bleed
@@ -257,6 +257,87 @@ def resolve_clean_art_path(art_root: str, art_rel: str, book_num: int, page_num:
     return os.path.join(art_root, CLEAN_TEXT_FREE_PLATES[0])
 
 
+def draw_scalloped_cloud(base_rgba: Image.Image, cloud_top: int) -> Image.Image:
+    """Draw Bennie's signature compact scalloped cream storybook cloud with a delicate golden rim."""
+    num_puffs = 8
+    step = PAGE_W / num_puffs
+    r_base = int(round(step * 0.78))
+    # Gentle arch highest in the middle, slightly lower at the edges
+    puffs = []
+    for i in range(num_puffs):
+        cx = int(round((i + 0.5) * step))
+        norm = abs((i + 0.5) / num_puffs - 0.5) * 2.0  # 0 at center, ~0.88 at edges
+        arch_drop = int(round(s(36) * (norm ** 1.7)))
+        cy = cloud_top + r_base + arch_drop
+        r = r_base + int(round(s(8) * (1.0 - norm)))
+        puffs.append((cx, cy, r))
+
+    fill_top = cloud_top + r_base + s(24)
+
+    # 1. Soft warm drop shadow behind the scalloped ridge
+    shadow = Image.new("RGBA", (PAGE_W, PAGE_H), (0, 0, 0, 0))
+    shd = ImageDraw.Draw(shadow)
+    for cx, cy, r in puffs:
+        shd.ellipse([cx - r, cy - r - s(6), cx + r, cy + r - s(6)], fill=(108, 78, 42, 56))
+    shd.rectangle([0, fill_top, PAGE_W, PAGE_H], fill=(108, 78, 42, 56))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=max(1, s(12))))
+    out = Image.alpha_composite(base_rgba, shadow)
+
+    # 2. Delicate warm golden rim peeking around the upper scallops
+    rim = Image.new("RGBA", (PAGE_W, PAGE_H), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rim)
+    rim_w = s(3)
+    for cx, cy, r in puffs:
+        rd.ellipse([cx - r - rim_w, cy - r - rim_w, cx + r + rim_w, cy + r + rim_w], fill=(224, 184, 96, 175))
+    rim = rim.filter(ImageFilter.GaussianBlur(radius=max(1, s(1))))
+    out = Image.alpha_composite(out, rim)
+
+    # 3. Warm cream storybook cloud fill
+    cloud = Image.new("RGBA", (PAGE_W, PAGE_H), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(cloud)
+    for cx, cy, r in puffs:
+        cd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 252, 245, 248))
+    cd.rectangle([0, fill_top, PAGE_W, PAGE_H], fill=(255, 252, 245, 248))
+    return Image.alpha_composite(out, cloud)
+
+
+def draw_fairytale_drop_cap(draw: ImageDraw.ImageDraw, x: int, y: int, size: int, letter: str):
+    """Draw Bennie's ornate turquoise-and-gold Fairytale Drop-Cap initial."""
+    rad = s(20)
+    inner_rad = s(13)
+    pad = s(8)
+    # Soft drop shadow
+    draw.rounded_rectangle(
+        [x + s(2), y + s(4), x + size + s(2), y + size + s(4)],
+        radius=rad,
+        fill=(110, 86, 52, 48),
+    )
+    # Turquoise badge with golden outer frame & warm cream inner hairline
+    draw.rounded_rectangle(
+        [x, y, x + size, y + size],
+        radius=rad,
+        fill=(38, 158, 172, 255),
+        outline=(218, 174, 78, 255),
+        width=s(4),
+    )
+    draw.rounded_rectangle(
+        [x + pad, y + pad, x + size - pad, y + size - pad],
+        radius=inner_rad,
+        outline=(255, 245, 208, 215),
+        width=s(2),
+    )
+    cap_font = load_font(int(round((size / SCALE) * 0.66)), bold=True)
+    cb = draw.textbbox((0, 0), letter, font=cap_font)
+    cw = cb[2] - cb[0]
+    ch = cb[3] - cb[1]
+    draw.text(
+        (x + (size - cw) // 2 - cb[0], y + (size - ch) // 2 - cb[1] - s(2)),
+        letter,
+        font=cap_font,
+        fill=(255, 250, 232, 255),
+    )
+
+
 def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
     canvas = Image.new("RGB", (PAGE_W, PAGE_H), (255, 252, 244))
 
@@ -275,13 +356,13 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
 
     rgba = canvas.convert("RGBA")
 
-    title_font = load_font(38, bold=True)
-    body_font = load_font(26, bold=False)
+    title_font = load_font(31, bold=True)
+    body_font = load_font(25, bold=False)
     cover_title_font = load_font(48, bold=True)
     author_font = load_font(24, bold=True)
-    page_num_font = load_font(20, bold=True)
+    page_num_font = load_font(22, bold=True)
 
-    safe_margin = s(102)  # KDP bleed (0.125 in) + live-element safe margin (~0.68 in total)
+    safe_margin = s(76)  # Compact KDP bleed + safe margin so the scalloped cloud stays sleek
     page_num = page.get("pageNumber", 1)
 
     # 2. Wrap heading and story body without silently dropping words
@@ -289,75 +370,103 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
     body_text = page.get("bodyText", "").strip()
     if page_num == 1:
         body_text = "A Whiskerly Woods Storybook · Written by Josie M. Morris · Bennie the Cat Media Co."
-    heading_lines = textwrap.wrap(heading_text, width=38)
-    line_h_heading = s(48)
-    if len(heading_lines) > 2:
-        title_font = load_font(33, bold=True)
-        heading_lines = textwrap.wrap(heading_text, width=44)
-        line_h_heading = s(41)
-    body_lines = textwrap.wrap(body_text, width=54)
 
-    # Measure text block height to size the soft bottom wash dynamically
-    line_h_body = s(36)
-    text_block_h = (
-        len(heading_lines) * line_h_heading
-        + s(14)
-        + len(body_lines) * line_h_body
-        + s(46)
-    )
-    wash_top = max(int(PAGE_H * 0.44), PAGE_H - safe_margin - text_block_h)
+    use_drop_cap = page_num > 1 and len(body_text) > 1 and body_text[0].isalpha()
+    drop_cap_size = s(88)
+    drop_cap_gap = s(18)
 
-    # Page 1 also gets a soft top title banner over the art
+    heading_lines = textwrap.wrap(heading_text, width=44)
+    line_h_heading = s(39)
+    if len(heading_lines) > 1:
+        title_font = load_font(28, bold=True)
+        heading_lines = textwrap.wrap(heading_text, width=48)
+        line_h_heading = s(35)
+
+    line_h_body = s(34)
+    if use_drop_cap:
+        # First 3 lines sit beside the turquoise-and-gold drop cap; remaining lines span full width
+        first_char = body_text[0].upper()
+        rest_text = body_text[1:]
+        narrow_lines = textwrap.wrap(rest_text, width=56)
+        if len(narrow_lines) > 3:
+            side_lines = narrow_lines[:3]
+            remainder = " ".join(narrow_lines[3:])
+            full_lines = textwrap.wrap(remainder, width=68)
+            body_lines = side_lines + full_lines
+        else:
+            body_lines = narrow_lines
+    else:
+        first_char = ""
+        body_lines = textwrap.wrap(body_text, width=66)
+
+    body_block_h = max(drop_cap_size if use_drop_cap else 0, len(body_lines) * line_h_body)
+    content_h = len(heading_lines) * line_h_heading + s(16) + body_block_h + s(38)
+    # Keep the scalloped cloud sleek (~24–27% of page height) while never clipping text
+    cloud_top = max(int(PAGE_H * 0.56), PAGE_H - content_h - s(64))
+
+    # Page 1 also gets a soft top title wash over the sky
     if page_num == 1:
-        rgba = apply_top_wash(rgba, s(235), max_alpha=215)
+        rgba = apply_top_wash(rgba, s(220), max_alpha=210)
 
-    rgba = apply_bottom_wash(rgba, wash_top, max_alpha=220)
+    rgba = draw_scalloped_cloud(rgba, cloud_top)
     draw = ImageDraw.Draw(rgba)
 
     if page_num == 1:
         book_title = pkg.get("title", heading_text)
         t_lines = textwrap.wrap(book_title, width=28)
-        cy = s(84)
+        cy = s(76)
         for line in t_lines:
             tb = draw.textbbox((0, 0), line, font=cover_title_font)
             tw = tb[2] - tb[0]
-            draw.text(((PAGE_W - tw) // 2, cy), line, fill=(45, 30, 18, 255), font=cover_title_font)
+            draw.text(((PAGE_W - tw) // 2, cy), line, fill=(32, 118, 132, 255), font=cover_title_font)
             cy += s(56)
         byline = "By Josie M. Morris · Whiskerly Woods"
         bb = draw.textbbox((0, 0), byline, font=author_font)
         bw = bb[2] - bb[0]
-        draw.text(((PAGE_W - bw) // 2, cy + s(6)), byline, fill=(30, 120, 200, 255), font=author_font)
+        draw.text(((PAGE_W - bw) // 2, cy + s(6)), byline, fill=(138, 92, 36, 255), font=author_font)
 
-    # 3. Draw crisp story text directly over the soft-washed art
-    ty = wash_top + s(18)
-    for line in heading_lines:
-        draw.text((safe_margin, ty), line, fill=(45, 30, 18, 255), font=title_font)
+    # 3. Centered teal heading with turquoise & gold sparkle dots
+    ty = cloud_top + s(44)
+    for idx, line in enumerate(heading_lines):
+        hb = draw.textbbox((0, 0), line, font=title_font)
+        hw = hb[2] - hb[0]
+        hx = (PAGE_W - hw) // 2
+        if idx == 0:
+            dot_y = ty + s(13)
+            draw.ellipse([hx - s(26), dot_y, hx - s(16), dot_y + s(10)], fill=(42, 168, 182, 235))
+            draw.ellipse([hx - s(40), dot_y + s(2), hx - s(33), dot_y + s(9)], fill=(222, 178, 76, 235))
+            draw.ellipse([hx + hw + s(16), dot_y, hx + hw + s(26), dot_y + s(10)], fill=(42, 168, 182, 235))
+            draw.ellipse([hx + hw + s(33), dot_y + s(2), hx + hw + s(40), dot_y + s(9)], fill=(222, 178, 76, 235))
+        draw.text((hx, ty), line, fill=(32, 124, 138, 255), font=title_font)
         ty += line_h_heading
 
-    ty += s(10)
-    for line in body_lines:
-        draw.text((safe_margin, ty), line, fill=(64, 42, 24, 255), font=body_font)
-        ty += line_h_body
+    ty += s(14)
 
-    # 4. Subtle reader-friendly page number pill (no internal BOOK-001/LOC-001 codes)
+    # 4. Fairytale Drop-Cap + warm serif story text
+    if use_drop_cap:
+        draw_fairytale_drop_cap(draw, safe_margin, ty, drop_cap_size, first_char)
+        ly = ty + s(2)
+        for i, line in enumerate(body_lines):
+            lx = safe_margin + drop_cap_size + drop_cap_gap if i < 3 else safe_margin
+            draw.text((lx, ly), line, fill=(52, 38, 26, 255), font=body_font)
+            ly += line_h_body
+    else:
+        ly = ty
+        for line in body_lines:
+            lb = draw.textbbox((0, 0), line, font=body_font)
+            lw = lb[2] - lb[0]
+            draw.text(((PAGE_W - lw) // 2, ly), line, fill=(52, 38, 26, 255), font=body_font)
+            ly += line_h_body
+
+    # 5. Subtle warm-gold page number in bottom-right corner
     if page_num > 1:
         num_txt = str(page_num)
         nb = draw.textbbox((0, 0), num_txt, font=page_num_font)
-        nw = nb[2] - nb[0] + s(28)
-        nh = s(36)
-        nx = PAGE_W - safe_margin - nw
-        ny = PAGE_H - safe_margin + s(10)
-        draw.rounded_rectangle(
-            [nx, ny, nx + nw, ny + nh],
-            radius=s(18),
-            fill=(255, 254, 250, 220),
-            outline=(232, 208, 164, 220),
-            width=s(2),
-        )
+        nw = nb[2] - nb[0]
         draw.text(
-            (nx + (nw - (nb[2] - nb[0])) // 2, ny + s(6)),
+            (PAGE_W - s(46) - nw, PAGE_H - s(46)),
             num_txt,
-            fill=(92, 67, 48, 255),
+            fill=(148, 114, 72, 220),
             font=page_num_font,
         )
 

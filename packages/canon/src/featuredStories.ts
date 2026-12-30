@@ -262,19 +262,19 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     "10": {
       "heading": "Asking Mama Bella for a Hug",
       "bodyText": "With a steadier breath, Bennie padded into the warm kitchen where Mama Bella was stirring honey oats. \"Mama, my heart feels heavy today,\" Bennie said softly. Mama Bella set down her wooden spoon and wrapped Bennie in the warmest hug.",
-      "illustrationPrompt": "A warm loving mother tuxedo cat in a soft sage-green apron kneeling in a sunlit rustic cottage kitchen to give a cozy comforting hug to the little black tuxedo kitten, honey-gold morning light pouring through the window.",
+      "illustrationPrompt": "An all-gray mother cat with a white patch on her chest, white-tipped paws, and a soft sky-blue Bluebell Apron kneeling in a sunlit rustic cottage kitchen to give a cozy comforting hug to Bennie, the little velvety black kitten with white chest patch, white-tipped paws, teal collar with gold star, and sparkly turquoise-blue bow, honey-gold morning light.",
       "artAsset": "/art/books/bennie-sad-day/page-10.jpg"
     },
     "11": {
       "heading": "Using Words for Big Feelings",
       "bodyText": "At the sunny kitchen table, Bennie sipped warm chamomile tea and practiced naming what happened. \"I felt sad about the rain, and then I felt frustrated when my blocks fell.\" Naming her feelings out loud made them feel half as heavy.",
-      "illustrationPrompt": "The little black tuxedo kitten sitting at a cozy honey-wood kitchen table holding a tiny warm sky-blue teacup with gentle steam, talking calmly with her kind mother cat across the table, buttercup flowers in a vase.",
+      "illustrationPrompt": "Bennie (velvety black kitten with white chest patch, white-tipped paws, teal collar with gold star, sparkly turquoise-blue bow) sitting at a cozy honey-wood kitchen table holding a tiny warm sky-blue teacup with gentle steam, talking calmly across the table with Mama Bella (an all-gray mother cat with a white chest patch, white-tipped paws, and Bluebell Apron), buttercup flowers in a vase.",
       "artAsset": "/art/books/bennie-sad-day/page-11.jpg"
     },
     "12": {
       "heading": "Sunbeams After the Rain",
-      "bodyText": "Just then, golden sunbeams broke through the clouds! Bennie's brother Brucie poked his head through the porch door. \"The rain stopped, Bennie! Want to take a slow walk through Whiskerly Woods together?\" Bennie nodded with a tiny hopeful smile.",
-      "illustrationPrompt": "The little black tuxedo kitten stepping onto a sunlit wooden porch beside a cheerful fluffy tabby-and-white brother kitten, looking out at sparkling wet sage-green woodland trees and golden sunbeams breaking through soft lavender clouds.",
+      "bodyText": "Just then, golden sunbeams broke through the clouds! Bennie's sister Brucie poked her head through the porch door. \"The rain stopped, Bennie! Want to take a slow walk through Whiskerly Woods together?\" Bennie nodded with a tiny hopeful smile.",
+      "illustrationPrompt": "Bennie (velvety black kitten with white chest patch, white-tipped paws, teal collar with gold star, sparkly turquoise-blue bow) stepping onto a sunlit wooden porch beside her gentle sister Brucie (an all-gray cat with a white neck spot, white paws, and a gold collar with stars), looking out at sparkling wet sage-green woodland trees and golden sunbeams.",
       "artAsset": "/art/books/bennie-sad-day/page-12.jpg"
     },
     "13": {
@@ -309,34 +309,34 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     },
     "18": {
       "heading": "Painting Her Feelings",
-      "bodyText": "At the sunny meadow clearing, her gentle brown bear friend Bear brought out watercolor paints. Bennie painted misty blue raindrops on one side of her paper and warm golden sunbeams on the other—turning her whole morning into art.",
-      "illustrationPrompt": "The little black tuxedo kitten painting a cheerful watercolor picture on a wooden easel in a sunlit meadow beside a gentle friendly brown bear holding a paintbrush, jars of sky-blue, buttercup-yellow, and lavender paint.",
+      "bodyText": "At the sunny meadow clearing, her gentle black cat brother Bear brought out watercolor paints. Bennie painted misty blue raindrops on one side of her paper and warm golden sunbeams on the other—turning her whole morning into art.",
+      "illustrationPrompt": "Bennie (velvety black kitten with white chest patch, white-tipped paws, teal collar with gold star, sparkly turquoise-blue bow) painting a cheerful watercolor picture of blue raindrops and golden sunbeams on a wooden easel in a sunlit meadow beside her gentle brother Bear (an all-black cat with warm gold eyes, green collar, and silver pendant) holding a paintbrush, jars of sky-blue, buttercup-yellow, and lavender paint.",
       "artAsset": "/art/books/bennie-sad-day/page-18.jpg"
     },
     "19": {
       "heading": "Helping a Friend Breathe Slow",
-      "bodyText": "Nearby, tiny field mouse Pip tripped and spilled his basket of shiny acorns, his eyes filling with tears. Bennie knelt right beside him. \"I had a sad morning too,\" she said kindly. \"Let's take one slow flower breath, and then we'll pick them up together.\"",
-      "illustrationPrompt": "The little black tuxedo kitten kneeling kindly on a forest path beside a tiny cute brown field mouse and a spilled woven basket of acorns, offering a comforting paw and gentle encouraging smile in warm golden light.",
+      "bodyText": "Nearby, tiny gray mouse Pip tripped and spilled his basket of shiny acorns, his eyes filling with tears. Bennie knelt right beside him. \"I had a sad morning too,\" she said kindly. \"Let's take one slow flower breath, and then we'll pick them up together.\"",
+      "illustrationPrompt": "Bennie (velvety black kitten with white chest patch, white-tipped paws, teal collar with gold star, sparkly turquoise-blue bow) kneeling kindly on a forest path beside Pip (a tiny cute gray mouse wearing a small mail satchel) and a spilled woven basket of shiny acorns, offering a comforting white-tipped paw and gentle encouraging smile in warm golden light.",
       "artAsset": "/art/books/bennie-sad-day/page-19.jpg"
     },
     "20": {
       "heading": "A Rainbow Over Whiskerly Woods",
       "bodyText": "From Starview Lookout, Bennie, Brucie, Sandy, Bear, and Pip gazed across Whiskerly Woods as a glowing pastel rainbow arched from hill to hill. \"It takes both rain and sunshine to make a rainbow,\" Bennie smiled.",
-      "illustrationPrompt": "The little black tuxedo kitten, a fluffy tabby kitten, a golden dog, a gentle brown bear, and a tiny mouse sitting together on a grassy hilltop overlooking a lush sage-green valley with a luminous pastel watercolor rainbow across the sky.",
+      "illustrationPrompt": "Bennie (velvety black kitten with white chest patch, white-tipped paws, sparkly turquoise-blue bow), Brucie (gray cat sister with white paws and gold star collar), Sandy (warm golden dog with floppy ears), Bear (all-black cat brother with green collar and silver pendant), and Pip (tiny gray mouse) sitting together on a grassy hilltop overlooking a lush sage-green valley with a luminous pastel watercolor rainbow across the sky.",
       "artAsset": "/art/books/bennie-sad-day/page-20.jpg",
       "clearMapSvg": true
     },
     "21": {
       "heading": "Bennie's Heart Lesson",
       "bodyText": "Bennie gently touched her tiny gold pendant necklace as her sky-blue bow sparkled bright and steady. \"I am brave when I feel my feelings,\" she promised herself. \"I can pause, breathe slow, use my words, and ask for help.\"",
-      "illustrationPrompt": "Warm radiant portrait of the little black tuxedo kitten resting her white paw over her tiny gold pendant necklace, her sparkly sky-blue bow shining softly in golden afternoon light surrounded by floating buttercup petals.",
+      "illustrationPrompt": "Warm radiant portrait of Bennie (velvety black kitten with white chest patch, white-tipped paws, teal collar with gold star charm, sparkly turquoise-blue bow) resting one white-tipped paw over her tiny gold star charm, her sparkly turquoise-blue bow shining softly in golden afternoon light surrounded by floating buttercup petals.",
       "artAsset": "/art/books/bennie-sad-day/page-21.jpg",
       "clearMapSvg": true
     },
     "22": {
-      "heading": "Cozy Tea at Bennie's Cottage",
-      "bodyText": "Back inside Bennie's cottage at sunset, everyone gathered around the warm table for honey biscuits and chamomile tea. The rained-out picnic had turned into the coziest indoor celebration of all.",
-      "illustrationPrompt": "Inside a warm glowing woodland cottage at golden sunset, the little black tuxedo kitten sharing chamomile tea and honey biscuits at a cozy wooden table with her tabby brother kitten, golden dog friend, and gentle brown bear.",
+      "heading": "Sunset Tea in Whiskerly Woods",
+      "bodyText": "At golden sunset beneath the tall woodland trees, Mama Bella poured steaming chamomile tea around the little wooden table as Bennie, Brucie, and Sandy gathered close. The rained-out morning had turned into the warmest celebration of all.",
+      "illustrationPrompt": "At golden sunset beneath tall woodland trees, Mama Bella (all-gray mother cat with white chest patch) pouring steaming chamomile tea around a little wooden table for Bennie (velvety black kitten with sparkly turquoise-blue bow), Brucie (gray sister kitten), and Sandy (warm golden floppy-eared dog).",
       "artAsset": "/art/books/bennie-sad-day/page-22.jpg",
       "clearMapSvg": true
     },
