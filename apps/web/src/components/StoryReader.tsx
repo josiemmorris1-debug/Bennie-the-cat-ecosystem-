@@ -757,7 +757,12 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
         </div>
 
         {/* Text-Over-Art Feathered Warm Cream Overlay */}
-        <div className="relative z-10 mt-auto bg-gradient-to-t from-[#fffaf0]/97 via-[#fffaf0]/92 to-[#fffaf0]/0 px-4 pt-10 pb-4 sm:max-h-[75%] sm:overflow-y-auto sm:px-6 sm:pb-5">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={`Page ${page.pageNumber} story text`}
+          className="relative z-10 mt-auto bg-gradient-to-t from-[#fffaf0]/97 via-[#fffaf0]/92 to-[#fffaf0]/0 px-4 pt-10 pb-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f80e0] sm:max-h-[75%] sm:overflow-y-auto sm:px-6 sm:pb-5"
+        >
           {isCover ? (
             <div className="rounded-2xl border border-[#f2dcad] bg-[#fffdf7]/92 p-4 text-center shadow-sm backdrop-blur-xs">
               <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#d9531e]">
