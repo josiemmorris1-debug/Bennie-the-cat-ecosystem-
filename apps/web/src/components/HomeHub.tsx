@@ -13,10 +13,11 @@ import {
   Sparkles,
   UserRound,
 } from "lucide-react";
-import { BENNIE_EMOTIONS_25, BOOK_REGISTRY_250 } from "@bennie/canon";
+import { BOOK_REGISTRY_250 } from "@bennie/canon";
 import { addToCart, SHOP_DIGITAL_PRODUCTS } from "../utils/commerceStore";
 import type { AppTab } from "./Navbar";
 import type { PrintableKind } from "./PrintablesStudio";
+import { getPublicBookTitle } from "./StoryReader";
 
 interface HomeHubProps {
   onNavigate: (tab: AppTab, storyId?: string, printableKind?: PrintableKind) => void;
@@ -115,14 +116,6 @@ const HOME_FRIENDS = [
   },
 ];
 
-function getCleanBookTitle(bookNumber: number, rawTitle: string): string {
-  if (!/^Book\s+\d+/i.test(rawTitle)) {
-    return rawTitle;
-  }
-  const emotion = BENNIE_EMOTIONS_25[(bookNumber - 1) % BENNIE_EMOTIONS_25.length]?.emotion;
-  return emotion ? `Bennie's ${emotion} Story` : "Whiskerly Woods Adventure";
-}
-
 export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const volumeRowRef = useRef<HTMLDivElement | null>(null);
@@ -132,7 +125,9 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
       (entry, idx) => ({
         id: `book-${entry.bookNumber}`,
         bookNumber: entry.bookNumber,
-        title: getCleanBookTitle(entry.bookNumber, entry.title),
+        title: getPublicBookTitle(entry.bookNumber, entry.title),
+        rawTitle: entry.title,
+        theme: entry.theme,
         cover: COVER_ROTATION[(idx + 6) % COVER_ROTATION.length],
       })
     );
@@ -147,7 +142,12 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
 
   const filteredVolumeOne = useMemo(() => {
     if (!normalizedQuery) return volumeOneBooks;
-    return volumeOneBooks.filter((b) => b.title.toLowerCase().includes(normalizedQuery));
+    return volumeOneBooks.filter(
+      (b) =>
+        b.title.toLowerCase().includes(normalizedQuery) ||
+        b.rawTitle.toLowerCase().includes(normalizedQuery) ||
+        b.theme.toLowerCase().includes(normalizedQuery)
+    );
   }, [normalizedQuery, volumeOneBooks]);
 
   const scrollVolumeRow = (direction: "left" | "right") => {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  BENNIE_EMOTIONS_25,
   BOOK_REGISTRY_250,
   BOOK_VOLUMES,
   LOCATION_BY_ID,
@@ -343,6 +344,14 @@ function getPageImageSrc(page: AutonomousBookPage): string {
  * Strip internal backend catalog IDs (LOC-001, Book 001, BOOK-001) for public readers
  * so families see clean storybook titles and landmark names.
  */
+export function getPublicBookTitle(bookNumber: number, rawTitle: string): string {
+  if (!/^Book\s+\d+/i.test(rawTitle)) {
+    return rawTitle;
+  }
+  const emotion = BENNIE_EMOTIONS_25[(bookNumber - 1) % BENNIE_EMOTIONS_25.length]?.emotion;
+  return emotion ? `Bennie's ${emotion} Story` : "Whiskerly Woods Adventure";
+}
+
 function cleanPublicText(raw: string): string {
   return raw
     .replace(/\s*\(LOC-\d{3}(?:\s*to\s*LOC-\d{3})?\)/gi, "")
@@ -429,8 +438,8 @@ function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
     result.push({
       word: w,
       phonics: known?.phonics ?? "",
-      meaning: known?.meaning ?? `A key reading word from "${pkg.title}".`,
-      example: known?.example ?? `Find "${w}" inside "${pkg.title}" and read it aloud!`,
+      meaning: known?.meaning ?? `A key reading word from "${getPublicBookTitle(pkg.bookNumber, pkg.title)}".`,
+      example: known?.example ?? `Find "${w}" inside "${getPublicBookTitle(pkg.bookNumber, pkg.title)}" and read it aloud!`,
     });
   }
   return result;
@@ -465,7 +474,7 @@ function buildQuizForPackage(pkg: AutonomousBookPackage) {
 
   return [
     {
-      question: `What big feeling did Bennie practice in "${pkg.title}"?`,
+      question: `What big feeling did Bennie practice in "${getPublicBookTitle(pkg.bookNumber, pkg.title)}"?`,
       options: [pkg.emotion.emotion, "Being grumpy forever", "Hiding from everyone"],
       correctIndex: 0,
       hint: "Check Bennie's Paws Page on Page 9 — her blue bow gave a clue!",
@@ -712,11 +721,14 @@ export function StoryReader({
   const shelfBooks = useMemo(() => {
     const q = shelfSearch.trim().toLowerCase();
     if (q) {
-      return BOOK_REGISTRY_250.filter(
-        (b) =>
+      return BOOK_REGISTRY_250.filter((b) => {
+        const publicTitle = getPublicBookTitle(b.bookNumber, b.title).toLowerCase();
+        return (
+          publicTitle.includes(q) ||
           b.title.toLowerCase().includes(q) ||
           b.theme.toLowerCase().includes(q)
-      );
+        );
+      });
     }
     if (shelfFilter === "featured") {
       return BOOK_REGISTRY_250.filter((b) =>
@@ -803,7 +815,7 @@ export function StoryReader({
                 Bennie the Cat · Whiskerly Woods
               </div>
               <h2 className="mt-1 font-display text-2xl leading-tight font-bold text-[#2d1e12] sm:text-3xl">
-                {pkg.title}
+                {getPublicBookTitle(pkg.bookNumber, pkg.title)}
               </h2>
               <p className="mt-1 text-xs font-bold text-[#6b543c]">
                 Written by Josie M. Morris · {pkg.volumeTheme}
@@ -946,7 +958,7 @@ export function StoryReader({
                 <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#fff8e8] shadow-inner">
                   <img
                     src={coverImg}
-                    alt={`${b.title} cover`}
+                    alt={`${getPublicBookTitle(b.bookNumber, b.title)} cover`}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                   {/* Hardcover spine crease */}
@@ -959,7 +971,7 @@ export function StoryReader({
                   </span>
                 </div>
                 <div className="mt-2 line-clamp-2 font-display text-xs leading-snug font-bold text-[#2d1e12]">
-                  {b.title}
+                  {getPublicBookTitle(b.bookNumber, b.title)}
                 </div>
                 <div className="mt-0.5 line-clamp-1 text-[10px] font-semibold text-[#7a6149]">
                   {b.theme}
@@ -993,7 +1005,7 @@ export function StoryReader({
                 24-Page Illustrated Storybook · Volume {pkg.volumeNumber}: {pkg.volumeTheme}
               </div>
               <h2 className="font-display text-xl font-bold text-[#2d1e12] sm:text-2xl">
-                {pkg.title}
+                {getPublicBookTitle(pkg.bookNumber, pkg.title)}
               </h2>
             </div>
 
@@ -1078,7 +1090,7 @@ export function StoryReader({
             <div className="mt-6 space-y-5">
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
                 <div className="font-display text-xl font-bold text-emerald-950">
-                  🎉 You Finished All 24 Pages of &ldquo;{pkg.title}&rdquo;!
+                  🎉 You Finished All 24 Pages of &ldquo;{getPublicBookTitle(pkg.bookNumber, pkg.title)}&rdquo;!
                 </div>
                 <p className="mt-1 text-sm text-emerald-800">
                   Answer these 2 quick Story Trail questions to earn reading stars.
