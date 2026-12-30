@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  BENNIE_EMOTIONS_25,
   BOOK_REGISTRY_250,
   BOOK_VOLUMES,
   LOCATION_BY_ID,
@@ -343,6 +344,19 @@ function getPageImageSrc(page: AutonomousBookPage): string {
  * Strip internal backend catalog IDs (LOC-001, Book 001, BOOK-001) for public readers
  * so families see clean storybook titles and landmark names.
  */
+export function getPublicBookTitle(bookNumber: number, rawTitle: string): string {
+  if (!/^Book\s+\d+/i.test(rawTitle)) {
+    return rawTitle;
+  }
+  const emotion =
+    BENNIE_EMOTIONS_25[(bookNumber - 1) % BENNIE_EMOTIONS_25.length]?.emotion ?? "Kindness";
+  const entry = BOOK_REGISTRY_250[bookNumber - 1];
+  if (!entry || entry.volumeNumber === 1) {
+    return `Bennie's ${emotion} Story`;
+  }
+  return `Bennie's ${emotion} Story · Volume ${entry.volumeNumber}`;
+}
+
 function cleanPublicText(raw: string): string {
   return raw
     .replace(/\s*\(LOC-\d{3}(?:\s*to\s*LOC-\d{3})?\)/gi, "")
@@ -419,18 +433,31 @@ function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
     ["heart", { phonics: "h-ear-t", meaning: "The warm place inside where kindness and courage grow." }],
   ]);
 
+  const publicTitle = getPublicBookTitle(pkg.bookNumber, pkg.title);
+  const publicBookText = [
+    publicTitle,
+    ...pkg.pages
+      .filter((p) => p.pageNumber > 1)
+      .map((p) => `${cleanPublicText(p.heading)} ${cleanPublicText(p.bodyText)}`),
+  ]
+    .join(" ")
+    .toLowerCase();
+
   const seen = new Set<string>();
   const result: SightWord[] = [];
   for (const w of pkg.sightWords) {
     const lower = w.toLowerCase();
     if (seen.has(lower)) continue;
+    if (!new RegExp(`\\b${lower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(publicBookText)) {
+      continue;
+    }
     seen.add(lower);
     const known = knownByLower.get(lower);
     result.push({
       word: w,
       phonics: known?.phonics ?? "",
-      meaning: known?.meaning ?? `A key reading word from "${pkg.title}".`,
-      example: known?.example ?? `Find "${w}" inside "${pkg.title}" and read it aloud!`,
+      meaning: known?.meaning ?? `A key reading word from "${publicTitle}".`,
+      example: known?.example ?? `Find "${w}" inside "${publicTitle}" and read it aloud!`,
     });
   }
   return result;
@@ -465,7 +492,7 @@ function buildQuizForPackage(pkg: AutonomousBookPackage) {
 
   return [
     {
-      question: `What big feeling did Bennie practice in "${pkg.title}"?`,
+      question: `What big feeling did Bennie practice in "${getPublicBookTitle(pkg.bookNumber, pkg.title)}"?`,
       options: [pkg.emotion.emotion, "Being grumpy forever", "Hiding from everyone"],
       correctIndex: 0,
       hint: "Check Bennie's Paws Page on Page 9 — her blue bow gave a clue!",
@@ -514,16 +541,36 @@ function pageNumberToSpreadIdx(pageNum: number): number {
   return Math.floor(pageNum / 2);
 }
 
+function resolveBookNumber(storyId?: string | null): number | null {
+  if (!storyId) return null;
+  if (STORY_ID_TO_BOOK_NUMBER[storyId]) {
+    return STORY_ID_TO_BOOK_NUMBER[storyId];
+  }
+  const match = storyId.match(/^book-(\d+)$/i);
+  if (match) {
+    const num = Number(match[1]);
+    if (num >= 1 && num <= BOOK_REGISTRY_250.length) {
+      return num;
+    }
+  }
+  return null;
+}
+
 interface StoryReaderProps {
   initialStoryId?: string | null;
+  requestKey?: number;
   onShowOnAtlas: (storyId?: string) => void;
 }
 
-export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReaderProps) {
-  const initialBookNum =
-    (initialStoryId && STORY_ID_TO_BOOK_NUMBER[initialStoryId]) || 1;
+export function StoryReader({
+  initialStoryId = null,
+  requestKey = 0,
+  onShowOnAtlas,
+}: StoryReaderProps) {
+  const initialResolvedBook = resolveBookNumber(initialStoryId);
 
-  const [selectedBookNum, setSelectedBookNum] = useState<number>(initialBookNum);
+  const [selectedBookNum, setSelectedBookNum] = useState<number>(initialResolvedBook ?? 1);
+  const [isBookOpen, setIsBookOpen] = useState<boolean>(Boolean(initialResolvedBook));
   const [shelfFilter, setShelfFilter] = useState<"featured" | number>("featured");
   const [shelfSearch, setShelfSearch] = useState("");
   const [viewMode, setViewMode] = useState<"spread" | "single">("spread");
@@ -543,14 +590,19 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const primaryLoc = LOCATION_BY_ID[pkg.locations.primaryId];
 
   useEffect(() => {
-    if (initialStoryId && STORY_ID_TO_BOOK_NUMBER[initialStoryId]) {
-      setSelectedBookNum(STORY_ID_TO_BOOK_NUMBER[initialStoryId]);
+    const resolved = resolveBookNumber(initialStoryId);
+    if (resolved) {
+      setSelectedBookNum(resolved);
+      setIsBookOpen(true);
       setCurrentPageNum(1);
       setShowQuiz(false);
       setQuizAnswers({});
       setActiveWord(null);
+    } else if (requestKey > 0) {
+      handleStop();
+      setIsBookOpen(false);
     }
-  }, [initialStoryId]);
+  }, [initialStoryId, requestKey]);
 
   const currentSpreadIdx = pageNumberToSpreadIdx(currentPageNum);
   const visiblePageNumbers =
@@ -562,10 +614,10 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const hasVisibleStoryPage = visiblePageNumbers.some((n) => n >= 3);
 
   useEffect(() => {
-    if (selectedBookNum === 1 && hasVisibleStoryPage) {
+    if (isBookOpen && selectedBookNum === 1 && hasVisibleStoryPage) {
       awardKidStar("lost-toy-reader", 1);
     }
-  }, [selectedBookNum, hasVisibleStoryPage, currentPageNum]);
+  }, [isBookOpen, selectedBookNum, hasVisibleStoryPage, currentPageNum]);
 
   useEffect(() => {
     return () => stopSpeaking();
@@ -612,6 +664,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!isBookOpen) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         goNext();
@@ -627,16 +680,29 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const handleSelectBook = (bookNumber: number) => {
     handleStop();
     setSelectedBookNum(bookNumber);
+    setIsBookOpen(true);
     setCurrentPageNum(1);
     setShowQuiz(false);
     setQuizAnswers({});
     setActiveWord(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleBackToShelf = () => {
+    handleStop();
+    setIsBookOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleReadVisiblePages = () => {
     if (visiblePages.length === 0) return;
+    const publicTitle = getPublicBookTitle(pkg.bookNumber, pkg.title);
     const spoken = visiblePages
-      .map((p) => `${cleanPublicText(p.heading)}. ${cleanPublicText(p.bodyText)}`)
+      .map((p) =>
+        p.pageNumber === 1
+          ? `${publicTitle}. Written by Josie M. Morris. ${pkg.volumeTheme}.`
+          : `${cleanPublicText(p.heading)}. ${cleanPublicText(p.bodyText)}`
+      )
       .join(" ");
     setIsSpeaking(true);
     speakText(spoken, {
@@ -678,11 +744,14 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   const shelfBooks = useMemo(() => {
     const q = shelfSearch.trim().toLowerCase();
     if (q) {
-      return BOOK_REGISTRY_250.filter(
-        (b) =>
+      return BOOK_REGISTRY_250.filter((b) => {
+        const publicTitle = getPublicBookTitle(b.bookNumber, b.title).toLowerCase();
+        return (
+          publicTitle.includes(q) ||
           b.title.toLowerCase().includes(q) ||
           b.theme.toLowerCase().includes(q)
-      );
+        );
+      });
     }
     if (shelfFilter === "featured") {
       return BOOK_REGISTRY_250.filter((b) =>
@@ -769,7 +838,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                 Bennie the Cat · Whiskerly Woods
               </div>
               <h2 className="mt-1 font-display text-2xl leading-tight font-bold text-[#2d1e12] sm:text-3xl">
-                {pkg.title}
+                {getPublicBookTitle(pkg.bookNumber, pkg.title)}
               </h2>
               <p className="mt-1 text-xs font-bold text-[#6b543c]">
                 Written by Josie M. Morris · {pkg.volumeTheme}
@@ -821,8 +890,9 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
 
   return (
     <div className="space-y-6">
-      {/* 24-Page Storybook Library Shelf */}
-      <section className="rounded-3xl border border-[#f2dfd0] bg-white p-5 shadow-2xs">
+      {!isBookOpen ? (
+      /* 24-Page Storybook Library Shelf */
+      <section className="rounded-3xl border border-[#f2dfd0] bg-white p-5 shadow-2xs sm:p-6">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffefe6] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#c84d18]">
@@ -893,7 +963,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
             Showing {shelfBooks.length} matching {shelfBooks.length === 1 ? "book" : "books"}
           </p>
         )}
-        <div className="mt-4 grid max-h-[30rem] gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {shelfBooks.map((b) => {
             const active = b.bookNumber === selectedBookNum;
             const coverImg = getBookCoverArt(b.bookNumber);
@@ -911,7 +981,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                 <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#fff8e8] shadow-inner">
                   <img
                     src={coverImg}
-                    alt={`${b.title} cover`}
+                    alt={`${getPublicBookTitle(b.bookNumber, b.title)} cover`}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                   {/* Hardcover spine crease */}
@@ -924,7 +994,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                   </span>
                 </div>
                 <div className="mt-2 line-clamp-2 font-display text-xs leading-snug font-bold text-[#2d1e12]">
-                  {b.title}
+                  {getPublicBookTitle(b.bookNumber, b.title)}
                 </div>
                 <div className="mt-0.5 line-clamp-1 text-[10px] font-semibold text-[#7a6149]">
                   {b.theme}
@@ -939,18 +1009,26 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
           </p>
         )}
       </section>
-
-      {/* Active 24-Page Open-Book Reader */}
+      ) : (
+      /* Active 24-Page Open-Book Reader */
       <div className="grid gap-6 xl:grid-cols-[1fr_290px]">
         <div className="rounded-3xl border border-[#ead8bc] bg-gradient-to-b from-[#fffbf2] to-[#fffdf9] p-4 shadow-sm sm:p-6">
           {/* Reader Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efe3cf] pb-4">
-            <div>
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={handleBackToShelf}
+                className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-3 py-1 text-xs font-extrabold text-[#c84d18] transition hover:bg-[#ffe4cc]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to All Books
+              </button>
               <div className="text-xs font-extrabold uppercase tracking-wide text-[#1e78c8]">
                 24-Page Illustrated Storybook · Volume {pkg.volumeNumber}: {pkg.volumeTheme}
               </div>
               <h2 className="font-display text-xl font-bold text-[#2d1e12] sm:text-2xl">
-                {pkg.title}
+                {getPublicBookTitle(pkg.bookNumber, pkg.title)}
               </h2>
             </div>
 
@@ -1035,7 +1113,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
             <div className="mt-6 space-y-5">
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
                 <div className="font-display text-xl font-bold text-emerald-950">
-                  🎉 You Finished All 24 Pages of &ldquo;{pkg.title}&rdquo;!
+                  🎉 You Finished All 24 Pages of &ldquo;{getPublicBookTitle(pkg.bookNumber, pkg.title)}&rdquo;!
                 </div>
                 <p className="mt-1 text-sm text-emerald-800">
                   Answer these 2 quick Story Trail questions to earn reading stars.
@@ -1297,6 +1375,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
           </div>
         </aside>
       </div>
+      )}
     </div>
   );
 }

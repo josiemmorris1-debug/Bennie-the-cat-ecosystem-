@@ -17,6 +17,23 @@ import { StorybookBanner } from "./components/StorybookBanner";
 import { CartDrawer } from "./components/CartDrawer";
 import { LittlePawsClub } from "./components/LittlePawsClub";
 import { AboutCreator } from "./components/AboutCreator";
+import { StyleSwitcherBar, type SiteStyle } from "./components/StyleSwitcherBar";
+
+const VALID_STYLES: SiteStyle[] = ["bluey", "pbskids", "petethecat", "drseuss", "storyline"];
+const STYLE_STORAGE_KEY = "bennie-site-style-v1";
+
+function readInitialSiteStyle(): SiteStyle {
+  if (typeof window === "undefined") return "bluey";
+  const fromUrl = new URLSearchParams(window.location.search).get("style") as SiteStyle | null;
+  if (fromUrl && VALID_STYLES.includes(fromUrl)) return fromUrl;
+  try {
+    const saved = window.localStorage.getItem(STYLE_STORAGE_KEY) as SiteStyle | null;
+    if (saved && VALID_STYLES.includes(saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return "bluey";
+}
 
 function readInitialTabFromUrl(): AppTab {
   if (typeof window === "undefined") return "home";
@@ -56,30 +73,28 @@ interface SubNavBarProps {
 
 function SectionSubNav({ sectionLabel, activeTab, items, onSelect }: SubNavBarProps) {
   return (
-    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0e2c6] bg-white px-4 py-3 shadow-2xs">
-      <span className="text-xs font-extrabold uppercase tracking-wider text-[#8a6544]">
-        {sectionLabel}
-      </span>
-      <div className="flex flex-wrap gap-1.5">
-        {items.map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => onSelect(item.id)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
-                active
-                  ? "bg-[#2f96eb] text-white shadow-xs"
-                  : "bg-[#fff8e6] text-[#5c3d24] hover:bg-[#ffefc2]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+    <div
+      aria-label={sectionLabel}
+      className="no-print mb-5 flex flex-wrap items-center gap-2 border-b border-[#f0e2c6] pb-4"
+    >
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            onClick={() => onSelect(item.id)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
+              active
+                ? "bg-[#2f96eb] text-white shadow-xs"
+                : "bg-white text-[#5c3d24] ring-1 ring-[#eddcc0] hover:bg-[#fff8e6]"
+            }`}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            {item.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -87,6 +102,7 @@ function SectionSubNav({ sectionLabel, activeTab, items, onSelect }: SubNavBarPr
 export function App() {
   const initialPurchase = readPurchaseSuccessFromUrl();
   const [activeTab, setActiveTab] = useState<AppTab>(() => readInitialTabFromUrl());
+  const [siteStyle, setSiteStyle] = useState<SiteStyle>(() => readInitialSiteStyle());
   const [cartOpen, setCartOpen] = useState<boolean>(false);
   const [purchaseSessionId, setPurchaseSessionId] = useState<string | null>(
     initialPurchase.sessionId
@@ -95,6 +111,7 @@ export function App() {
     initialPurchase.active
   );
   const [focusedStoryId, setFocusedStoryId] = useState<string | null>(null);
+  const [storyRequestKey, setStoryRequestKey] = useState(0);
   const [focusedPrintableKind, setFocusedPrintableKind] = useState<PrintableKind>("story-map");
   const [playgroundSubTab, setPlaygroundSubTab] = useState<PlaygroundTab>("feelings");
   const [playgroundSubTabKey, setPlaygroundSubTabKey] = useState(0);
@@ -131,7 +148,12 @@ export function App() {
 
   const handleNavigate = (tab: AppTab, storyId?: string, printableKind?: PrintableKind) => {
     clearPurchaseQuery();
-    if (storyId) setFocusedStoryId(storyId);
+    if (tab === "stories") {
+      setFocusedStoryId(storyId ?? null);
+      setStoryRequestKey((k) => k + 1);
+    } else if (storyId) {
+      setFocusedStoryId(storyId);
+    }
     if (tab === "printables") {
       setFocusedPrintableKind(printableKind ?? "story-map");
     }
@@ -143,10 +165,21 @@ export function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleSelectSiteStyle = (nextStyle: SiteStyle) => {
+    setSiteStyle(nextStyle);
+    try {
+      window.localStorage.setItem(STYLE_STORAGE_KEY, nextStyle);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col text-[#3d2817]">
+      <StyleSwitcherBar activeStyle={siteStyle} onSelectStyle={handleSelectSiteStyle} />
       <Navbar
         activeTab={activeTab}
+        siteStyle={siteStyle}
         onSelectTab={(tab) => handleNavigate(tab)}
         onOpenStickers={() => handleOpenPlayground("stickers")}
         onOpenCart={() => setCartOpen(true)}
@@ -175,41 +208,33 @@ export function App() {
           <>
             {activeTab === "home" && (
               <HomeHub
+                siteStyle={siteStyle}
                 onNavigate={handleNavigate}
                 onOpenCart={() => setCartOpen(true)}
               />
             )}
 
-            {/* STORIES SECTION: Read-Along Storybooks | Phonics & Sight Words */}
+            {/* BOOKS SECTION: 24-Page Books | Phonics & Sight Words */}
             {(activeTab === "stories" || activeTab === "phonics") && (
               <>
                 <SectionSubNav
-                  sectionLabel="Stories & Reading Section"
+                  sectionLabel="Books and Reading"
                   activeTab={activeTab}
                   items={[
-                    { id: "stories", label: "Read-Along Storybooks", icon: BookOpen },
+                    { id: "stories", label: "24-Page Books", icon: BookOpen },
                     { id: "phonics", label: "Phonics & Sight Words", icon: Sparkles },
                   ]}
                   onSelect={(tab) => handleNavigate(tab)}
                 />
                 {activeTab === "stories" ? (
-                  <>
-                    <StorybookBanner
-                      imageSrc="/art/bennie-surprise-party.jpg"
-                      imageAlt="Bennie and the Surprise Party watercolor scene"
-                      badge="Early-Reader Storytime"
-                      title="Read-Along Storybooks"
-                      subtitle="Read Bennie and the Lost Toy with Josie's watercolor pages, tap glowing sight words, and explore Whiskerly Woods stories."
-                      tone="terracotta"
-                    />
-                    <StoryReader
-                      initialStoryId={focusedStoryId}
-                      onShowOnAtlas={(storyId) => {
-                        setFocusedStoryId(storyId ?? null);
-                        handleNavigate("atlas", storyId);
-                      }}
-                    />
-                  </>
+                  <StoryReader
+                    initialStoryId={focusedStoryId}
+                    requestKey={storyRequestKey}
+                    onShowOnAtlas={(storyId) => {
+                      setFocusedStoryId(storyId ?? null);
+                      handleNavigate("atlas", storyId);
+                    }}
+                  />
                 ) : (
                   <>
                     <StorybookBanner
