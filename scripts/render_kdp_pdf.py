@@ -261,12 +261,13 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
     canvas = Image.new("RGB", (PAGE_W, PAGE_H), (255, 252, 244))
 
     # 1. Full-bleed edge-to-edge text-free watercolor artwork or full-page Whiskerly Woods map
-    if page.get("section") == "Whiskerly Woods Atlas":
+    art_asset = page.get("artAsset", "")
+    if page.get("section") == "Whiskerly Woods Atlas" and not art_asset.startswith("/art/books/"):
         draw_atlas_map(canvas, (0, 0, PAGE_W, PAGE_H), pkg, page)
     else:
         art_path = resolve_clean_art_path(
             art_root,
-            page.get("artAsset", ""),
+            art_asset,
             int(pkg.get("bookNumber", 1)),
             int(page.get("pageNumber", 1)),
         )

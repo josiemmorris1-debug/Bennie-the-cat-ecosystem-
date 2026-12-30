@@ -22,6 +22,7 @@ import {
   Crown,
   Download,
   FileText,
+  Palette,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -29,6 +30,7 @@ import {
 } from "lucide-react";
 import { AOSCommandPanel } from "./AOSCommandPanel";
 import { AutonomousBookFactory } from "./AutonomousBookFactory";
+import { BennieArtStudio } from "./BennieArtStudio";
 import { OrderEnginePanel } from "./OrderEnginePanel";
 import {
   checkSupabaseConnection,
@@ -43,7 +45,7 @@ import {
   type SupabaseOwnerSession,
 } from "../lib/supabase";
 
-type StudioTab = "books" | "factory" | "format" | "agents" | "approvals" | "aoe" | "aos";
+type StudioTab = "books" | "factory" | "art" | "format" | "agents" | "approvals" | "aoe" | "aos";
 
 const STORAGE_KEY_BOOKS = "bennie-master-studio-book-status-v1";
 const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
@@ -630,6 +632,7 @@ export function MasterStudio() {
           {[
             { id: "books" as const, label: "250-Book Registry (10 Volumes)", icon: BookMarked },
             { id: "factory" as const, label: "AI Book Factory (24p KDP)", icon: Cpu },
+            { id: "art" as const, label: "Bennie Art Generator", icon: Palette },
             { id: "format" as const, label: "24-Page Book Format", icon: FileText },
             { id: "agents" as const, label: "7 AI Agents", icon: Bot },
             {
@@ -857,6 +860,9 @@ export function MasterStudio() {
           onSubmitBookForProduction={queueBookForOwnerApproval}
         />
       )}
+
+      {/* TAB 1C: BENNIE ART GENERATOR STUDIO */}
+      {tab === "art" && <BennieArtStudio ownerAccessToken={ownerSession?.accessToken} />}
 
       {/* TAB 2: 24-PAGE BOOK FORMAT */}
       {tab === "format" && (

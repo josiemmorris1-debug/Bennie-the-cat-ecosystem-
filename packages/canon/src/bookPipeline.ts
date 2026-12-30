@@ -752,6 +752,8 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
               heading: override.heading,
               bodyText: override.bodyText,
               illustrationPrompt: override.illustrationPrompt ?? page.illustrationPrompt,
+              artAsset: override.artAsset ?? page.artAsset,
+              mapSvg: override.clearMapSvg ? undefined : page.mapSvg,
             }
           : page;
       })

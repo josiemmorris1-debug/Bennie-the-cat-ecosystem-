@@ -7,6 +7,8 @@ export interface FeaturedStoryPageOverride {
   heading: string;
   bodyText: string;
   illustrationPrompt?: string;
+  artAsset?: string;
+  clearMapSvg?: boolean;
 }
 
 export const FEATURED_GEMINI_STORY_PAGES: Record<
@@ -203,66 +205,154 @@ export const FEATURED_GEMINI_STORY_PAGES: Record<
     }
   },
   "4": {
+    "1": {
+      "heading": "Bennie's Sad Day",
+      "bodyText": "A Whiskerly Woods Feelings & Calm-Heart Storybook · Written by Josie M. Morris",
+      "illustrationPrompt": "Cover portrait of the little black tuxedo kitten standing in a sunlit meadow with soft sky-blue clouds, buttercup yellow wildflowers, sage green trees, and a gentle golden-lavender rainbow arching behind her cozy yellow cottage.",
+      "artAsset": "/art/books/bennie-sad-day/page-01.jpg"
+    },
+    "2": {
+      "heading": "This Book Belongs To...",
+      "bodyText": "Dedicated to every child learning that all feelings are welcome, and that a slow breath and a kind word can help any heavy heart feel safe again.",
+      "illustrationPrompt": "A delicate watercolor circular wreath of buttercup yellow flowers, soft bluebells, sage green fern leaves, and tiny glowing golden fireflies on a warm cream sunlit background, with the little black tuxedo kitten smiling gently at the bottom center.",
+      "artAsset": "/art/books/bennie-sad-day/page-02.jpg"
+    },
     "3": {
-      "heading": "A Morning Built Around Bennie's Sad Day",
-      "bodyText": "Sweet Bennie adjusted her centered sparkly sky-blue bow and tiny gold pendant necklace at her cozy cottage door. Today felt a little sad and heavy in the peaceful woods, making her tummy flutter with fear. Her kind sibling Casper gave her a soft hug and said, 'It is alright to feel this way, Bennie.'"
+      "heading": "A Rainy Morning at Bennie's Cottage",
+      "bodyText": "Soft raindrops tapped against the window of Bennie's cozy cottage. Today was supposed to be her sunny meadow picnic, and now the grass was soaked. A quiet, heavy ache settled right in the middle of Bennie's chest.",
+      "illustrationPrompt": "The little black tuxedo kitten looking gently out a cozy wooden cottage window as soft sky-blue morning raindrops fall onto a misty sage-green garden outside, warm indoor honey-gold lamplight, quiet tender mood.",
+      "artAsset": "/art/books/bennie-sad-day/page-03.jpg"
     },
     "4": {
-      "heading": "A Tricky Moment With Fear",
-      "bodyText": "Stepping out toward the Mayor's Office, Bennie felt a sudden wave of fear as shadows stretched across the path. Bluebell, Ollie, and Rusty gathered close around their dear friend to offer gentle comfort. Glowing Magical Little Glow Sparks danced in the air, lighting the way with buttercup yellow warmth."
+      "heading": "Noticing What Sadness Feels Like",
+      "bodyText": "Bennie sat on her soft peach rug beside her snuggly teddy bear. Her ears drooped low, her paws felt heavy, and a warm tear tickled her cheek. Instead of hiding it, Bennie whispered softly, \"I feel sad right now.\"",
+      "illustrationPrompt": "The little black tuxedo kitten sitting quietly on a soft peach woven rug inside her cozy cottage beside a small brown teddy bear, ears slightly drooped, gentle sad expression with soft watery golden eyes, warm comforting storybook lighting.",
+      "artAsset": "/art/books/bennie-sad-day/page-04.jpg"
     },
     "5": {
-      "heading": "Listening to the Magical Blue Bow",
-      "bodyText": "Bennie's sky-blue bow gave a small trembling shimmer, guiding her to pause and take a mindful break. She held a comforting object, looked around with a trusted grown-up, and breathed slowly in and out. The calming sage green leaves rustled softly as the worries began to float away."
+      "heading": "The Glowing Sky-Blue Bow",
+      "bodyText": "Right on top of her head, Bennie's sparkly sky-blue bow gave a soft, misty-blue shimmer. That gentle glow was her heart's reminder: sad feelings are not bad feelings. Every feeling has a message when you slow down to listen.",
+      "illustrationPrompt": "Close-up watercolor scene of the little black tuxedo kitten touching her centered sparkly sky-blue bow with one soft white paw as magical soft sky-blue sparkles and golden dust motes float gently around her in a cozy sunlit room.",
+      "artAsset": "/art/books/bennie-sad-day/page-05.jpg"
     },
     "6": {
-      "heading": "Teamwork for a Brighter Day",
-      "bodyText": "Working together as a team, Bennie and her companions walked onward through the sunny path. Brucie brought a cheerful snack of peach slices to share under the tall trees. Every gentle step helped chase away the dark clouds of fear."
+      "heading": "When Sadness Feels Like Frustration",
+      "bodyText": "Bennie tried building a tall wooden block castle to cheer herself up, but CLATTER—the whole tower tumbled down! Her tummy tightened, her whiskers twitched, and hot frustrated tears bubbled up fast.",
+      "illustrationPrompt": "The little black tuxedo kitten sitting on a wooden cottage floor next to a tumbled pile of pastel honey-gold and sky-blue wooden toy blocks, looking surprised and frustrated with scrunched brows and twitching whiskers, soft watercolor style.",
+      "artAsset": "/art/books/bennie-sad-day/page-06.jpg"
     },
     "7": {
-      "heading": "Celebrating at Starview Lookout",
-      "bodyText": "At last, they reached the breezy Starview Lookout where the whole valley sparkled in honey-gold light. Bennie smiled a big, happy smile and twirled in the clover. 'We did it together!' cheered her friends, celebrating her bravery."
+      "heading": "Pause Before You Pounce",
+      "bodyText": "Bennie wanted to bat the blocks across the room, but her sky-blue bow twinkled brighter. She froze, placed one white paw gently over her beating heart, and told herself, \"Pause first, Bennie. My hands can stay gentle even when my feelings are big.\"",
+      "illustrationPrompt": "The little black tuxedo kitten pausing calmly beside scattered wooden blocks, placing one small white paw gently over her chest and tiny gold pendant necklace, taking a mindful moment as her sparkly sky-blue bow glows softly.",
+      "artAsset": "/art/books/bennie-sad-day/page-07.jpg"
     },
     "8": {
-      "heading": "Bennie's Heart Lesson",
-      "bodyText": "Bennie cuddled close to her family as the lavender evening sky began to glow. Even when I feel scared, I can ask for help and stay safe, she whispered to her beating heart. The magical glow sparks twinkled approval overhead."
+      "heading": "Three Slow Flower Breaths",
+      "bodyText": "Bennie trotted to the sunny windowsill where a bright buttercup bloomed in a clay pot. She breathed IN slowly like smelling a sweet flower—one, two, three, four—and blew OUT softly like floating a fluffy dandelion seed into the breeze.",
+      "illustrationPrompt": "The little black tuxedo kitten sitting by a sunlit cottage windowsill with her eyes peacefully closed, leaning gently toward a bright buttercup-yellow flower in a small terracotta pot, soft golden air swirls showing a calm slow breath.",
+      "artAsset": "/art/books/bennie-sad-day/page-08.jpg"
+    },
+    "9": {
+      "heading": "Bennie's Paws Page: Check Your Body",
+      "bodyText": "Try Bennie's Body Check! Put one hand on your tummy, drop your shoulders down low, and wiggle your fingers loose. Ask yourself: Where do I feel my feelings today—in my tummy, my chest, or my cheeks?",
+      "illustrationPrompt": "The little black tuxedo kitten sitting cross-legged on a cozy buttercup-yellow floor cushion surrounded by soft lavender pillows, gently resting her white paws on her tummy with a peaceful calm smile, warm sunlit watercolor illustration.",
+      "artAsset": "/art/books/bennie-sad-day/page-09.jpg"
     },
     "10": {
-      "heading": "Mini Tale 1: Casper's Woodland Discovery",
-      "bodyText": "Casper trotted happily toward Little Paws Pet & Supply Shop with a basket for gathering treasures. He spotted a shiny acorn near the buttercup yellow daisies and stopped to look closer. A friendly squirrel chattered a warm hello from a sage green branch."
+      "heading": "Asking Mama Bella for a Hug",
+      "bodyText": "With a steadier breath, Bennie padded into the warm kitchen where Mama Bella was stirring honey oats. \"Mama, my heart feels heavy today,\" Bennie said softly. Mama Bella set down her wooden spoon and wrapped Bennie in the warmest hug.",
+      "illustrationPrompt": "A warm loving mother tuxedo cat in a soft sage-green apron kneeling in a sunlit rustic cottage kitchen to give a cozy comforting hug to the little black tuxedo kitten, honey-gold morning light pouring through the window.",
+      "artAsset": "/art/books/bennie-sad-day/page-10.jpg"
     },
     "11": {
-      "heading": "Taking Turns on the Path",
-      "bodyText": "The path grew narrow near the brook, so Casper waited patiently for his woodland neighbors to pass. Taking turns made every journey through the woods much sweeter. He wagged his tail and practiced being kind to everyone he met."
+      "heading": "Using Words for Big Feelings",
+      "bodyText": "At the sunny kitchen table, Bennie sipped warm chamomile tea and practiced naming what happened. \"I felt sad about the rain, and then I felt frustrated when my blocks fell.\" Naming her feelings out loud made them feel half as heavy.",
+      "illustrationPrompt": "The little black tuxedo kitten sitting at a cozy honey-wood kitchen table holding a tiny warm sky-blue teacup with gentle steam, talking calmly with her kind mother cat across the table, buttercup flowers in a vase.",
+      "artAsset": "/art/books/bennie-sad-day/page-11.jpg"
     },
     "12": {
-      "heading": "A Shared Smile",
-      "bodyText": "Returning to Bennie's Cottage, Casper shared his acorn discovery with Bennie and Brucie. They laughed and placed the treasure on the wooden mantelpiece. A shared smile made their cozy home feel extra bright."
+      "heading": "Sunbeams After the Rain",
+      "bodyText": "Just then, golden sunbeams broke through the clouds! Bennie's brother Brucie poked his head through the porch door. \"The rain stopped, Bennie! Want to take a slow walk through Whiskerly Woods together?\" Bennie nodded with a tiny hopeful smile.",
+      "illustrationPrompt": "The little black tuxedo kitten stepping onto a sunlit wooden porch beside a cheerful fluffy tabby-and-white brother kitten, looking out at sparkling wet sage-green woodland trees and golden sunbeams breaking through soft lavender clouds.",
+      "artAsset": "/art/books/bennie-sad-day/page-12.jpg"
     },
     "13": {
-      "heading": "Mini Tale 2: Helping Bluebell",
-      "bodyText": "Down in Tilly's Daisy Dell, Bluebell was trying to carry a large bundle of lavender stems. The bundle wobbled and threatened to tumble into the soft peach clover. Bennie hurried over to lend a helpful paw."
+      "heading": "Five Woodland Senses",
+      "bodyText": "Crossing Bluebell Bridge, Bennie used her senses to help her mind feel grounded. She saw sparkling raindrops on bluebells, heard a sweet meadow songbird, smelled fresh pine needles, and felt the smooth warm wooden rail beneath her paws.",
+      "illustrationPrompt": "The little black tuxedo kitten standing on a charming wooden arched bridge over a sparkling sky-blue woodland stream, admiring glistening bluebell flowers and a tiny blue songbird perched on the rail, sunlit watercolor woodland.",
+      "artAsset": "/art/books/bennie-sad-day/page-13.jpg"
     },
     "14": {
-      "heading": "Many Paws Make Light Work",
-      "bodyText": "With Bennie and Ollie holding one side, the heavy bundle lifted easily into the sunny air. Many paws make light work when friends join hands and hearts. Bluebell beamed with gratitude for their kindness."
+      "heading": "A Kind Friend Walks Beside You",
+      "bodyText": "Her cheerful golden dog friend Sandy trotted up by a shiny puddle. Seeing Bennie's quiet steps, Sandy didn't rush or tease—she simply walked right beside her and asked gently, \"Would you like a quiet friend to walk with today?\"",
+      "illustrationPrompt": "A friendly golden-furred woodland dog with floppy ears walking gently beside the little black tuxedo kitten along a mossy forest path dotted with shimmering sky-blue rainwater puddles and buttercup wildflowers.",
+      "artAsset": "/art/books/bennie-sad-day/page-14.jpg"
     },
     "15": {
-      "heading": "Warm Tea & Thank-Yous",
-      "bodyText": "They all gathered at Starview Lookout to sip warm honey-gold herbal tea from tiny ceramic cups. Bluebell thanked Bennie with a sweet flower crown placed right beside her sparkly sky-blue bow. The afternoon glow wrapped them in pure happiness."
+      "heading": "Lemon Paws: Squeeze and Let Go",
+      "bodyText": "Under the tall shady oak tree, Bennie showed Sandy her favorite calm-down game called Lemon Paws. They squeezed their paws tight for three counts—one, two, three—then shook them loose and floppy like warm butter until they both giggled.",
+      "illustrationPrompt": "The little black tuxedo kitten and a friendly golden dog sitting under a grand sunlit oak tree in a sage-green meadow, playfully stretching and wiggling their paws in the air with happy relaxed smiles, golden sunbeams.",
+      "artAsset": "/art/books/bennie-sad-day/page-15.jpg"
+    },
+    "16": {
+      "heading": "Bennie's Calm-Heart Words",
+      "bodyText": "Say Bennie's soothing words aloud together: sad · calm · breath · hug · safe · kind · blue · bow. Whenever a big feeling visits, pick one calm word and say it gently to yourself.",
+      "illustrationPrompt": "The little black tuxedo kitten sitting beside a softly glowing honey-gold woodland lantern on a mossy tree stump, surrounded by fluttering golden fireflies, lavender blossoms, and peaceful sky-blue twilight sparkles.",
+      "artAsset": "/art/books/bennie-sad-day/page-16.jpg"
     },
     "17": {
-      "heading": "Mini Tale 3: Brucie's Cozy Campfire Song",
-      "bodyText": "High up at Starview Lookout, Brucie prepared a gentle melody as the evening shadows lengthened. He strummed his little wooden lute while the magical little glow sparks fluttered nearby. Bennie settled in with her gold pendant necklace resting softly against her fur."
+      "heading": "Feelings Drift Like Clouds",
+      "bodyText": "Down by Moonlight Lake, a tiny ripple of sadness drifted back into Bennie's chest. This time she didn't panic. Watching soft white clouds glide over the water, she whispered, \"Feelings are like clouds—they visit, and then they float right on.\"",
+      "illustrationPrompt": "The little black tuxedo kitten sitting peacefully on a grassy lakeshore looking up at soft puffy clouds drifting across a serene pastel sky-blue and peach sky reflected in calm shimmering lake water.",
+      "artAsset": "/art/books/bennie-sad-day/page-17.jpg"
     },
     "18": {
-      "heading": "Braving a New Verse",
-      "bodyText": "Brucie stumbled on a high note and felt a brief flutter of stage fright in his chest. Remembering Bennie's breathing lesson, he took a slow, deep breath and smiled. He hummed a soft buttercup yellow tune and found his courage again.",
-      "illustrationPrompt": "Heartwarming watercolor of Brucie holding his little wooden lute, taking a calm breath, and humming bravely beside golden lanterns while Bennie smiles encouragingly."
+      "heading": "Painting Her Feelings",
+      "bodyText": "At the sunny meadow clearing, her gentle brown bear friend Bear brought out watercolor paints. Bennie painted misty blue raindrops on one side of her paper and warm golden sunbeams on the other—turning her whole morning into art.",
+      "illustrationPrompt": "The little black tuxedo kitten painting a cheerful watercolor picture on a wooden easel in a sunlit meadow beside a gentle friendly brown bear holding a paintbrush, jars of sky-blue, buttercup-yellow, and lavender paint.",
+      "artAsset": "/art/books/bennie-sad-day/page-18.jpg"
     },
     "19": {
-      "heading": "Starlight Cheers in Whiskerly Woods",
-      "bodyText": "The woodland audience clapped their paws and cheered for the wonderful musical performance. Bennie danced gracefully beneath the twinkling starlight, feeling completely calm and joyful. Whiskerly Woods was truly a wonderful place to call home."
+      "heading": "Helping a Friend Breathe Slow",
+      "bodyText": "Nearby, tiny field mouse Pip tripped and spilled his basket of shiny acorns, his eyes filling with tears. Bennie knelt right beside him. \"I had a sad morning too,\" she said kindly. \"Let's take one slow flower breath, and then we'll pick them up together.\"",
+      "illustrationPrompt": "The little black tuxedo kitten kneeling kindly on a forest path beside a tiny cute brown field mouse and a spilled woven basket of acorns, offering a comforting paw and gentle encouraging smile in warm golden light.",
+      "artAsset": "/art/books/bennie-sad-day/page-19.jpg"
+    },
+    "20": {
+      "heading": "A Rainbow Over Whiskerly Woods",
+      "bodyText": "From Starview Lookout, Bennie, Brucie, Sandy, Bear, and Pip gazed across Whiskerly Woods as a glowing pastel rainbow arched from hill to hill. \"It takes both rain and sunshine to make a rainbow,\" Bennie smiled.",
+      "illustrationPrompt": "The little black tuxedo kitten, a fluffy tabby kitten, a golden dog, a gentle brown bear, and a tiny mouse sitting together on a grassy hilltop overlooking a lush sage-green valley with a luminous pastel watercolor rainbow across the sky.",
+      "artAsset": "/art/books/bennie-sad-day/page-20.jpg",
+      "clearMapSvg": true
+    },
+    "21": {
+      "heading": "Bennie's Heart Lesson",
+      "bodyText": "Bennie gently touched her tiny gold pendant necklace as her sky-blue bow sparkled bright and steady. \"I am brave when I feel my feelings,\" she promised herself. \"I can pause, breathe slow, use my words, and ask for help.\"",
+      "illustrationPrompt": "Warm radiant portrait of the little black tuxedo kitten resting her white paw over her tiny gold pendant necklace, her sparkly sky-blue bow shining softly in golden afternoon light surrounded by floating buttercup petals.",
+      "artAsset": "/art/books/bennie-sad-day/page-21.jpg",
+      "clearMapSvg": true
+    },
+    "22": {
+      "heading": "Cozy Tea at Bennie's Cottage",
+      "bodyText": "Back inside Bennie's cottage at sunset, everyone gathered around the warm table for honey biscuits and chamomile tea. The rained-out picnic had turned into the coziest indoor celebration of all.",
+      "illustrationPrompt": "Inside a warm glowing woodland cottage at golden sunset, the little black tuxedo kitten sharing chamomile tea and honey biscuits at a cozy wooden table with her tabby brother kitten, golden dog friend, and gentle brown bear.",
+      "artAsset": "/art/books/bennie-sad-day/page-22.jpg",
+      "clearMapSvg": true
+    },
+    "23": {
+      "heading": "Goodnight, Gentle Heart",
+      "bodyText": "That night, Bennie tucked her teddy bear tight under her soft lavender-and-gold patchwork quilt. Outside, golden fireflies twinkled in the twilight. Her heart felt calm, safe, and proud of how gently she had cared for her sad day.",
+      "illustrationPrompt": "The little black tuxedo kitten tucked snugly into a cozy cottage bed under a pastel lavender and buttercup-yellow patchwork quilt hugging a small brown teddy bear, soft moonlight and golden fireflies glowing outside the window.",
+      "artAsset": "/art/books/bennie-sad-day/page-23.jpg",
+      "clearMapSvg": true
+    },
+    "24": {
+      "heading": "Bennie's 4-Step Calm-Heart Guide",
+      "bodyText": "Practice together anytime big feelings visit: 1. Name the feeling out loud. 2. Take 3 slow flower breaths (in for 4, out for 4). 3. Ground with your 5 senses or Lemon Paws. 4. Use kind words and ask a trusted grown-up for a hug.",
+      "illustrationPrompt": "Peaceful sunlit woodland cottage at golden dawn surrounded by blooming buttercup flowers, bluebells, and sage-green hills, with a cozy soft sky-blue ribbon and glowing golden fireflies floating gently in the morning air.",
+      "artAsset": "/art/books/bennie-sad-day/page-24.jpg",
+      "clearMapSvg": true
     }
   },
   "5": {

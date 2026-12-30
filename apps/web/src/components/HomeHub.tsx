@@ -66,7 +66,7 @@ const HOME_FEATURED_BOOKS = [
     id: "book-4",
     bookNumber: 4,
     title: "Bennie's Sad Day",
-    cover: "/art/bennie-rainbow-mural.jpg",
+    cover: "/art/books/bennie-sad-day/page-01.jpg",
     color: "bg-[#7c4dff]",
   },
   {
