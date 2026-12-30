@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { AOSCommandPanel } from "./AOSCommandPanel";
 import { AutonomousBookFactory } from "./AutonomousBookFactory";
-import { BennieArtStudio } from "./BennieArtStudio";
+import { BennieArtStudio, type GeneratedArtItem } from "./BennieArtStudio";
 import { OrderEnginePanel } from "./OrderEnginePanel";
 import {
   checkSupabaseConnection,
@@ -52,6 +52,10 @@ const STORAGE_KEY_QUEUE = "bennie-master-studio-queue-v1";
 let sessionEnhancedBookDrafts: {
   ownerToken: string;
   drafts: Record<number, AutonomousBookPackage>;
+} | null = null;
+let sessionGeneratedArtGallery: {
+  ownerToken: string;
+  items: GeneratedArtItem[];
 } | null = null;
 
 function mergeQueueWithDefaults(saved: OwnerApprovalTask[]): OwnerApprovalTask[] {
@@ -416,6 +420,18 @@ export function MasterStudio() {
     sessionEnhancedBookDrafts = null;
     return {};
   });
+  const [artGallery, setArtGallery] = useState<GeneratedArtItem[]>(() => {
+    const activeSession = getStoredOwnerSession();
+    if (
+      activeSession?.isOwnerRole &&
+      sessionGeneratedArtGallery &&
+      sessionGeneratedArtGallery.ownerToken === activeSession.accessToken
+    ) {
+      return [...sessionGeneratedArtGallery.items];
+    }
+    sessionGeneratedArtGallery = null;
+    return [];
+  });
   const [showOwnerLogin, setShowOwnerLogin] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -464,7 +480,11 @@ export function MasterStudio() {
     setOwnerSession(null);
     sessionEnhancedBookDrafts = null;
     setEnhancedBookDrafts({});
-    setSyncNotice("Signed out of Supabase Owner session and cleared in-memory AI drafts.");
+    sessionGeneratedArtGallery = null;
+    setArtGallery([]);
+    setSyncNotice(
+      "Signed out of Supabase Owner session and cleared in-memory AI drafts and generated art."
+    );
   };
 
   return (
@@ -862,7 +882,24 @@ export function MasterStudio() {
       )}
 
       {/* TAB 1C: BENNIE ART GENERATOR STUDIO */}
-      {tab === "art" && <BennieArtStudio ownerAccessToken={ownerSession?.accessToken} />}
+      {tab === "art" && (
+        <BennieArtStudio
+          ownerAccessToken={ownerSession?.accessToken}
+          gallery={artGallery}
+          onAddArt={(item) =>
+            setArtGallery((prev) => {
+              const next = [item, ...prev];
+              if (ownerSession?.isOwnerRole) {
+                sessionGeneratedArtGallery = {
+                  ownerToken: ownerSession.accessToken,
+                  items: next,
+                };
+              }
+              return next;
+            })
+          }
+        />
+      )}
 
       {/* TAB 2: 24-PAGE BOOK FORMAT */}
       {tab === "format" && (

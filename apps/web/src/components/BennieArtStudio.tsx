@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { Download, Loader2, Palette, Sparkles, Wand2 } from "lucide-react";
 
-interface BennieArtStudioProps {
-  ownerAccessToken?: string | null;
-}
+export const MAX_ART_PROMPT_LENGTH = 800;
 
-interface GeneratedArtItem {
+export interface GeneratedArtItem {
   id: string;
   prompt: string;
   dataUrl: string;
   createdAt: string;
+}
+
+interface BennieArtStudioProps {
+  ownerAccessToken?: string | null;
+  gallery: GeneratedArtItem[];
+  onAddArt: (item: GeneratedArtItem) => void;
 }
 
 const SCENE_PRESETS = [
@@ -40,17 +44,27 @@ const SCENE_PRESETS = [
   },
 ];
 
-export function BennieArtStudio({ ownerAccessToken }: BennieArtStudioProps) {
+export function BennieArtStudio({
+  ownerAccessToken,
+  gallery,
+  onAddArt,
+}: BennieArtStudioProps) {
   const [prompt, setPrompt] = useState(SCENE_PRESETS[0].prompt);
   const [steps, setSteps] = useState(6);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [gallery, setGallery] = useState<GeneratedArtItem[]>([]);
 
   const handleGenerate = async () => {
-    if (!prompt.trim() || loading) return;
+    const trimmedPrompt = prompt.trim();
+    if (!trimmedPrompt || loading) return;
     if (!ownerAccessToken) {
       setError("Sign in as Bennie Owner at the top of Master Studio first to generate book art.");
+      return;
+    }
+    if (trimmedPrompt.length > MAX_ART_PROMPT_LENGTH) {
+      setError(
+        `Scene description must be ${MAX_ART_PROMPT_LENGTH} characters or fewer (currently ${trimmedPrompt.length}).`
+      );
       return;
     }
 
@@ -63,7 +77,7 @@ export function BennieArtStudio({ ownerAccessToken }: BennieArtStudioProps) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${ownerAccessToken}`,
         },
-        body: JSON.stringify({ prompt: prompt.trim(), steps }),
+        body: JSON.stringify({ prompt: trimmedPrompt, steps }),
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || !data?.ok || !data?.image) {
@@ -73,11 +87,11 @@ export function BennieArtStudio({ ownerAccessToken }: BennieArtStudioProps) {
       const mimeType = typeof data.mimeType === "string" ? data.mimeType : "image/jpeg";
       const item: GeneratedArtItem = {
         id: `art-${Date.now()}`,
-        prompt: prompt.trim(),
+        prompt: trimmedPrompt,
         dataUrl: `data:${mimeType};base64,${data.image}`,
         createdAt: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
       };
-      setGallery((prev) => [item, ...prev]);
+      onAddArt(item);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Network error contacting Bennie Art Studio.");
     } finally {
@@ -132,15 +146,21 @@ export function BennieArtStudio({ ownerAccessToken }: BennieArtStudioProps) {
 
         {/* Prompt Input & Controls */}
         <div className="mt-4 space-y-3">
-          <label
-            htmlFor="bennie-art-prompt"
-            className="block text-xs font-extrabold tracking-wide text-[#6b4f39] uppercase"
-          >
-            Describe the Storybook Page Scene
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="bennie-art-prompt"
+              className="block text-xs font-extrabold tracking-wide text-[#6b4f39] uppercase"
+            >
+              Describe the Storybook Page Scene
+            </label>
+            <span className="text-[11px] font-bold text-[#7c6148]">
+              {prompt.length} / {MAX_ART_PROMPT_LENGTH}
+            </span>
+          </div>
           <textarea
             id="bennie-art-prompt"
             rows={3}
+            maxLength={MAX_ART_PROMPT_LENGTH}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Describe where Bennie is, how she feels, and who is with her..."
@@ -189,8 +209,8 @@ export function BennieArtStudio({ ownerAccessToken }: BennieArtStudioProps) {
         )}
       </div>
 
-      {/* Generated Gallery */}
-      {gallery.length > 0 && (
+      {/* Generated Gallery (only shown while owner is signed in) */}
+      {ownerAccessToken && gallery.length > 0 && (
         <div className="space-y-4">
           <h3 className="font-display text-lg font-extrabold text-[#2d1e12]">
             Generated Illustrations ({gallery.length})

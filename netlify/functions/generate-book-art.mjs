@@ -89,12 +89,22 @@ export async function handler(event) {
     };
   }
 
+  const MAX_PROMPT_LENGTH = 800;
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (!prompt || prompt.length < 6) {
     return {
       statusCode: 400,
       headers,
       body: JSON.stringify({ error: "Please enter a scene description (at least 6 characters)." }),
+    };
+  }
+  if (prompt.length > MAX_PROMPT_LENGTH) {
+    return {
+      statusCode: 400,
+      headers,
+      body: JSON.stringify({
+        error: `Scene description must be ${MAX_PROMPT_LENGTH} characters or fewer (received ${prompt.length}).`,
+      }),
     };
   }
 
@@ -107,7 +117,7 @@ export async function handler(event) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${workerToken}`,
       },
-      body: JSON.stringify({ prompt: prompt.slice(0, 800), steps }),
+      body: JSON.stringify({ prompt, steps }),
     });
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok || !data?.ok || !data?.image) {

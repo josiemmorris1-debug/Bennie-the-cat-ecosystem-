@@ -315,9 +315,14 @@ export function validateAutonomousBookPackage(
     titleTerms.length === 0 || titleTerms.every((term) => mainStoryText.includes(term));
 
   const atlasPages = pkg.pages.filter((p) => p.section === "Whiskerly Woods Atlas");
+  const hasCustomEndingArt =
+    atlasPages.length === 5 &&
+    atlasPages.every((p) => p.artAsset.startsWith("/art/books/"));
   const hasAtlasMaps =
     atlasPages.length === 5 &&
-    atlasPages.every((p) => Boolean(p.mapSvg && p.mapSvg.includes("<svg")));
+    atlasPages.every(
+      (p) => Boolean(p.mapSvg && p.mapSvg.includes("<svg")) || p.artAsset.startsWith("/art/books/")
+    );
 
   const validKdpTrim =
     !/custom/i.test(pkg.kdpMetadata.trimSize) &&
@@ -342,8 +347,10 @@ export function validateAutonomousBookPackage(
       label: "5-Page Illustrated Route Atlas Maps",
       passed: hasAtlasMaps,
       detail: hasAtlasMaps
-        ? "All 5 Route Atlas pages include generated Whiskerly Woods trail maps plotted on fixed LOC-001–LOC-052 coordinates."
-        : "One or more Route Atlas pages are missing an illustrated map graphic.",
+        ? hasCustomEndingArt
+          ? "All 5 ending pages (Pages 20–24) include bespoke full-bleed watercolor storybook illustrations."
+          : "All 5 Route Atlas pages include generated Whiskerly Woods trail maps plotted on fixed LOC-001–LOC-052 coordinates."
+        : "One or more Route Atlas pages are missing an illustrated map or bespoke full-bleed illustration.",
     },
     {
       id: "central-plot-alignment",
