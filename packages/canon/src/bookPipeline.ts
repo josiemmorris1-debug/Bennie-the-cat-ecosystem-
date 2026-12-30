@@ -5,6 +5,7 @@ import {
 } from "./characters";
 import { BENNIE_EMOTIONS_25 } from "./emotions";
 import { FEATURED_GEMINI_STORY_PAGES } from "./featuredStories";
+import { VOLUME1_GEMINI_STORY_PAGES } from "./volume1Stories";
 import { CORE_LOCATIONS } from "./locations-core";
 import { EXPANSION_II_LOCATIONS } from "./locations-expansion";
 import { RESIDENTIAL_ESTATE_LOCATIONS } from "./locations-estates";
@@ -231,8 +232,12 @@ function extractTitleFocus(title: string): string {
   return cleaned.length > 0 ? cleaned.toLowerCase() : title.toLowerCase();
 }
 
+const PROPOSAL_TITLE_PATTERN = /^Book\s+\d+\s*[—-]\s*(.+?)\s*\(Proposal\)$/i;
+
 function extractTitleKeyTerms(title: string): string[] {
-  return title
+  const proposalMatch = title.match(PROPOSAL_TITLE_PATTERN);
+  const cleanedTitle = proposalMatch ? proposalMatch[1] : title;
+  return cleanedTitle
     .replace(/[^a-zA-Z\s]/g, " ")
     .toLowerCase()
     .split(/\s+/)
@@ -299,9 +304,13 @@ export function validateAutonomousBookPackage(
     pkg.cast.siblings.every((s) => validSiblingNames.has(s)) &&
     pkg.cast.friends.every((f) => validFriendNames.has(f));
 
+  const isProposalTitle = PROPOSAL_TITLE_PATTERN.test(pkg.title);
   const titleTerms = extractTitleKeyTerms(pkg.title);
   const plotAligned =
-    titleTerms.length === 0 || titleTerms.every((term) => mainStoryText.includes(term));
+    titleTerms.length === 0 ||
+    (isProposalTitle
+      ? titleTerms.some((term) => mainStoryText.includes(term))
+      : titleTerms.every((term) => mainStoryText.includes(term)));
 
   const atlasPages = pkg.pages.filter((p) => p.section === "Whiskerly Woods Atlas");
   const hasAtlasMaps =
@@ -729,7 +738,9 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
     },
   ];
 
-  const featuredOverrides = FEATURED_GEMINI_STORY_PAGES[entry.bookNumber];
+  const featuredOverrides =
+    FEATURED_GEMINI_STORY_PAGES[entry.bookNumber] ??
+    VOLUME1_GEMINI_STORY_PAGES[entry.bookNumber];
   const resolvedPages: AutonomousBookPage[] = featuredOverrides
     ? pages.map((page) => {
         const override = featuredOverrides[page.pageNumber];
