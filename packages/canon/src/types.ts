@@ -76,6 +76,7 @@ export interface Character {
   homeLocationId?: string;
   workLocationId?: string;
   appearance?: string;
+  portraitAsset?: string;
   personality: string;
   emotionalRole?: string;
   readingTrait: string;

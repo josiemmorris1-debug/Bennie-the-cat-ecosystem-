@@ -86,12 +86,12 @@ const HOME_FEATURED_BOOKS = [
 ];
 
 const HOME_FRIENDS = [
-  { name: "Bennie", role: "Black Tuxedo Cat", art: "/art/bennie-meadow-rainbow.jpg" },
-  { name: "Brucie", role: "Kind Cat Brother", art: "/art/bennie-garden-friends.jpg" },
-  { name: "Bear", role: "Campfire Songwriter", art: "/art/bennie-campfire-party.jpg" },
-  { name: "Sandy", role: "Cheerful Woodland Dog", art: "/art/bennie-surprise-party.jpg" },
-  { name: "Bluebell", role: "Meadow Songbird", art: "/art/bennie-woodland-tree-friends.jpg" },
-  { name: "Hazel & Maple", role: "Woodland Besties", art: "/art/bennie-rainbow-mural.jpg" },
+  { name: "Bennie", role: "Black Tuxedo Cat", art: "/art/characters/bennie.jpg" },
+  { name: "Brucie", role: "Gentle Cat Sister", art: "/art/characters/brucie.jpg" },
+  { name: "Bear", role: "Steady Cat Brother", art: "/art/characters/bear.jpg" },
+  { name: "Sandy", role: "Cheerful Woodland Dog", art: "/art/characters/sandy.jpg" },
+  { name: "Bluebell", role: "Meadow Songbird", art: "/art/characters/bluebell.jpg" },
+  { name: "Hazel", role: "Gentle Woodland Rabbit", art: "/art/characters/hazel.jpg" },
 ];
 
 export function HomeHub({
