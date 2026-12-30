@@ -738,12 +738,59 @@ export function StoryReader({
     speakText(`${sw.word}. ${sw.meaning}`, { rate: 0.9 });
   };
 
-  const renderInteractiveText = (text: string) => {
+  const renderInteractiveText = (text: string, withDropCap = false) => {
     const wordMap = new Map(sightWords.map((w) => [w.word.toLowerCase(), w]));
     const tokens = text.split(/(\b[A-Za-z]+\b)/g);
+    const hasDropCap = withDropCap && text.length > 1 && /[A-Za-z]/.test(text[0]);
+    const dropCapTokenIdx = hasDropCap ? tokens.findIndex((t) => /^[A-Za-z]+$/.test(t)) : -1;
 
     return tokens.map((token, idx) => {
       const match = wordMap.get(token.toLowerCase());
+      if (idx === dropCapTokenIdx) {
+        const firstLetter = token[0].toUpperCase();
+        const restLetters = token.slice(1);
+        const badgeClass =
+          "float-left mr-2.5 mb-0.5 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#daae4e] bg-[#269eac] font-display text-2xl leading-none font-bold text-[#fffae8] shadow-xs ring-1 ring-inset ring-[#fff5d0]/70 sm:h-11 sm:w-11 sm:text-[26px]";
+        if (!match) {
+          return (
+            <span key={idx}>
+              <span aria-hidden="true" className={badgeClass}>
+                {firstLetter}
+              </span>
+              <span className="sr-only">{token[0]}</span>
+              {restLetters}
+            </span>
+          );
+        }
+        const title = match.phonics
+          ? `Tap to hear "${match.word}" (${match.phonics})`
+          : `Tap to hear "${match.word}"`;
+        return (
+          <span key={idx}>
+            <button
+              type="button"
+              onClick={() => handleWordClick(match)}
+              className={`${badgeClass} cursor-pointer transition hover:brightness-105`}
+              aria-label={`Hear sight word ${match.word}`}
+              title={title}
+            >
+              {firstLetter}
+            </button>
+            {restLetters && (
+              <button
+                type="button"
+                onClick={() => handleWordClick(match)}
+                className="mr-0.5 inline-block rounded-md bg-amber-100/95 px-1.5 py-0.5 font-extrabold text-amber-950 underline decoration-amber-500 decoration-2 underline-offset-2 transition hover:bg-amber-200"
+                title={title}
+              >
+                <span className="sr-only">{token[0]}</span>
+                {restLetters}
+              </button>
+            )}
+          </span>
+        );
+      }
+
       if (!match) return <span key={idx}>{token}</span>;
       return (
         <button
@@ -847,64 +894,93 @@ export function StoryReader({
           </span>
         </div>
 
-        {/* Text-Over-Art Feathered Warm Cream Overlay */}
+        {/* Signature Compact Scalloped Cloud + Turquoise-and-Gold Fairytale Drop-Cap Overlay */}
         <div
           tabIndex={0}
           role="region"
           aria-label={`Page ${page.pageNumber} story text`}
-          className="relative z-10 mt-auto bg-gradient-to-t from-[#fffaf0]/97 via-[#fffaf0]/92 to-[#fffaf0]/0 px-4 pt-10 pb-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f80e0] sm:max-h-[75%] sm:overflow-y-auto sm:px-6 sm:pb-5"
+          className="relative z-10 mt-auto flex min-h-0 flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f80e0] sm:max-h-[62%]"
         >
-          {isCover ? (
-            <div className="rounded-2xl border border-[#f2dcad] bg-[#fffdf7]/92 p-4 text-center shadow-sm backdrop-blur-xs">
-              <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#d9531e]">
-                Bennie the Cat · Whiskerly Woods
-              </div>
-              <h2 className="mt-1 font-display text-2xl leading-tight font-bold text-[#2d1e12] sm:text-3xl">
-                {getPublicBookTitle(pkg.bookNumber, pkg.title)}
-              </h2>
-              <p className="mt-1 text-xs font-bold text-[#6b543c]">
-                Written by Josie M. Morris · {pkg.volumeTheme}
-              </p>
-              <button
-                type="button"
-                onClick={goNext}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                Open Book (Page 2)
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-[#f2e2c2] bg-[#fffdf8]/93 p-3.5 shadow-xs backdrop-blur-xs sm:p-4">
-              <h3 className="font-display text-base leading-snug font-bold text-[#2d1e12] sm:text-lg">
-                {cleanedHeading}
-              </h3>
+          {/* Scalloped cream cloud ridge with delicate golden rim */}
+          <svg
+            viewBox="0 0 600 38"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="-mb-px block h-6 w-full shrink-0 drop-shadow-[0_-3px_5px_rgba(108,78,42,0.16)] sm:h-7"
+          >
+            <path
+              d="M0,38 L0,28 Q37,6 75,20 Q112,2 150,16 Q187,0 225,14 Q262,-2 300,12 Q337,-2 375,14 Q412,0 450,16 Q487,2 525,20 Q562,6 600,28 L600,38 Z"
+              fill="#fffcf5"
+            />
+            <path
+              d="M0,28 Q37,6 75,20 Q112,2 150,16 Q187,0 225,14 Q262,-2 300,12 Q337,-2 375,14 Q412,0 450,16 Q487,2 525,20 Q562,6 600,28"
+              fill="none"
+              stroke="#dfb860"
+              strokeWidth="2.5"
+            />
+          </svg>
 
-              {isBookplate ? (
-                <div className="mt-2 space-y-2">
-                  <label className="block text-xs font-extrabold text-[#7a5b3b]">
-                    This Book Belongs To:
-                    <input
-                      type="text"
-                      value={childOwnerName}
-                      onChange={(e) => setChildOwnerName(e.target.value)}
-                      placeholder="Type your child's name here..."
-                      className="mt-1 w-full rounded-xl border border-[#e6cfa8] bg-white px-3 py-1.5 font-display text-sm font-bold text-[#2d1e12] placeholder:font-sans placeholder:font-normal placeholder:text-[#a68c70] focus:border-[#2f96eb] focus:outline-none"
-                    />
-                  </label>
-                  <p className="text-xs leading-relaxed text-[#5c4330]">
-                    Dedicated to every child learning kindness, courage, and big-feeling calm in
-                    Whiskerly Woods. © Bennie the Cat Media Co. / Josie M. Morris.
-                  </p>
+          <div className="min-h-0 flex-1 overflow-y-auto bg-[#fffcf5]/97 px-4 pt-1 pb-3.5 sm:px-5 sm:pb-4">
+            {isCover ? (
+              <div className="text-center">
+                <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#8a5c24]">
+                  Bennie the Cat · Whiskerly Woods
                 </div>
-              ) : (
-                <p className="mt-1.5 text-sm leading-relaxed font-semibold text-[#2d1e12] sm:text-[15px]">
-                  {renderInteractiveText(cleanedBody)}
+                <h2 className="mt-0.5 font-display text-xl leading-tight font-bold text-[#207c8a] sm:text-2xl">
+                  {getPublicBookTitle(pkg.bookNumber, pkg.title)}
+                </h2>
+                <p className="mt-0.5 text-[11px] font-bold text-[#6b543c]">
+                  Written by Josie M. Morris · {pkg.volumeTheme}
                 </p>
-              )}
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={goNext}
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#269eac] px-4 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#1e8390]"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  Open Book (Page 2)
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div>
+                <h3 className="flex items-center justify-center gap-1.5 text-center font-display text-sm leading-snug font-bold text-[#207c8a] sm:text-[15px]">
+                  <span aria-hidden="true" className="inline-flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#deb24c]" />
+                    <span className="h-2 w-2 rounded-full bg-[#2aa8b6]" />
+                  </span>
+                  <span>{cleanedHeading}</span>
+                  <span aria-hidden="true" className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full bg-[#2aa8b6]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#deb24c]" />
+                  </span>
+                </h3>
+
+                {isBookplate ? (
+                  <div className="mt-2 space-y-1.5">
+                    <label className="block text-xs font-extrabold text-[#7a5b3b]">
+                      This Book Belongs To:
+                      <input
+                        type="text"
+                        value={childOwnerName}
+                        onChange={(e) => setChildOwnerName(e.target.value)}
+                        placeholder="Type your child's name here..."
+                        className="mt-1 w-full rounded-xl border border-[#e6cfa8] bg-white px-3 py-1.5 font-display text-sm font-bold text-[#2d1e12] placeholder:font-sans placeholder:font-normal placeholder:text-[#a68c70] focus:border-[#269eac] focus:outline-none"
+                      />
+                    </label>
+                    <p className="text-[11px] leading-relaxed text-[#5c4330]">
+                      Dedicated to every child learning kindness, courage, and big-feeling calm in
+                      Whiskerly Woods. © Bennie the Cat Media Co. / Josie M. Morris.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-1.5 text-xs leading-relaxed font-semibold text-[#34261a] sm:text-[13.5px]">
+                    {renderInteractiveText(cleanedBody, true)}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </article>
     );
