@@ -4,12 +4,14 @@
 
 Josie's direct feedback: "it looks too choppy," "I don't see any cohesiveness," and (separately,
 now fixed) buttons that didn't work. The site's recent reorganization (PR #19, merged) made the
-"choppy" problem more visible, not less: the homepage is now 6 distinct, individually color-banded
-sections (`bg-gradient-to-b from-[...] to-[...]` with a `border-t`/`border-y` between each), and
-the same per-section-background pattern repeats across most other pages. A side-by-side look at
-PBS Kids and Starfall (both well-regarded kids' sites) shows the opposite: one continuous
-background scene/wash runs behind all content, with no hard color seams between sections, and
-buttons are large and obviously tappable. This project closes that specific gap.
+"choppy" problem more visible on the homepage specifically: it's now 6 distinct, individually
+color-banded sections (`bg-gradient-to-b from-[...] to-[...]` with a `border-t`/`border-y` between
+each). A builder-check against the actual repo found that the other 7 target pages below don't
+have that same banded-section pattern — they're card-stacks sitting on the plain body background,
+with no hard seams of their own. Decided (Josie, after seeing this): extend the continuous-scene
+treatment to every page anyway, not just Home, matching PBS Kids and Starfall's "one continuous
+background runs behind all content" look everywhere, not only where there was an obvious seam to
+fix. This project closes that gap, site-wide.
 
 Commissioned illustrated background art was considered (see Approaches) but is blocked today —
 Gemini's free tier has a hard zero quota for image generation, and switching to OpenAI needs a
@@ -42,10 +44,14 @@ existing assets; revisit custom art later if/when a working image-generation key
 
 - Tailwind v4, CSS-first config (`apps/web/src/index.css`, `@import "tailwindcss"` + `--bennie-*`
   custom properties). No `tailwind.config.*` file to edit.
-- Pages are plain React components rendering stacked `<section>` elements; no shared "Page"
-  wrapper component exists today — each page owns its own section markup.
-- Must not touch `packages/canon` or anything already in flight on `claude/nice-knuth-xvq2rr`
-  (PR #18, KDP trim-size work) or `fix/site-button-audit` (PR #20, cart drawer + voice fix).
+- Pages are plain React components; most render as a `space-y-*` stack of self-contained,
+  already-bordered/rounded cards with no background color of their own on the outer wrapper — they
+  currently show the plain body background through. `App.tsx`'s shared `<main>` renders every
+  non-home tab inside `mx-auto w-full max-w-6xl px-4 py-8 ...`; only `home` opts out to full-bleed.
+- Verified via `gh api`: PR #18 (`claude/nice-knuth-xvq2rr`) only touches `packages/canon`,
+  `scripts/render_kdp_pdf.py`, and docs; PR #20 (`fix/site-button-audit`) only touches
+  `CartDrawer.tsx` and `speech.ts`. Neither overlaps any file this project touches — no conflict
+  risk, no constraint needed here.
 
 ## Approaches considered
 
@@ -65,43 +71,47 @@ Josie picked (1), to ship now, on top of the current `main` (post–PR #19), wit
 
 ## Design
 
-### Continuous background
+### Continuous background — one global wash, not per-page
 
-Each page component that currently stacks differently-colored `<section>`s will instead:
+Since every page's outer container is already transparent over the plain body background, the
+simplest and lowest-risk way to get a continuous scene *everywhere* is one change at the root,
+not eight separate per-page treatments:
 
-- Wrap its sections in one outer container with a single long `bg-gradient-to-b` (or, where a page
-  is one visual "mood" throughout, a single flat `bg-[var(--bennie-...)]`) spanning the whole
-  page's height, built from that page's own existing color stops in sequence (e.g. HomeHub's
-  current sunshine → white → pale-blue → white → sunshine stops become one continuous gradient
-  with those same colors as stops, instead of 4 separately-restarting gradients).
-- Remove each inner `<section>`'s own `bg-*`, `border-t`, and `border-y` classes (keep `py-*`
-  spacing, keep all content, cards, and existing per-card `bg-white` styling untouched — only the
-  section-level flat-color backgrounds and divider borders go).
-- Decorative blurred color blobs (e.g. the existing `bg-[#bde5ff]/35 blur-3xl` circle in HomeHub's
-  hero) stay — they already work in the "ambient scene" direction and reinforce cohesion.
-
-Pages to update (all currently have the stacked-section pattern): `HomeHub.tsx`,
-`BookshopAndAuthor.tsx`, `KidsPlayground.tsx`, `LittlePawsClub.tsx`, `WorldBible.tsx`,
-`PrintablesStudio.tsx`, `AboutCreator.tsx`, `StoryReader.tsx`. (`WorldAtlas.tsx`, `PhonicsGames.tsx`,
-`SingWithBennie.tsx` don't use this pattern today — left alone unless the builder finds the same
-issue there.)
+- In `apps/web/src/index.css`, replace the flat `body { background-color: #fffefb; }` with one
+  long `linear-gradient` built from the existing `--bennie-*` tokens (sunshine → parchment →
+  pale-blue-tinted → parchment, in that order, echoing the stops already used piecemeal today).
+  A plain CSS gradient on `body` naturally stretches to whatever height the page's content needs —
+  no per-page sizing, no JS, no new assets.
+- `HomeHub.tsx` is the one page that currently *fights* this with its own opaque per-section
+  backgrounds: remove its 5 sections' `bg-gradient-to-b ...` and `border-t`/`border-y` classes
+  (keep `py-*` spacing and all content/cards) so the new global wash shows through continuously
+  there too, instead of being covered by its own flat bands. Keep the existing decorative blurred
+  color blobs (e.g. `bg-[#bde5ff]/35 blur-3xl`) — they reinforce the scene rather than fight it.
+- The other 7 pages (`BookshopAndAuthor.tsx`, `KidsPlayground.tsx`, `LittlePawsClub.tsx`,
+  `WorldBible.tsx`, `PrintablesStudio.tsx`, `AboutCreator.tsx`, `StoryReader.tsx`) need **no
+  structural changes** — their cards already float on a transparent wrapper, so the new global
+  background shows through behind them automatically, the same way PBS Kids' cards float on its
+  sky scene. Double check each visually after the CSS change; only touch one if its outer wrapper
+  turns out to set an opaque background after all.
 
 ### Bigger buttons
 
-Primary action buttons/pills (the `rounded-full ... px-* py-* text-sm/text-xs font-extrabold`
-pattern used everywhere) move from their current ~`py-2`–`py-3.5`/`text-xs`–`text-sm` sizing to a
-single larger baseline: `py-3.5` minimum, `text-sm` minimum, comfortably clearing a ~48px tap
-height in practice (full 75×75px per NN/g's guidance isn't realistic for inline pill buttons
-without a layout overhaul — this is the practical compromise: noticeably bigger and easier to hit
-without breaking any existing layouts). Secondary/icon-only buttons (nav items, sub-nav pills) are
-left as-is — this targets the *primary* CTAs users described as "not working."
+In scope: buttons that perform a primary action — "Buy Now," "Add to Cart," "Read Now," "Notify
+Me," song/activity play buttons, emotion-picker buttons, Volume/tab selectors a user clicks to
+switch content. Out of scope: anything with no `onClick` (decorative badges/tags like "24 Pages"
+or eyebrow labels), and nav/sub-nav pills (already sized reasonably, not what users meant by
+"buttons don't work").
+
+In-scope buttons move from their current ~`py-2`–`py-3.5`/`text-xs`–`text-sm` sizing to a single
+larger baseline: `py-3.5` minimum, `text-sm` minimum — noticeably bigger and easier to hit, without
+restructuring any grid/flex layout they sit in (full 75×75px per NN/g's guidance isn't realistic
+for inline pill buttons without a layout overhaul this project isn't doing).
 
 ### What's left to the builder
 
-- The exact gradient color stops per page (reuse that page's existing stops; builder's call where
-  a page has more than 2–3 distinct section colors today).
-- Whether a shared helper (e.g. a `PageBackground` wrapper component) is worth extracting vs. each
-  page keeping its own inline gradient — builder's call; given only 8 files, inline is fine unless
-  it gets repetitive.
+- The exact gradient stops/order for the global `body` background — reuse the palette already in
+  `index.css`; keep it subtle enough that white/cream cards still read clearly on top of it.
+- Whether any of the 7 "automatic" pages needs a one-line fix if its wrapper turns out not to be
+  transparent after all (check visually; fix only if actually needed).
 - Exact button padding/size bump per component — follow the baseline above, adjust by eye against
   a real screenshot.
