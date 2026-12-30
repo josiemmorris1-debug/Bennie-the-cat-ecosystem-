@@ -1,27 +1,31 @@
-import { useEffect, useState } from "react";
-import { LOCATION_BY_ID, STORIES, type SightWord, type StoryBook } from "@bennie/canon";
+import { useEffect, useMemo, useState } from "react";
+import {
+  BOOK_REGISTRY_250,
+  BOOK_VOLUMES,
+  LOCATION_BY_ID,
+  generateAutonomousBookPackage,
+  type AutonomousBookPackage,
+  type AutonomousBookPage,
+  type SightWord,
+  type StoryBook,
+} from "@bennie/canon";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
+  Columns2,
   Compass,
+  FileText,
   HelpCircle,
+  Search,
+  Sparkles,
   Square,
   Volume2,
 } from "lucide-react";
 import { speakText, stopSpeaking } from "../utils/speech";
 import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
 import { awardKidStar } from "../utils/kidRewards";
-
-const BOOK_001_PAGE_ART: Record<number, string> = {
-  1: "/art/bennie-lost-toy-cover.jpg",
-  2: "/art/bennie-hello-friend.jpg",
-  3: "/art/bennie-morning-joy.jpg",
-  4: "/art/bennie-bedroom-search.jpg",
-  5: "/art/bennie-big-feelings.jpg",
-  6: "/art/bennie-garden-friends.jpg",
-  7: "/art/bennie-woodland-tree-friends.jpg",
-};
 
 export const BOOK_001_LOST_TOY: StoryBook = {
   id: "book-001-lost-toy",
@@ -46,13 +50,48 @@ export const BOOK_001_LOST_TOY: StoryBook = {
     returnRouteDescription: "Back to Bennie's Cozy Cottage & Garden",
   },
   sightWords: [
-    { word: "sparkle", phonics: "sp-ar-kle", meaning: "A bright little shine of light.", example: "Bennie's blue bow began to sparkle." },
-    { word: "bear", phonics: "b-ear", meaning: "Bennie's favorite cuddly little bear toy.", example: "Bennie hugged Sparkle Bear tight." },
-    { word: "bow", phonics: "b-ow", meaning: "Bennie's centered sparkly blue bow.", example: "Her blue bow glowed with calm hope." },
-    { word: "calm", phonics: "c-alm", meaning: "Peaceful and steady inside.", example: "Being calm and kind helps feelings grow." },
-    { word: "kind", phonics: "k-ind", meaning: "Caring and gentle toward yourself and friends.", example: "Sandy and Hazel were kind helpers." },
-    { word: "garden", phonics: "g-ar-den", meaning: "A sunny place where flowers and clover grow.", example: "They searched the garden together." },
-    { word: "hope", phonics: "h-o-pe", meaning: "Believing good things can happen.", example: "Asking for help brought her hope back." },
+    {
+      word: "sparkle",
+      phonics: "sp-ar-kle",
+      meaning: "A bright little shine of light.",
+      example: "Bennie's blue bow began to sparkle.",
+    },
+    {
+      word: "bear",
+      phonics: "b-ear",
+      meaning: "Bennie's favorite cuddly little bear toy.",
+      example: "Bennie hugged Sparkle Bear tight.",
+    },
+    {
+      word: "bow",
+      phonics: "b-ow",
+      meaning: "Bennie's centered sparkly blue bow.",
+      example: "Her blue bow glowed with calm hope.",
+    },
+    {
+      word: "calm",
+      phonics: "c-alm",
+      meaning: "Peaceful and steady inside.",
+      example: "Being calm and kind helps feelings grow.",
+    },
+    {
+      word: "kind",
+      phonics: "k-ind",
+      meaning: "Caring and gentle toward yourself and friends.",
+      example: "Sandy and Hazel were kind helpers.",
+    },
+    {
+      word: "garden",
+      phonics: "g-ar-den",
+      meaning: "A sunny place where flowers and clover grow.",
+      example: "They searched the garden together.",
+    },
+    {
+      word: "hope",
+      phonics: "h-o-pe",
+      meaning: "Believing good things can happen.",
+      example: "Asking for help brought her hope back.",
+    },
   ],
   pages: [
     {
@@ -120,7 +159,7 @@ export const BOOK_001_LOST_TOY: StoryBook = {
       question: "Which friend spotted Sparkle Bear in the sunny garden?",
       options: ["Sandy the Dog", "A sleepy dragon", "A pirate ship"],
       correctIndex: 0,
-      hint: "Look back at Page 6 — Bennie's loyal girl dog friend waved her paw high!",
+      hint: "Remember who waved her paw high in the sunny clover garden!",
     },
     {
       question: "What helped Bennie's blue bow sparkle brightly again?",
@@ -130,18 +169,9 @@ export const BOOK_001_LOST_TOY: StoryBook = {
         "Forgetting about Sparkle Bear",
       ],
       correctIndex: 1,
-      hint: "Remember what Bennie learned under the big tree on Page 7!",
+      hint: "Think about what Bennie learned under the big tree with her friends!",
     },
   ],
-};
-
-const BOOK_002_PAGE_ART: Record<number, string> = {
-  1: "/art/bennie-surprise-party.jpg",
-  2: "/art/bennie-meadow-rainbow.jpg",
-  3: "/art/bennie-rainbow-mural.jpg",
-  4: "/art/bennie-rainbow-crayons.jpg",
-  5: "/art/bennie-campfire-party.jpg",
-  6: "/art/bennie-sparkle-bear-hug.jpg",
 };
 
 export const BOOK_002_SURPRISE_PARTY: StoryBook = {
@@ -168,12 +198,42 @@ export const BOOK_002_SURPRISE_PARTY: StoryBook = {
     returnRouteDescription: "Back to Bennie's Cozy Cottage under firefly light",
   },
   sightWords: [
-    { word: "party", phonics: "p-ar-ty", meaning: "A joyful gathering to celebrate a friend.", example: "Everyone planned a surprise party!" },
-    { word: "rainbow", phonics: "r-ain-b-ow", meaning: "A colorful arch of light across the sky.", example: "Bennie painted a bright rainbow banner." },
-    { word: "friend", phonics: "fr-ie-nd", meaning: "Someone who cares for you and shares kind moments.", example: "Every woodland friend helped decorate." },
-    { word: "lantern", phonics: "l-an-tern", meaning: "A glowing lamp that lights the evening.", example: "Warm lanterns shone above the campfire." },
-    { word: "star", phonics: "st-ar", meaning: "A bright twinkle in the sky or on top of a cupcake!", example: "Star cupcakes sparkled on the wooden table." },
-    { word: "grateful", phonics: "gr-ate-ful", meaning: "Feeling thankful for kindness and love.", example: "Bennie's blue bow glowed with a grateful sparkle." },
+    {
+      word: "party",
+      phonics: "p-ar-ty",
+      meaning: "A joyful gathering to celebrate a friend.",
+      example: "Everyone planned a surprise party!",
+    },
+    {
+      word: "rainbow",
+      phonics: "r-ain-b-ow",
+      meaning: "A colorful arch of light across the sky.",
+      example: "Bennie painted a bright rainbow banner.",
+    },
+    {
+      word: "friend",
+      phonics: "fr-ie-nd",
+      meaning: "Someone who cares for you and shares kind moments.",
+      example: "Every woodland friend helped decorate.",
+    },
+    {
+      word: "lantern",
+      phonics: "l-an-tern",
+      meaning: "A glowing lamp that lights the evening.",
+      example: "Warm lanterns shone above the campfire.",
+    },
+    {
+      word: "star",
+      phonics: "st-ar",
+      meaning: "A bright twinkle in the sky or on top of a cupcake!",
+      example: "Star cupcakes sparkled on the wooden table.",
+    },
+    {
+      word: "grateful",
+      phonics: "gr-ate-ful",
+      meaning: "Feeling thankful for kindness and love.",
+      example: "Bennie's blue bow glowed with a grateful sparkle.",
+    },
   ],
   pages: [
     {
@@ -232,91 +292,357 @@ export const BOOK_002_SURPRISE_PARTY: StoryBook = {
       question: "What did Bennie paint to welcome everyone to the surprise party?",
       options: ["A bright rainbow mural", "A snow fort", "A submarine"],
       correctIndex: 0,
-      hint: "Look back at Page 3 — dip, swish, and swirl!",
+      hint: "Dip, swish, and swirl — Bennie painted something colorful!",
     },
     {
       question: "How did Bennie feel at the end of the lantern campfire celebration?",
       options: ["Grumpy and bored", "Grateful and loved", "Sleepy before breakfast"],
       correctIndex: 1,
-      hint: "Check Page 6 — her sparkly blue bow shone with a gentle blue glow!",
+      hint: "Her sparkly blue bow shone with a gentle blue glow!",
     },
   ],
 };
 
-const ALL_READ_ALONG_BOOKS: StoryBook[] = [
-  BOOK_001_LOST_TOY,
-  BOOK_002_SURPRISE_PARTY,
-  ...STORIES,
+const FEATURED_BOOK_NUMBERS = [1, 2, 3, 4, 5, 6];
+
+const BOOK_COVER_PLATES = [
+  "/art/bennie-meadow-rainbow.jpg",
+  "/art/bennie-garden-friends.jpg",
+  "/art/bennie-surprise-party.jpg",
+  "/art/bennie-rainbow-mural.jpg",
+  "/art/bennie-campfire-party.jpg",
+  "/art/bennie-sparkle-bear-hug.jpg",
+  "/art/bennie-rainbow-crayons.jpg",
+  "/art/bennie-clouds-banner.jpg",
 ];
+
+const STORY_ID_TO_BOOK_NUMBER: Record<string, number> = {
+  "book-001-lost-toy": 1,
+  "book-002-surprise-party": 3,
+};
+
+const BOOK_NUMBER_TO_ATLAS_STORY_ID: Record<number, string> = {
+  1: BOOK_001_LOST_TOY.id,
+  3: BOOK_002_SURPRISE_PARTY.id,
+};
+
+function getBookCoverArt(bookNumber: number): string {
+  if (bookNumber === 1) return "/art/bennie-lost-toy-cover.jpg";
+  if (bookNumber === 3) return "/art/bennie-surprise-party.jpg";
+  return BOOK_COVER_PLATES[(bookNumber - 1) % BOOK_COVER_PLATES.length];
+}
+
+function getPageImageSrc(page: AutonomousBookPage): string {
+  if (page.mapSvg) {
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(page.mapSvg)}`;
+  }
+  return page.artAsset;
+}
+
+/**
+ * Strip internal backend catalog IDs (LOC-001, Book 001, BOOK-001) for public readers
+ * so families see clean storybook titles and landmark names.
+ */
+function cleanPublicText(raw: string): string {
+  return raw
+    .replace(/\s*\(LOC-\d{3}(?:\s*to\s*LOC-\d{3})?\)/gi, "")
+    .replace(/\b(LOC-\d{3})\b/gi, (_, code: string) => {
+      const loc = LOCATION_BY_ID[code.toUpperCase()];
+      return loc ? loc.name : "Whiskerly Woods";
+    })
+    .replace(/\bBook\s+0*\d+\s+in\s+the\s+Bennie\s+the\s+Cat\s+Series\s*·\s*/gi, "Bennie the Cat Storybook Series · ")
+    .replace(/\bNext\s+adventure:\s*Book\s+0*\d+\s+at\s+/gi, "More adventures await at ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function getSectionTone(section: AutonomousBookPage["section"]): {
+  badge: string;
+  dot: string;
+  label: string;
+} {
+  switch (section) {
+    case "Title & Publishing":
+      return {
+        badge: "bg-[#fff1cc] text-[#9b5b00]",
+        dot: "bg-[#f5b400]",
+        label: "Cover & Opening",
+      };
+    case "Main Story":
+      return {
+        badge: "bg-[#ffefe6] text-[#c84d18]",
+        dot: "bg-[#f26a2e]",
+        label: "Main Story",
+      };
+    case "Paws Page 1":
+    case "Paws Page 2":
+      return {
+        badge: "bg-[#f3ebff] text-[#6d3fc0]",
+        dot: "bg-[#8b5cf6]",
+        label: "Bennie's Paws Page",
+      };
+    case "Short Story 1":
+    case "Short Story 2":
+    case "Short Story 3":
+      return {
+        badge: "bg-[#e7f4ff] text-[#1e78c8]",
+        dot: "bg-[#2f96eb]",
+        label: section.replace("Short Story", "Mini Tale"),
+      };
+    case "Whiskerly Woods Atlas":
+      return {
+        badge: "bg-[#e9f8ee] text-[#287d43]",
+        dot: "bg-[#2ea44f]",
+        label: "Whiskerly Woods Trail Map",
+      };
+  }
+}
+
+function buildSightWordsForPackage(pkg: AutonomousBookPackage): SightWord[] {
+  const knownByLower = new Map<string, { phonics: string; meaning: string; example?: string }>([
+    ...BOOK_001_LOST_TOY.sightWords.map(
+      (sw) => [sw.word.toLowerCase(), { phonics: sw.phonics, meaning: sw.meaning, example: sw.example }] as const
+    ),
+    ...BOOK_002_SURPRISE_PARTY.sightWords.map(
+      (sw) => [sw.word.toLowerCase(), { phonics: sw.phonics, meaning: sw.meaning, example: sw.example }] as const
+    ),
+    ["bennie", { phonics: "b-en-nie", meaning: "Our kind tuxedo cat hero with her sparkly blue bow." }],
+    ["toy", { phonics: "t-oy", meaning: "A favorite plaything like Bennie's cuddly little bear." }],
+    ["bow", { phonics: "b-ow", meaning: "Bennie's centered sparkly blue bow that shows her feelings." }],
+    ["calm", { phonics: "c-alm", meaning: "Peaceful, gentle, and steady inside." }],
+    ["kind", { phonics: "k-ind", meaning: "Caring and helpful toward yourself and friends." }],
+    ["friend", { phonics: "fr-ie-nd", meaning: "Someone who shares warm moments and helps along the trail." }],
+    ["sparkle", { phonics: "sp-ar-kle", meaning: "A bright little shine of joy or hope." }],
+    ["woods", { phonics: "w-oo-ds", meaning: "Whiskerly Woods, Bennie's cozy storybook home." }],
+    ["trail", { phonics: "tr-ai-l", meaning: "A winding woodland path leading to a new landmark." }],
+    ["breath", { phonics: "br-ea-th", meaning: "A slow, gentle breath that helps big feelings settle." }],
+    ["heart", { phonics: "h-ear-t", meaning: "The warm place inside where kindness and courage grow." }],
+  ]);
+
+  const seen = new Set<string>();
+  const result: SightWord[] = [];
+  for (const w of pkg.sightWords) {
+    const lower = w.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    const known = knownByLower.get(lower);
+    result.push({
+      word: w,
+      phonics: known?.phonics ?? "",
+      meaning: known?.meaning ?? `A key reading word from "${pkg.title}".`,
+      example: known?.example ?? `Find "${w}" inside "${pkg.title}" and read it aloud!`,
+    });
+  }
+  return result;
+}
+
+function buildQuizForPackage(pkg: AutonomousBookPackage) {
+  const primaryLoc = LOCATION_BY_ID[pkg.locations.primaryId];
+  if (pkg.bookNumber === 1) {
+    return [
+      {
+        question: "Where did Bennie spot her lost toy at last?",
+        options: [
+          "Peeking out from a cozy leaf pile beside the sunlit clover",
+          "Inside a snowy castle on Mars",
+          "Floating on a pirate ship",
+        ],
+        correctIndex: 0,
+        hint: "Look back at Page 7 (Found at Last!) to see where Bennie found her little bear!",
+      },
+      {
+        question: "What helped Bennie feel calm before retracing her steps?",
+        options: [
+          "Hiding under the bed all day",
+          "Practicing a gentle 4-4-4 calm breath with her friends",
+          "Giving up on finding her toy",
+        ],
+        correctIndex: 1,
+        hint: "Check Page 5 — Bennie and her friends practiced a slow 4-4-4 breath on the sunny porch!",
+      },
+    ];
+  }
+
+  return [
+    {
+      question: `What big feeling did Bennie practice in "${pkg.title}"?`,
+      options: [pkg.emotion.emotion, "Being grumpy forever", "Hiding from everyone"],
+      correctIndex: 0,
+      hint: "Check Bennie's Paws Page on Page 9 — her blue bow gave a clue!",
+    },
+    {
+      question: `Which Whiskerly Woods landmark did Bennie visit in this adventure?`,
+      options: [
+        "A snowy volcano on Mars",
+        primaryLoc?.name ?? "Bennie's Cozy Cottage",
+        "An underwater pirate castle",
+      ],
+      correctIndex: 1,
+      hint: "Look at the Whiskerly Woods Trail Map on Pages 20–24!",
+    },
+  ];
+}
+
+/**
+ * Compute book spreads for 24-page open-book mode:
+ * - Spread 0: [1] (Front Cover solo)
+ * - Spread 1: [2, 3]
+ * - Spread 2: [4, 5]
+ * ...
+ * - Spread 11: [22, 23]
+ * - Spread 12: [24] (Final Atlas Page + Story Quiz card)
+ */
+const BOOK_SPREADS: number[][] = [
+  [1],
+  [2, 3],
+  [4, 5],
+  [6, 7],
+  [8, 9],
+  [10, 11],
+  [12, 13],
+  [14, 15],
+  [16, 17],
+  [18, 19],
+  [20, 21],
+  [22, 23],
+  [24],
+];
+
+function pageNumberToSpreadIdx(pageNum: number): number {
+  if (pageNum <= 1) return 0;
+  if (pageNum >= 24) return BOOK_SPREADS.length - 1;
+  return Math.floor(pageNum / 2);
+}
 
 interface StoryReaderProps {
   initialStoryId?: string | null;
-  onShowOnAtlas: (storyId: string) => void;
+  onShowOnAtlas: (storyId?: string) => void;
 }
 
 export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReaderProps) {
-  const [selectedBookId, setSelectedBookId] = useState<string>(
-    initialStoryId ?? ALL_READ_ALONG_BOOKS[0].id
-  );
-  const [pageIdx, setPageIdx] = useState(0);
+  const initialBookNum =
+    (initialStoryId && STORY_ID_TO_BOOK_NUMBER[initialStoryId]) || 1;
+
+  const [selectedBookNum, setSelectedBookNum] = useState<number>(initialBookNum);
+  const [shelfFilter, setShelfFilter] = useState<"featured" | number>("featured");
+  const [shelfSearch, setShelfSearch] = useState("");
+  const [viewMode, setViewMode] = useState<"spread" | "single">("spread");
+  const [currentPageNum, setCurrentPageNum] = useState<number>(1); // 1..24
+  const [showQuiz, setShowQuiz] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [activeWord, setActiveWord] = useState<SightWord | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [childOwnerName, setChildOwnerName] = useState<string>("");
 
-  const book: StoryBook =
-    ALL_READ_ALONG_BOOKS.find((s) => s.id === selectedBookId) ?? ALL_READ_ALONG_BOOKS[0];
-  const isQuizPage = pageIdx === book.pages.length;
-  const currentPage = !isQuizPage ? book.pages[pageIdx] : null;
-  const isBook001 = book.id === BOOK_001_LOST_TOY.id;
-  const isBook002 = book.id === BOOK_002_SURPRISE_PARTY.id;
-  const currentPageArt = currentPage
-    ? isBook001
-      ? BOOK_001_PAGE_ART[currentPage.pageNumber]
-      : isBook002
-        ? BOOK_002_PAGE_ART[currentPage.pageNumber]
-        : undefined
-    : undefined;
+  const pkg = useMemo(
+    () => generateAutonomousBookPackage(selectedBookNum),
+    [selectedBookNum]
+  );
+  const sightWords = useMemo(() => buildSightWordsForPackage(pkg), [pkg]);
+  const quizQuestions = useMemo(() => buildQuizForPackage(pkg), [pkg]);
+  const primaryLoc = LOCATION_BY_ID[pkg.locations.primaryId];
 
   useEffect(() => {
-    if (initialStoryId && ALL_READ_ALONG_BOOKS.some((s) => s.id === initialStoryId)) {
-      setSelectedBookId(initialStoryId);
-      setPageIdx(0);
+    if (initialStoryId && STORY_ID_TO_BOOK_NUMBER[initialStoryId]) {
+      setSelectedBookNum(STORY_ID_TO_BOOK_NUMBER[initialStoryId]);
+      setCurrentPageNum(1);
+      setShowQuiz(false);
       setQuizAnswers({});
       setActiveWord(null);
     }
   }, [initialStoryId]);
 
+  const currentSpreadIdx = pageNumberToSpreadIdx(currentPageNum);
+  const visiblePageNumbers =
+    viewMode === "spread" ? BOOK_SPREADS[currentSpreadIdx] : [currentPageNum];
+  const visiblePages = visiblePageNumbers
+    .map((num) => pkg.pages.find((p) => p.pageNumber === num))
+    .filter((p): p is AutonomousBookPage => Boolean(p));
+
+  const hasVisibleStoryPage = visiblePageNumbers.some((n) => n >= 3);
+
   useEffect(() => {
-    if (isBook001 && pageIdx >= 1) {
+    if (selectedBookNum === 1 && hasVisibleStoryPage) {
       awardKidStar("lost-toy-reader", 1);
     }
-  }, [isBook001, pageIdx]);
+  }, [selectedBookNum, hasVisibleStoryPage, currentPageNum]);
 
   useEffect(() => {
     return () => stopSpeaking();
   }, []);
 
-  const handleSelectBook = (id: string) => {
+  const handleStop = () => {
     stopSpeaking();
     setIsSpeaking(false);
-    setSelectedBookId(id);
-    setPageIdx(0);
+  };
+
+  const goPrev = () => {
+    handleStop();
+    if (showQuiz) {
+      setShowQuiz(false);
+      setCurrentPageNum(24);
+      return;
+    }
+    if (viewMode === "spread") {
+      const prevSpread = Math.max(0, currentSpreadIdx - 1);
+      setCurrentPageNum(BOOK_SPREADS[prevSpread][0]);
+    } else {
+      setCurrentPageNum((p) => Math.max(1, p - 1));
+    }
+  };
+
+  const goNext = () => {
+    handleStop();
+    if (showQuiz) return;
+    if (viewMode === "spread") {
+      if (currentSpreadIdx >= BOOK_SPREADS.length - 1) {
+        setShowQuiz(true);
+      } else {
+        setCurrentPageNum(BOOK_SPREADS[currentSpreadIdx + 1][0]);
+      }
+    } else if (currentPageNum >= 24) {
+      setShowQuiz(true);
+    } else {
+      setCurrentPageNum((p) => Math.min(24, p + 1));
+    }
+  };
+
+  // Keyboard page turning (Left / Right arrows)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goPrev();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const handleSelectBook = (bookNumber: number) => {
+    handleStop();
+    setSelectedBookNum(bookNumber);
+    setCurrentPageNum(1);
+    setShowQuiz(false);
     setQuizAnswers({});
     setActiveWord(null);
   };
 
-  const handleReadPage = () => {
-    if (!currentPage) return;
+  const handleReadVisiblePages = () => {
+    if (visiblePages.length === 0) return;
+    const spoken = visiblePages
+      .map((p) => `${cleanPublicText(p.heading)}. ${cleanPublicText(p.bodyText)}`)
+      .join(" ");
     setIsSpeaking(true);
-    speakText(`${currentPage.title}. ${currentPage.text}`, {
+    speakText(spoken, {
       rate: 0.88,
       onEnd: () => setIsSpeaking(false),
     });
-  };
-
-  const handleStop = () => {
-    stopSpeaking();
-    setIsSpeaking(false);
   };
 
   const handleWordClick = (sw: SightWord) => {
@@ -325,7 +651,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
   };
 
   const renderInteractiveText = (text: string) => {
-    const wordMap = new Map(book.sightWords.map((w) => [w.word.toLowerCase(), w]));
+    const wordMap = new Map(sightWords.map((w) => [w.word.toLowerCase(), w]));
     const tokens = text.split(/(\b[A-Za-z]+\b)/g);
 
     return tokens.map((token, idx) => {
@@ -336,8 +662,12 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
           key={idx}
           type="button"
           onClick={() => handleWordClick(match)}
-          className="mx-0.5 inline-block rounded-lg bg-amber-100 px-1.5 py-0.5 font-extrabold text-amber-900 underline decoration-amber-400 decoration-2 underline-offset-2 transition hover:bg-amber-200"
-          title={`Click to hear "${match.word}" (${match.phonics})`}
+          className="mx-0.5 inline-block rounded-md bg-amber-100/95 px-1.5 py-0.5 font-extrabold text-amber-950 underline decoration-amber-500 decoration-2 underline-offset-2 transition hover:bg-amber-200"
+          title={
+            match.phonics
+              ? `Tap to hear "${match.word}" (${match.phonics})`
+              : `Tap to hear "${match.word}"`
+          }
         >
           {token}
         </button>
@@ -345,155 +675,374 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
     });
   };
 
-  const primaryLoc = LOCATION_BY_ID[book.geography.primaryLocationId];
+  const shelfBooks = useMemo(() => {
+    const q = shelfSearch.trim().toLowerCase();
+    if (q) {
+      return BOOK_REGISTRY_250.filter(
+        (b) =>
+          b.title.toLowerCase().includes(q) ||
+          b.theme.toLowerCase().includes(q)
+      );
+    }
+    if (shelfFilter === "featured") {
+      return BOOK_REGISTRY_250.filter((b) =>
+        FEATURED_BOOK_NUMBERS.includes(b.bookNumber)
+      );
+    }
+    return BOOK_REGISTRY_250.filter((b) => b.volumeNumber === shelfFilter);
+  }, [shelfFilter, shelfSearch]);
+
+  const atlasStoryId = BOOK_NUMBER_TO_ATLAS_STORY_ID[selectedBookNum];
+
+  const renderBookPageCard = (page: AutonomousBookPage, side: "solo" | "left" | "right") => {
+    const tone = getSectionTone(page.section);
+    const cleanedHeading = cleanPublicText(page.heading);
+    const cleanedBody = cleanPublicText(page.bodyText);
+    const imgSrc = getPageImageSrc(page);
+    const isCover = page.pageNumber === 1;
+    const isBookplate = page.pageNumber === 2;
+    const isAtlas = page.section === "Whiskerly Woods Atlas";
+
+    return (
+      <article
+        key={page.pageNumber}
+        className={`relative flex min-h-[400px] flex-col justify-between overflow-hidden bg-[#fff9ec] sm:min-h-0 sm:aspect-[8.625/8.75] ${
+          side === "left"
+            ? "rounded-t-2xl border-b border-[#e9d7b8] md:rounded-l-2xl md:rounded-tr-none md:border-r md:border-b-0"
+            : side === "right"
+              ? "rounded-b-2xl md:rounded-r-2xl md:rounded-bl-none"
+              : "mx-auto w-full max-w-[540px] rounded-2xl border border-[#e6cfa8] shadow-lg"
+        }`}
+      >
+        {/* Full-bleed watercolor artwork or Whiskerly Woods Route Atlas SVG */}
+        <img
+          src={imgSrc}
+          alt={cleanedHeading}
+          className={`absolute inset-0 h-full w-full ${
+            isAtlas ? "object-contain bg-[#fff9ec] p-2 pb-36" : "object-cover"
+          }`}
+        />
+
+        {/* Book spine shadow for authentic open-book feel */}
+        {side === "left" && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-8 bg-gradient-to-l from-[#2b1d10]/20 to-transparent md:block"
+          />
+        )}
+        {side === "right" && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 hidden w-8 bg-gradient-to-r from-[#2b1d10]/20 to-transparent md:block"
+          />
+        )}
+        {side === "solo" && isCover && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#2b1d10]/30 to-transparent"
+          />
+        )}
+
+        {/* Top bar: Section Ribbon + Page X of 24 */}
+        <div className="relative z-10 flex items-center justify-between gap-2 p-3 sm:p-4">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold shadow-xs backdrop-blur-xs ${tone.badge}`}
+          >
+            <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
+            {isCover ? "24-Page Illustrated Storybook" : tone.label}
+          </span>
+          <span className="rounded-full bg-[#2d1e12]/80 px-2.5 py-1 text-[11px] font-extrabold text-white backdrop-blur-xs">
+            Page {page.pageNumber} / 24
+          </span>
+        </div>
+
+        {/* Text-Over-Art Feathered Warm Cream Overlay */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={`Page ${page.pageNumber} story text`}
+          className="relative z-10 mt-auto bg-gradient-to-t from-[#fffaf0]/97 via-[#fffaf0]/92 to-[#fffaf0]/0 px-4 pt-10 pb-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f80e0] sm:max-h-[75%] sm:overflow-y-auto sm:px-6 sm:pb-5"
+        >
+          {isCover ? (
+            <div className="rounded-2xl border border-[#f2dcad] bg-[#fffdf7]/92 p-4 text-center shadow-sm backdrop-blur-xs">
+              <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#d9531e]">
+                Bennie the Cat · Whiskerly Woods
+              </div>
+              <h2 className="mt-1 font-display text-2xl leading-tight font-bold text-[#2d1e12] sm:text-3xl">
+                {pkg.title}
+              </h2>
+              <p className="mt-1 text-xs font-bold text-[#6b543c]">
+                Written by Josie M. Morris · {pkg.volumeTheme}
+              </p>
+              <button
+                type="button"
+                onClick={goNext}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#dc561b]"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Open Book (Page 2)
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-[#f2e2c2] bg-[#fffdf8]/93 p-3.5 shadow-xs backdrop-blur-xs sm:p-4">
+              <h3 className="font-display text-base leading-snug font-bold text-[#2d1e12] sm:text-lg">
+                {cleanedHeading}
+              </h3>
+
+              {isBookplate ? (
+                <div className="mt-2 space-y-2">
+                  <label className="block text-xs font-extrabold text-[#7a5b3b]">
+                    This Book Belongs To:
+                    <input
+                      type="text"
+                      value={childOwnerName}
+                      onChange={(e) => setChildOwnerName(e.target.value)}
+                      placeholder="Type your child's name here..."
+                      className="mt-1 w-full rounded-xl border border-[#e6cfa8] bg-white px-3 py-1.5 font-display text-sm font-bold text-[#2d1e12] placeholder:font-sans placeholder:font-normal placeholder:text-[#a68c70] focus:border-[#2f96eb] focus:outline-none"
+                    />
+                  </label>
+                  <p className="text-xs leading-relaxed text-[#5c4330]">
+                    Dedicated to every child learning kindness, courage, and big-feeling calm in
+                    Whiskerly Woods. © Bennie the Cat Media Co. / Josie M. Morris.
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-1.5 text-sm leading-relaxed font-semibold text-[#2d1e12] sm:text-[15px]">
+                  {renderInteractiveText(cleanedBody)}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </article>
+    );
+  };
 
   return (
     <div className="space-y-6">
-      {/* Book Shelf Selector */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {ALL_READ_ALONG_BOOKS.map((s) => {
-          const active = s.id === book.id;
-          const isFeaturedIllustrated =
-            s.id === BOOK_001_LOST_TOY.id || s.id === BOOK_002_SURPRISE_PARTY.id;
-          return (
-            <button
-              key={s.id}
-              onClick={() => handleSelectBook(s.id)}
-              className={`rounded-3xl border p-4 text-left transition ${
-                active
-                  ? "border-blue-500 bg-white ring-2 ring-blue-200 shadow-sm"
-                  : "border-[#e8dcc8] bg-[#fffdf8] hover:border-[#cbb89d]"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-2xl">{s.coverEmoji}</span>
-                <span className="rounded-full bg-[#f3eadb] px-2.5 py-0.5 text-[11px] font-bold text-[#5c5042]">
-                  {isFeaturedIllustrated
-                    ? `Illustrated Book 00${s.bookNumber}`
-                    : s.readingLevel}
-                </span>
-              </div>
-              <div className="mt-2 font-display text-base font-bold text-[#2b241d]">
-                {isFeaturedIllustrated
-                  ? `Book 00${s.bookNumber}: ${s.title}`
-                  : `Read-Along ${s.bookNumber}: ${s.title}`}
-              </div>
-              <div className="mt-1 text-xs text-[#6b5d4d]">{s.phonicsFocus}</div>
-            </button>
-          );
-        })}
-      </div>
+      {/* 24-Page Storybook Library Shelf */}
+      <section className="rounded-3xl border border-[#f2dfd0] bg-white p-5 shadow-2xs">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffefe6] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#c84d18]">
+              <Sparkles className="h-3 w-3" />
+              Complete 24-Page Interactive Storybook Library
+            </span>
+            <h1 className="mt-1.5 font-display text-2xl font-bold text-[#2d1e12] sm:text-3xl">
+              Choose a Full 24-Page Book to Read
+            </h1>
+            <p className="text-xs text-[#6b543c] sm:text-sm">
+              Every book has all 24 illustrated text-over-art pages in order: Cover, Dedication,
+              Main Story, Bennie&apos;s Paws Pages, 3 Mini Tales, and 5 Whiskerly Woods Trail Maps.
+            </p>
+          </div>
 
-      {/* Active Storybook Reader */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-6 shadow-sm">
-          {/* Book Header Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efe4d2] pb-4">
+          <div className="relative w-full md:w-64">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#9a7b5c]" />
+            <input
+              type="search"
+              value={shelfSearch}
+              onChange={(e) => setShelfSearch(e.target.value)}
+              placeholder="Search all 250 books..."
+              aria-label="Search all 250 books"
+              className="w-full rounded-full border border-[#e7d6be] bg-[#fffdf8] py-2 pr-4 pl-9 text-xs font-semibold text-[#2d1e12] placeholder:text-[#9a7b5c] focus:border-[#f26a2e] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Volume Filter Tabs */}
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setShelfSearch("");
+              setShelfFilter("featured");
+            }}
+            className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${
+              !shelfSearch && shelfFilter === "featured"
+                ? "bg-[#f26a2e] text-white shadow-2xs"
+                : "bg-[#fff4ec] text-[#b44b19] hover:bg-[#ffe7d8]"
+            }`}
+          >
+            Featured Books
+          </button>
+          {BOOK_VOLUMES.map((vol) => (
+            <button
+              key={vol.volumeNumber}
+              type="button"
+              onClick={() => {
+                setShelfSearch("");
+                setShelfFilter(vol.volumeNumber);
+              }}
+              className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${
+                !shelfSearch && shelfFilter === vol.volumeNumber
+                  ? "bg-[#2f96eb] text-white shadow-2xs"
+                  : "bg-[#f5f0e6] text-[#5c4330] hover:bg-[#ebe1d0]"
+              }`}
+              title={`Volume ${vol.volumeNumber}: ${vol.theme}`}
+            >
+              Vol. {vol.volumeNumber}
+            </button>
+          ))}
+        </div>
+
+        {/* Hardcover Book Covers Grid */}
+        {shelfSearch.trim() && (
+          <p className="mt-3 text-xs font-bold text-[#6b543c]">
+            Showing {shelfBooks.length} matching {shelfBooks.length === 1 ? "book" : "books"}
+          </p>
+        )}
+        <div className="mt-4 grid max-h-[30rem] gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          {shelfBooks.map((b) => {
+            const active = b.bookNumber === selectedBookNum;
+            const coverImg = getBookCoverArt(b.bookNumber);
+            return (
+              <button
+                key={b.bookNumber}
+                type="button"
+                onClick={() => handleSelectBook(b.bookNumber)}
+                className={`group flex flex-col overflow-hidden rounded-2xl border p-2.5 text-left transition ${
+                  active
+                    ? "border-[#2f96eb] bg-[#f4faff] ring-2 ring-[#bae0ff] shadow-sm"
+                    : "border-[#eedec7] bg-[#fffdf8] hover:-translate-y-0.5 hover:border-[#d9bc94] hover:shadow-xs"
+                }`}
+              >
+                <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#fff8e8] shadow-inner">
+                  <img
+                    src={coverImg}
+                    alt={`${b.title} cover`}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                  {/* Hardcover spine crease */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-[#2b1d10]/35 to-transparent"
+                  />
+                  <span className="absolute right-1.5 bottom-1.5 rounded-full bg-[#2d1e12]/80 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                    24 Pages
+                  </span>
+                </div>
+                <div className="mt-2 line-clamp-2 font-display text-xs leading-snug font-bold text-[#2d1e12]">
+                  {b.title}
+                </div>
+                <div className="mt-0.5 line-clamp-1 text-[10px] font-semibold text-[#7a6149]">
+                  {b.theme}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        {shelfBooks.length === 0 && (
+          <p className="mt-4 text-center text-xs font-semibold text-[#7a6149]">
+            No books matched &ldquo;{shelfSearch}&rdquo;. Try another title or theme!
+          </p>
+        )}
+      </section>
+
+      {/* Active 24-Page Open-Book Reader */}
+      <div className="grid gap-6 xl:grid-cols-[1fr_290px]">
+        <div className="rounded-3xl border border-[#ead8bc] bg-gradient-to-b from-[#fffbf2] to-[#fffdf9] p-4 shadow-sm sm:p-6">
+          {/* Reader Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efe3cf] pb-4">
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-wide text-blue-700">
-                Read-Along {book.bookNumber} · {book.readingLevel} · {primaryLoc?.id} {primaryLoc?.name}
+              <div className="text-xs font-extrabold uppercase tracking-wide text-[#1e78c8]">
+                24-Page Illustrated Storybook · Volume {pkg.volumeNumber}: {pkg.volumeTheme}
               </div>
-              <h1 className="font-display text-2xl font-bold text-[#2b241d]">
-                {book.title}
-              </h1>
+              <h2 className="font-display text-xl font-bold text-[#2d1e12] sm:text-2xl">
+                {pkg.title}
+              </h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {!isQuizPage && (
-                isSpeaking ? (
+              {/* Spread vs Single-Page Toggle */}
+              <div className="inline-flex rounded-full border border-[#e3d2b7] bg-white p-0.5 text-xs font-extrabold">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("spread")}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition ${
+                    viewMode === "spread"
+                      ? "bg-[#2d1e12] text-white"
+                      : "text-[#5c4330] hover:bg-[#f7efe0]"
+                  }`}
+                >
+                  <Columns2 className="h-3.5 w-3.5" />
+                  Open Book
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("single")}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition ${
+                    viewMode === "single"
+                      ? "bg-[#2d1e12] text-white"
+                      : "text-[#5c4330] hover:bg-[#f7efe0]"
+                  }`}
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  Single Page
+                </button>
+              </div>
+
+              {!showQuiz &&
+                (isSpeaking ? (
                   <button
+                    type="button"
                     onClick={handleStop}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-sm font-bold text-white shadow-xs hover:bg-rose-700"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-rose-700"
                   >
                     <Square className="h-3.5 w-3.5 fill-current" />
                     Stop Reading
                   </button>
                 ) : (
                   <button
-                    onClick={handleReadPage}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-xs hover:bg-blue-700"
+                    type="button"
+                    onClick={handleReadVisiblePages}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#1e78c8]"
                   >
-                    <Volume2 className="h-4 w-4" />
+                    <Volume2 className="h-3.5 w-3.5" />
                     Read Aloud
                   </button>
-                )
-              )}
+                ))}
+
               <button
-                onClick={() => onShowOnAtlas(book.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-100"
+                type="button"
+                onClick={() => onShowOnAtlas(atlasStoryId)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100"
               >
-                <Compass className="h-4 w-4" />
-                Show Story on Map
+                <Compass className="h-3.5 w-3.5" />
+                View on Atlas
               </button>
             </div>
           </div>
 
-          {/* Page Content OR End-of-Book Quiz */}
-          {currentPage ? (
-            <div className="mt-6 space-y-6">
-              {/* Storybook Illustration Card */}
-              {currentPageArt ? (
-                <div
-                  className="overflow-hidden rounded-3xl border border-[#e3cba0] p-3 text-center shadow-xs"
-                  style={{ backgroundColor: `${book.coverColor}14` }}
-                >
-                  <div className="art-plate overflow-hidden rounded-2xl bg-[#fff9ec]">
-                    <img
-                      src={currentPageArt}
-                      alt={currentPage.illustrationCaption}
-                      className="mx-auto max-h-80 w-full object-contain bg-[#fff9ec]"
-                    />
-                  </div>
-                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
-                    <span>{currentPage.illustrationEmoji}</span>
-                    <span>
-                      {currentPage.interiorArea
-                        ? `Interior Area: ${currentPage.interiorArea} · `
-                        : ""}
-                      {currentPage.illustrationCaption}
-                    </span>
+          {/* Book Stage: Open 2-Page Spread, Single Page, OR End-of-Book Quiz */}
+          {!showQuiz ? (
+            <div className="mt-5">
+              {viewMode === "spread" && visiblePages.length === 2 ? (
+                <div className="rounded-[1.6rem] border-4 border-[#d9b88c] bg-[#5c3d22] p-1.5 shadow-[0_20px_45px_-20px_rgba(61,38,17,0.55)]">
+                  <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-[#fff9ec] md:grid-cols-2">
+                    {renderBookPageCard(visiblePages[0], "left")}
+                    {renderBookPageCard(visiblePages[1], "right")}
                   </div>
                 </div>
-              ) : (
-                <div
-                  className="flex flex-col items-center justify-center rounded-3xl border border-[#e3cba0] p-8 text-center"
-                  style={{ backgroundColor: `${book.coverColor}14` }}
-                >
-                  <div className="text-7xl">{currentPage.illustrationEmoji}</div>
-                  <div className="mt-3 rounded-full bg-white/95 px-4 py-1 text-xs font-bold text-[#4f4337] shadow-2xs">
-                    {currentPage.interiorArea ? `Interior Area: ${currentPage.interiorArea} · ` : ""}
-                    {currentPage.illustrationCaption}
-                  </div>
+              ) : visiblePages.length === 1 ? (
+                <div className="flex flex-col items-center">
+                  {renderBookPageCard(visiblePages[0], "solo")}
                 </div>
-              )}
-
-              {/* Large Child-Friendly Story Text */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display text-xl font-bold text-[#2b241d]">
-                    Page {currentPage.pageNumber}: {currentPage.title}
-                  </h2>
-                  <span className="text-xs font-semibold text-[#7c6b58]">
-                    Tap highlighted words to sound them out!
-                  </span>
-                </div>
-                <p className="text-xl leading-relaxed font-semibold text-[#2b241d] sm:text-2xl sm:leading-relaxed">
-                  {renderInteractiveText(currentPage.text)}
-                </p>
-              </div>
+              ) : null}
             </div>
           ) : (
             <div className="mt-6 space-y-5">
-              <div className="rounded-2xl bg-emerald-50 p-4">
-                <div className="font-display text-xl font-bold text-emerald-900">
-                  🎉 Story Trail Quiz — {book.title}
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                <div className="font-display text-xl font-bold text-emerald-950">
+                  🎉 You Finished All 24 Pages of &ldquo;{pkg.title}&rdquo;!
                 </div>
-                <p className="text-sm text-emerald-800">
-                  Answer these questions about Bennie&apos;s adventure and geography!
+                <p className="mt-1 text-sm text-emerald-800">
+                  Answer these 2 quick Story Trail questions to earn reading stars.
                 </p>
               </div>
 
-              {book.comprehensionQuestions.map((q, qIdx) => {
+              {quizQuestions.map((q, qIdx) => {
                 const chosen = quizAnswers[qIdx];
                 const isCorrect = chosen === q.correctIndex;
                 return (
@@ -501,8 +1050,8 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                     key={q.question}
                     className="rounded-2xl border border-[#e8dcc8] bg-white p-4"
                   >
-                    <div className="flex items-start gap-2 font-bold text-[#2b241d]">
-                      <HelpCircle className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+                    <div className="flex items-start gap-2 font-bold text-[#2d1e12]">
+                      <HelpCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#2f96eb]" />
                       <span>{q.question}</span>
                     </div>
                     <div className="mt-3 grid gap-2">
@@ -512,6 +1061,7 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                         return (
                           <button
                             key={opt}
+                            type="button"
                             onClick={() => {
                               const alreadyRight = quizAnswers[qIdx] === q.correctIndex;
                               setQuizAnswers((prev) => ({ ...prev, [qIdx]: oIdx }));
@@ -556,79 +1106,135 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                   </div>
                 );
               })}
+
+              {selectedBookNum < 250 && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectBook(selectedBookNum + 1)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-2.5 text-sm font-extrabold text-white shadow-xs hover:bg-[#dc561b]"
+                  >
+                    Read Next 24-Page Book
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Page Navigation Footer */}
-          <div className="mt-8 flex items-center justify-between border-t border-[#efe4d2] pt-4">
+          {/* Turn Page Controls */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#efe3cf] pt-4">
             <button
-              onClick={() => {
-                handleStop();
-                setPageIdx((p) => Math.max(0, p - 1));
-              }}
-              disabled={pageIdx === 0}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-2 text-sm font-bold text-[#4f4337] transition hover:bg-[#f3eadb] disabled:opacity-40"
+              type="button"
+              onClick={goPrev}
+              disabled={!showQuiz && currentPageNum === 1}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-2 text-sm font-extrabold text-[#4f4337] transition hover:bg-[#f3eadb] disabled:opacity-40"
             >
               <ArrowLeft className="h-4 w-4" />
               Previous
             </button>
 
-            <div className="flex items-center gap-1.5">
-              {book.pages.map((p, idx) => (
-                <button
-                  key={p.pageNumber}
-                  onClick={() => {
-                    handleStop();
-                    setPageIdx(idx);
-                  }}
-                  className={`h-2.5 w-2.5 rounded-full transition ${
-                    idx === pageIdx ? "w-6 bg-blue-600" : "bg-[#d9cab3]"
-                  }`}
-                  aria-label={`Go to page ${p.pageNumber}`}
-                />
-              ))}
+            <div className="text-center text-xs font-extrabold text-[#6b543c]">
+              {showQuiz
+                ? "End-of-Book Story Quiz"
+                : visiblePages.length === 2
+                  ? `Pages ${visiblePages[0].pageNumber}–${visiblePages[1].pageNumber} of 24`
+                  : `Page ${currentPageNum} of 24`}
+              <span className="ml-2 hidden text-[11px] font-semibold text-[#9a7b5c] sm:inline">
+                (Use ← → arrow keys to turn pages)
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={goNext}
+              disabled={showQuiz}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2d1e12] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#46311f] disabled:opacity-40"
+            >
+              {currentPageNum >= 24 && !showQuiz ? "Story Quiz" : "Turn Page"}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Complete 24-Page Jump Strip */}
+          <div className="mt-4 rounded-2xl border border-[#f2e4cc] bg-white p-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-[#7a6149]">
+              <span>All 24 Pages in Order (Click any page to jump):</span>
+              <span className="flex flex-wrap gap-2 text-[10px]">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#f5b400]" /> 1–2 Cover
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#f26a2e]" /> 3–8 Story
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" /> 9 &amp; 16 Paws
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2f96eb]" /> 10–19 Mini Tales
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2ea44f]" /> 20–24 Atlas Maps
+                </span>
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {pkg.pages.map((p) => {
+                const active = !showQuiz && visiblePageNumbers.includes(p.pageNumber);
+                const tone = getSectionTone(p.section);
+                return (
+                  <button
+                    key={p.pageNumber}
+                    type="button"
+                    onClick={() => {
+                      handleStop();
+                      setShowQuiz(false);
+                      setCurrentPageNum(p.pageNumber);
+                    }}
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold transition ${
+                      active
+                        ? "bg-[#2d1e12] text-white shadow-xs"
+                        : `${tone.badge} hover:opacity-80`
+                    }`}
+                    title={`Page ${p.pageNumber}: ${cleanPublicText(p.heading)}`}
+                    aria-label={`Go to page ${p.pageNumber}`}
+                  >
+                    {p.pageNumber}
+                  </button>
+                );
+              })}
               <button
+                type="button"
                 onClick={() => {
                   handleStop();
-                  setPageIdx(book.pages.length);
+                  setShowQuiz(true);
                 }}
-                className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                  isQuizPage
+                className={`rounded-lg px-2.5 text-xs font-extrabold transition ${
+                  showQuiz
                     ? "bg-emerald-600 text-white"
-                    : "bg-[#f3eadb] text-[#5c5042]"
+                    : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
                 }`}
               >
                 Quiz
               </button>
             </div>
-
-            <button
-              onClick={() => {
-                handleStop();
-                setPageIdx((p) => Math.min(book.pages.length, p + 1));
-              }}
-              disabled={isQuizPage}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2b241d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#44392e] disabled:opacity-40"
-            >
-              {pageIdx === book.pages.length - 1 ? "Take Quiz" : "Next Page"}
-              <ArrowRight className="h-4 w-4" />
-            </button>
           </div>
         </div>
 
-        {/* Right Sidebar: Sight Word Helper & Book Metadata */}
-        <div className="space-y-4">
-          <div className="rounded-3xl border border-amber-200 bg-amber-50/70 p-5">
+        {/* Right Sidebar: Sight Word Helper & Book Learning Goals */}
+        <aside className="space-y-4">
+          <div className="rounded-3xl border border-amber-200 bg-amber-50/75 p-5">
             <div className="text-xs font-extrabold uppercase tracking-wide text-amber-800">
               Sight Words &amp; Phonics Helper
             </div>
             {activeWord ? (
               <div className="mt-3 rounded-2xl bg-white p-4 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-2xl font-bold text-[#2b241d]">
+                  <span className="font-display text-2xl font-bold text-[#2d1e12]">
                     {activeWord.word}
                   </span>
                   <button
+                    type="button"
                     onClick={() => speakText(activeWord.word, { rate: 0.85 })}
                     className="rounded-full bg-amber-100 p-2 text-amber-800 hover:bg-amber-200"
                     aria-label="Hear word"
@@ -636,9 +1242,11 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
                     <Volume2 className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="mt-1 font-mono text-sm font-bold text-blue-700">
-                  {activeWord.phonics}
-                </div>
+                {activeWord.phonics && (
+                  <div className="mt-1 font-mono text-sm font-bold text-[#1e78c8]">
+                    {activeWord.phonics}
+                  </div>
+                )}
                 <p className="mt-2 text-sm text-[#4f4337]">{activeWord.meaning}</p>
                 <p className="mt-2 rounded-xl bg-[#fdf8ef] p-2.5 text-xs italic text-[#5c5042]">
                   &ldquo;{activeWord.example}&rdquo;
@@ -646,14 +1254,16 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
               </div>
             ) : (
               <p className="mt-2 text-xs text-amber-900">
-                Tap any highlighted word in the story—or pick one below—to hear it aloud and see how to sound it out!
+                Tap any highlighted word inside the book—or pick a word below—to hear it aloud and
+                practice sounding it out!
               </p>
             )}
 
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {book.sightWords.map((sw) => (
+              {sightWords.map((sw) => (
                 <button
                   key={sw.word}
+                  type="button"
                   onClick={() => handleWordClick(sw)}
                   className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                     activeWord?.word === sw.word
@@ -667,21 +1277,25 @@ export function StoryReader({ initialStoryId = null, onShowOnAtlas }: StoryReade
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#e8dcc8] bg-[#fffdf8] p-5 text-xs space-y-2">
-            <div className="font-extrabold uppercase tracking-wide text-[#7c6b58]">
-              Book Learning Goals
+          <div className="space-y-2.5 rounded-3xl border border-[#eadbc4] bg-white p-5 text-xs text-[#5c4330]">
+            <div className="font-extrabold uppercase tracking-wide text-[#8a6544]">
+              Inside This 24-Page Book
             </div>
             <div>
-              <strong>Phonics Focus:</strong> {book.phonicsFocus}
+              <strong>Emotional Focus:</strong> {pkg.emotion.emotion}
             </div>
             <div>
-              <strong>Emotional Theme:</strong> {book.emotionalTheme}
+              <strong>Blue Bow Clue:</strong> {pkg.emotion.blueBowExpression}
             </div>
             <div>
-              <strong>Meeting Point:</strong> ♥ {book.geography.meetingPoint}
+              <strong>Primary Landmark:</strong> {primaryLoc?.name ?? "Bennie's Cozy Cottage"}
+            </div>
+            <div>
+              <strong>Includes:</strong> 2 opening pages, 6-page Main Story, 2 Bennie&apos;s Paws
+              Pages, 3 Mini Tales (9p), and 5 Whiskerly Woods Trail Map pages.
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

@@ -1,12 +1,11 @@
 import { useRef, useState, type FormEvent } from "react";
-import { BOOK_REGISTRY_250, ECOSYSTEM_META } from "@bennie/canon";
+import { BOOK_REGISTRY_250 } from "@bennie/canon";
 import {
   Bell,
   BookOpen,
   CreditCard,
   ExternalLink,
   Gift,
-  Heart,
   Mail,
   Printer,
   ShoppingBag,
@@ -19,7 +18,7 @@ interface BookshopAndAuthorProps {
   onReadBook001: () => void;
   onReadBook002: () => void;
   onOpenBookplate: () => void;
-  onOpenPlayground: () => void;
+  onOpenPlayground?: () => void;
   onOpenCart?: () => void;
   onOpenClub?: () => void;
 }
@@ -30,7 +29,6 @@ export function BookshopAndAuthor({
   onReadBook001,
   onReadBook002,
   onOpenBookplate,
-  onOpenPlayground,
   onOpenCart,
   onOpenClub,
 }: BookshopAndAuthorProps) {
@@ -333,90 +331,65 @@ export function BookshopAndAuthor({
         </div>
       </section>
 
-      <section className="grid gap-6 md:grid-cols-2">
-        <div
-          ref={newsletterRef}
-          className="rounded-3xl border border-[#bde0fc] bg-gradient-to-br from-[#eef7ff] to-[#ffffff] p-6 shadow-2xs"
-        >
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#1e78c8]">
-            <Mail className="h-3.5 w-3.5" />
-            STEP 4 · FREE PRINTABLE FAMILY CLUB
+      <section
+        ref={newsletterRef}
+        className="rounded-3xl border border-[#bde0fc] bg-gradient-to-br from-[#eef7ff] to-[#ffffff] p-6 shadow-2xs"
+      >
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#1e78c8]">
+          <Mail className="h-3.5 w-3.5" />
+          STEP 4 · FREE PRINTABLE LAUNCH ALERTS
+        </div>
+        <h3 className="mt-2 font-display text-2xl font-bold text-[#2d1e12]">
+          Get Free Coloring Pages &amp; Launch Alerts
+        </h3>
+        {alertBookTitle ? (
+          <p className="mt-1.5 rounded-xl bg-[#fff7d1] px-3 py-2 text-xs font-extrabold text-[#8a4d09]">
+            🔔 Enter your email below and we&apos;ll notify you as soon as{" "}
+            <span>{alertBookTitle}</span> goes live!
+          </p>
+        ) : (
+          <p className="mt-1 text-sm text-[#5c4330]">
+            Join Josie&apos;s parent &amp; teacher list for new book launch alerts and monthly
+            Whiskerly Woods printables.
+          </p>
+        )}
+        <form onSubmit={handleNewsletterSubmit} className="mt-4 max-w-2xl space-y-2.5">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input
+              type="text"
+              value={familyName}
+              onChange={(e) => setFamilyName(e.target.value)}
+              placeholder="Parent or teacher name (optional)"
+              className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2d1e12] focus:border-[#2f96eb] focus:outline-none"
+            />
+            <input
+              ref={emailInputRef}
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="parent@example.com"
+              className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2d1e12] focus:border-[#2f96eb] focus:outline-none"
+            />
           </div>
-          <h3 className="mt-2 font-display text-2xl font-bold text-[#2d1e12]">
-            Get Free Coloring Pages &amp; Launch Alerts
-          </h3>
-          {alertBookTitle ? (
-            <p className="mt-1.5 rounded-xl bg-[#fff7d1] px-3 py-2 text-xs font-extrabold text-[#8a4d09]">
-              🔔 Enter your email below and we&apos;ll notify you as soon as{" "}
-              <span>{alertBookTitle}</span> goes live!
-            </p>
-          ) : (
-            <p className="mt-1 text-sm text-[#5c4330]">
-              Join Josie&apos;s parent &amp; teacher list for new book launch alerts and monthly
-              Whiskerly Woods printables.
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center gap-2 rounded-full bg-[#2f96eb] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#1f83d6] disabled:opacity-60"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            {submitting ? "Joining..." : "Join Free Printable Club"}
+          </button>
+          {newsletterMsg && (
+            <p
+              className={`text-xs font-extrabold ${
+                newsletterMsg.ok ? "text-emerald-800" : "text-rose-700"
+              }`}
+            >
+              {newsletterMsg.text}
             </p>
           )}
-          <form onSubmit={handleNewsletterSubmit} className="mt-4 space-y-2.5">
-            <div className="grid gap-2 sm:grid-cols-2">
-              <input
-                type="text"
-                value={familyName}
-                onChange={(e) => setFamilyName(e.target.value)}
-                placeholder="Parent or teacher name (optional)"
-                className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2d1e12] focus:border-[#2f96eb] focus:outline-none"
-              />
-              <input
-                ref={emailInputRef}
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="parent@example.com"
-                className="rounded-2xl border border-[#c7ddf0] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2d1e12] focus:border-[#2f96eb] focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-[#2f96eb] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#1f83d6] disabled:opacity-60"
-            >
-              <Mail className="h-3.5 w-3.5" />
-              {submitting ? "Joining..." : "Join Free Printable Club"}
-            </button>
-            {newsletterMsg && (
-              <p
-                className={`text-xs font-extrabold ${
-                  newsletterMsg.ok ? "text-emerald-800" : "text-rose-700"
-                }`}
-              >
-                {newsletterMsg.text}
-              </p>
-            )}
-          </form>
-        </div>
-
-        {/* About the Author — Josie M. Morris */}
-        <div className="rounded-3xl border border-[#bae5cb] bg-gradient-to-br from-[#ecfaf1] to-[#ffffff] p-6 shadow-2xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#287d43]">
-            <Heart className="h-3.5 w-3.5 text-[#f26a2e]" />
-            ABOUT THE CREATOR &amp; AUTHOR
-          </div>
-          <h3 className="mt-2 font-display text-2xl font-bold text-[#2d1e12]">
-            Josie M. Morris
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#4f3d2e]">
-            Creator of <strong>Bennie the Cat</strong> and Founder &amp; CEO of{" "}
-            <strong>{ECOSYSTEM_META.mediaCompany}</strong>. Josie created Whiskerly Woods so every
-            child has a bright, gentle place to practice reading, name big feelings with
-            Bennie&apos;s Magical Blue Bow, and know that being calm and kind helps feelings grow.
-          </p>
-          <button
-            onClick={onOpenPlayground}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#3ea357] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#318a47]"
-          >
-            Visit Play &amp; Feelings Playground →
-          </button>
-        </div>
+        </form>
       </section>
     </div>
   );

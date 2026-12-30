@@ -4,6 +4,8 @@ import {
   WORLD_CREATURES,
 } from "./characters";
 import { BENNIE_EMOTIONS_25 } from "./emotions";
+import { FEATURED_GEMINI_STORY_PAGES } from "./featuredStories";
+import { VOLUME1_GEMINI_STORY_PAGES } from "./volume1Stories";
 import { CORE_LOCATIONS } from "./locations-core";
 import { EXPANSION_II_LOCATIONS } from "./locations-expansion";
 import { RESIDENTIAL_ESTATE_LOCATIONS } from "./locations-estates";
@@ -230,12 +232,22 @@ function extractTitleFocus(title: string): string {
   return cleaned.length > 0 ? cleaned.toLowerCase() : title.toLowerCase();
 }
 
+const PROPOSAL_TITLE_PATTERN = /^Book\s+\d+\s*[—-]\s*(.+?)\s*\(Proposal\)$/i;
+const PROPOSAL_HEADER_STOPWORDS = new Set(["foundations", "big"]);
+
 function extractTitleKeyTerms(title: string): string[] {
-  return title
+  const proposalMatch = title.match(PROPOSAL_TITLE_PATTERN);
+  const cleanedTitle = proposalMatch ? proposalMatch[1] : title;
+  return cleanedTitle
     .replace(/[^a-zA-Z\s]/g, " ")
     .toLowerCase()
     .split(/\s+/)
-    .filter((w) => w.length >= 3 && !TITLE_STOPWORDS.has(w));
+    .filter(
+      (w) =>
+        w.length >= 3 &&
+        !TITLE_STOPWORDS.has(w) &&
+        (!proposalMatch || !PROPOSAL_HEADER_STOPWORDS.has(w))
+    );
 }
 
 function pickEmotionForBook(bookNumber: number, title: string, theme: string): EmotionalLearningEntry {
@@ -728,6 +740,23 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
     },
   ];
 
+  const featuredOverrides =
+    FEATURED_GEMINI_STORY_PAGES[entry.bookNumber] ??
+    VOLUME1_GEMINI_STORY_PAGES[entry.bookNumber];
+  const resolvedPages: AutonomousBookPage[] = featuredOverrides
+    ? pages.map((page) => {
+        const override = featuredOverrides[page.pageNumber];
+        return override
+          ? {
+              ...page,
+              heading: override.heading,
+              bodyText: override.bodyText,
+              illustrationPrompt: override.illustrationPrompt ?? page.illustrationPrompt,
+            }
+          : page;
+      })
+    : pages;
+
   const kdpMetadata: KdpMetadataPackage = {
     bookCode,
     bookNumber: entry.bookNumber,
@@ -783,7 +812,7 @@ export function generateAutonomousBookPackage(bookNumber: number): AutonomousBoo
     },
     routeStops,
     sightWords,
-    pages,
+    pages: resolvedPages,
     kdpMetadata,
   };
 

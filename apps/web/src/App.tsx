@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BookOpen, Compass, Heart, Library, Music, Printer, Sparkles } from "lucide-react";
 import { Navbar, type AppTab } from "./components/Navbar";
 import { HomeHub } from "./components/HomeHub";
 import { KidsPlayground, type PlaygroundTab } from "./components/KidsPlayground";
@@ -15,11 +16,23 @@ import { PurchaseSuccess } from "./components/PurchaseSuccess";
 import { StorybookBanner } from "./components/StorybookBanner";
 import { CartDrawer } from "./components/CartDrawer";
 import { LittlePawsClub } from "./components/LittlePawsClub";
+import { AboutCreator } from "./components/AboutCreator";
 
 function readInitialTabFromUrl(): AppTab {
   if (typeof window === "undefined") return "home";
   const tab = new URLSearchParams(window.location.search).get("tab");
-  if (tab === "shop" || tab === "club" || tab === "atlas" || tab === "stories" || tab === "play") {
+  if (
+    tab === "shop" ||
+    tab === "club" ||
+    tab === "atlas" ||
+    tab === "stories" ||
+    tab === "phonics" ||
+    tab === "play" ||
+    tab === "sing" ||
+    tab === "printables" ||
+    tab === "bible" ||
+    tab === "about"
+  ) {
     return tab;
   }
   return "home";
@@ -32,6 +45,43 @@ function readPurchaseSuccessFromUrl(): { active: boolean; sessionId: string | nu
     return { active: false, sessionId: null };
   }
   return { active: true, sessionId: params.get("session_id") };
+}
+
+interface SubNavBarProps {
+  sectionLabel: string;
+  activeTab: AppTab;
+  items: Array<{ id: AppTab; label: string; icon: typeof BookOpen }>;
+  onSelect: (tab: AppTab) => void;
+}
+
+function SectionSubNav({ sectionLabel, activeTab, items, onSelect }: SubNavBarProps) {
+  return (
+    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0e2c6] bg-white px-4 py-3 shadow-2xs">
+      <span className="text-xs font-extrabold uppercase tracking-wider text-[#8a6544]">
+        {sectionLabel}
+      </span>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => onSelect(item.id)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
+                active
+                  ? "bg-[#2f96eb] text-white shadow-xs"
+                  : "bg-[#fff8e6] text-[#5c3d24] hover:bg-[#ffefc2]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export function App() {
@@ -97,18 +147,7 @@ export function App() {
     <div className="flex min-h-screen flex-col text-[#3d2817]">
       <Navbar
         activeTab={activeTab}
-        onSelectTab={(tab) => {
-          clearPurchaseQuery();
-          if (tab === "printables") {
-            setFocusedPrintableKind("story-map");
-          }
-          if (tab === "play") {
-            handleOpenPlayground("feelings");
-            return;
-          }
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
+        onSelectTab={(tab) => handleNavigate(tab)}
         onOpenStickers={() => handleOpenPlayground("stickers")}
         onOpenCart={() => setCartOpen(true)}
       />
@@ -134,157 +173,207 @@ export function App() {
           />
         ) : (
           <>
-        {activeTab === "home" && <HomeHub onNavigate={handleNavigate} />}
+            {activeTab === "home" && (
+              <HomeHub
+                onNavigate={handleNavigate}
+                onOpenCart={() => setCartOpen(true)}
+              />
+            )}
 
-        {activeTab === "play" && (
-          <>
-            <StorybookBanner
-              imageSrc="/art/bennie-rainbow-mural.jpg"
-              imageAlt="Bennie the Cat painting a cheerful watercolor rainbow"
-              badge="Kids Interactive Playground"
-              title="Play, Breathe & Paint With Bennie"
-              subtitle="Check in with Bennie's Magical Blue Bow, practice gentle breathing, paint on the Watercolor Pad, match Bennie's 4 siblings, and collect stars!"
-              tone="sky"
-            />
-            <KidsPlayground
-              initialSubTab={playgroundSubTab}
-              subTabRequestKey={playgroundSubTabKey}
-            />
-          </>
-        )}
+            {/* STORIES SECTION: Read-Along Storybooks | Phonics & Sight Words */}
+            {(activeTab === "stories" || activeTab === "phonics") && (
+              <>
+                <SectionSubNav
+                  sectionLabel="Stories & Reading Section"
+                  activeTab={activeTab}
+                  items={[
+                    { id: "stories", label: "Read-Along Storybooks", icon: BookOpen },
+                    { id: "phonics", label: "Phonics & Sight Words", icon: Sparkles },
+                  ]}
+                  onSelect={(tab) => handleNavigate(tab)}
+                />
+                {activeTab === "stories" ? (
+                  <>
+                    <StorybookBanner
+                      imageSrc="/art/bennie-surprise-party.jpg"
+                      imageAlt="Bennie and the Surprise Party watercolor scene"
+                      badge="Early-Reader Storytime"
+                      title="Read-Along Storybooks"
+                      subtitle="Read Bennie and the Lost Toy with Josie's watercolor pages, tap glowing sight words, and explore Whiskerly Woods stories."
+                      tone="terracotta"
+                    />
+                    <StoryReader
+                      initialStoryId={focusedStoryId}
+                      onShowOnAtlas={(storyId) => {
+                        setFocusedStoryId(storyId ?? null);
+                        handleNavigate("atlas", storyId);
+                      }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <StorybookBanner
+                      imageSrc="/art/bennie-garden-friends.jpg"
+                      imageAlt="Bennie and friends exploring the sunny garden"
+                      badge="Playful Literacy"
+                      title="Phonics & Word Builder"
+                      subtitle="Build Whiskerly Woods words tile-by-tile and tap the Sight-Word Sound Wall to hear each sound."
+                      tone="honey"
+                    />
+                    <PhonicsGames />
+                  </>
+                )}
+              </>
+            )}
 
-        {activeTab === "atlas" && (
-          <>
-            <StorybookBanner
-              imageSrc="/art/bennie-clouds-banner.jpg"
-              imageAlt="Bennie the Cat floating above Whiskerly Woods on watercolor clouds"
-              badge="Whiskerly Woods Geography"
-              title="Interactive World Atlas"
-              subtitle="Every trail, cottage, and landmark stays fixed in canon across all 250 Bennie the Cat storybooks."
-              tone="sage"
-            />
-            <WorldAtlas
-              initialStoryId={focusedStoryId}
-              onOpenStory={(storyId) => handleNavigate("stories", storyId)}
-            />
-          </>
-        )}
+            {/* PLAY SECTION: Play & Feelings | Sing With Bennie | Free Printables */}
+            {(activeTab === "play" || activeTab === "sing" || activeTab === "printables") && (
+              <>
+                <SectionSubNav
+                  sectionLabel="Kids Play, Music & Crafts Section"
+                  activeTab={activeTab}
+                  items={[
+                    { id: "play", label: "Play & Feelings", icon: Heart },
+                    { id: "sing", label: "Sing With Bennie", icon: Music },
+                    { id: "printables", label: "Free Printables", icon: Printer },
+                  ]}
+                  onSelect={(tab) => handleNavigate(tab)}
+                />
+                {activeTab === "play" && (
+                  <>
+                    <StorybookBanner
+                      imageSrc="/art/bennie-rainbow-mural.jpg"
+                      imageAlt="Bennie the Cat painting a cheerful watercolor rainbow"
+                      badge="Kids Interactive Playground"
+                      title="Play, Breathe & Paint With Bennie"
+                      subtitle="Check in with Bennie's Magical Blue Bow, practice gentle breathing, paint on the Watercolor Pad, match Bennie's 4 siblings, and collect stars!"
+                      tone="sky"
+                    />
+                    <KidsPlayground
+                      initialSubTab={playgroundSubTab}
+                      subTabRequestKey={playgroundSubTabKey}
+                    />
+                  </>
+                )}
+                {activeTab === "sing" && (
+                  <>
+                    <StorybookBanner
+                      imageSrc="/art/bennie-campfire-party.jpg"
+                      imageAlt="Bennie the Cat at a whimsical lantern-lit campfire party with star cupcakes, puppets, bear, and friends"
+                      badge="Whiskerly Woods Music House"
+                      title="Sing With Bennie"
+                      subtitle="Clap along, tap rhythm pads, and sing glowing early-reader melodies with Maestro Melody and Bennie."
+                      tone="sky"
+                    />
+                    <SingWithBennie />
+                  </>
+                )}
+                {activeTab === "printables" && (
+                  <>
+                    <StorybookBanner
+                      imageSrc="/art/bennie-rainbow-crayons.jpg"
+                      imageAlt="This Book Belongs To watercolor page with Bennie and crayons"
+                      badge="Home & Classroom Keepsakes"
+                      title="Printables & Coloring Studio"
+                      subtitle="Print back-of-book Story Geography maps, sight-word flashcards, and Young Reader Passports."
+                      tone="terracotta"
+                    />
+                    <PrintablesStudio initialKind={focusedPrintableKind} />
+                  </>
+                )}
+              </>
+            )}
 
-        {activeTab === "stories" && (
-          <>
-            <StorybookBanner
-              imageSrc="/art/bennie-surprise-party.jpg"
-              imageAlt="Bennie and the Surprise Party watercolor scene"
-              badge="Early-Reader Storytime"
-              title="Read-Along Storybooks"
-              subtitle="Read Bennie and the Lost Toy with Josie's watercolor pages, tap glowing sight words, and explore Whiskerly Woods stories."
-              tone="terracotta"
-            />
-            <StoryReader
-              initialStoryId={focusedStoryId}
-              onShowOnAtlas={(storyId) => handleNavigate("atlas", storyId)}
-            />
-          </>
-        )}
+            {/* WORLD SECTION: 4-Season World Atlas | Characters & World Bible */}
+            {(activeTab === "atlas" || activeTab === "bible") && (
+              <>
+                <SectionSubNav
+                  sectionLabel="Whiskerly Woods World Section"
+                  activeTab={activeTab}
+                  items={[
+                    { id: "atlas", label: "4-Season World Atlas", icon: Compass },
+                    { id: "bible", label: "Characters & World Bible", icon: Library },
+                  ]}
+                  onSelect={(tab) => handleNavigate(tab)}
+                />
+                {activeTab === "atlas" ? (
+                  <>
+                    <StorybookBanner
+                      imageSrc="/art/bennie-clouds-banner.jpg"
+                      imageAlt="Bennie the Cat floating above Whiskerly Woods on watercolor clouds"
+                      badge="Whiskerly Woods Geography"
+                      title="Interactive 4-Season World Atlas"
+                      subtitle="Explore Spring, Summer, Autumn, and Snuggle Season across all 52 Whiskerly Woods places and character homes."
+                      tone="sage"
+                    />
+                    <WorldAtlas
+                      initialStoryId={focusedStoryId}
+                      onOpenStory={(storyId) => handleNavigate("stories", storyId)}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <StorybookBanner
+                      imageSrc="/art/bennie-morning-joy.jpg"
+                      imageAlt="Bennie waking up with a sparkle and grin"
+                      badge="Protected Canon & Emotions"
+                      title="Master World Bible & Emotional Learning"
+                      subtitle="Bennie's protected identity, the Magical Blue Bow system, 25 emotional experiences, 37 characters, and 52 locations."
+                      tone="honey"
+                    />
+                    <WorldBible />
+                  </>
+                )}
+              </>
+            )}
 
-        {activeTab === "phonics" && (
-          <>
-            <StorybookBanner
-              imageSrc="/art/bennie-garden-friends.jpg"
-              imageAlt="Bennie and friends exploring the sunny garden"
-              badge="Playful Literacy"
-              title="Phonics & Word Builder"
-              subtitle="Build Whiskerly Woods words tile-by-tile and tap the Sight-Word Sound Wall to hear each sound."
-              tone="honey"
-            />
-            <PhonicsGames />
-          </>
-        )}
+            {/* BOOKSHOP SECTION */}
+            {activeTab === "shop" && (
+              <>
+                <StorybookBanner
+                  imageSrc="/art/bennie-lost-toy-cover.jpg"
+                  imageAlt="Bennie and the Lost Toy official watercolor cover"
+                  badge="Official Bennie Bookshop"
+                  title="Books, Instant Digital Packs & Personalized Editions"
+                  subtitle="Add digital storybooks and printable packs to your unified cart, explore Volume 1 stories, and sign up for paperback launch alerts."
+                  tone="terracotta"
+                />
+                <BookshopAndAuthor
+                  onReadBook001={() => handleNavigate("stories", "book-001-lost-toy")}
+                  onReadBook002={() => handleNavigate("stories", "book-002-surprise-party")}
+                  onOpenBookplate={() => handleNavigate("printables", undefined, "bookplate")}
+                  onOpenCart={() => setCartOpen(true)}
+                  onOpenClub={() => handleNavigate("club")}
+                />
+              </>
+            )}
 
-        {activeTab === "sing" && (
-          <>
-            <StorybookBanner
-              imageSrc="/art/bennie-campfire-party.jpg"
-              imageAlt="Bennie the Cat at a whimsical lantern-lit campfire party with star cupcakes, puppets, bear, and friends"
-              badge="Whiskerly Woods Music House"
-              title="Sing With Bennie"
-              subtitle="Clap along, tap rhythm pads, and sing glowing early-reader melodies with Maestro Melody and Bennie."
-              tone="sky"
-            />
-            <SingWithBennie />
-          </>
-        )}
+            {/* LITTLE PAWS CLUB SECTION */}
+            {activeTab === "club" && (
+              <LittlePawsClub
+                onOpenShop={() => handleNavigate("shop")}
+                onOpenReadAlong={() => handleNavigate("stories", "book-001-lost-toy")}
+                onOpenAtlas={() => handleNavigate("atlas")}
+              />
+            )}
 
-        {activeTab === "bible" && (
-          <>
-            <StorybookBanner
-              imageSrc="/art/bennie-morning-joy.jpg"
-              imageAlt="Bennie waking up with a sparkle and grin"
-              badge="Protected Canon & Emotions"
-              title="Master World Bible & Emotional Learning"
-              subtitle="Bennie's protected identity, the Magical Blue Bow system, 25 emotional experiences, 37 characters, and 52 locations."
-              tone="honey"
-            />
-            <WorldBible />
-          </>
-        )}
+            {/* ABOUT CREATOR SECTION */}
+            {activeTab === "about" && <AboutCreator onNavigate={handleNavigate} />}
 
-        {activeTab === "shop" && (
-          <>
-            <StorybookBanner
-              imageSrc="/art/bennie-lost-toy-cover.jpg"
-              imageAlt="Bennie and the Lost Toy official watercolor cover"
-              badge="Official Bennie Bookshop"
-              title="Books, Personalized Editions & About Josie"
-              subtitle="Explore Bennie's storybook collection, read Bennie and the Lost Toy right here, and meet creator Josie M. Morris."
-              tone="terracotta"
-            />
-            <BookshopAndAuthor
-              onReadBook001={() => handleNavigate("stories", "book-001-lost-toy")}
-              onReadBook002={() => handleNavigate("stories", "book-002-surprise-party")}
-              onOpenBookplate={() => handleNavigate("printables", undefined, "bookplate")}
-              onOpenPlayground={() => handleOpenPlayground("feelings")}
-              onOpenCart={() => setCartOpen(true)}
-              onOpenClub={() => handleNavigate("club")}
-            />
-          </>
-        )}
-
-        {activeTab === "club" && (
-          <LittlePawsClub
-            onOpenShop={() => handleNavigate("shop")}
-            onOpenReadAlong={() => handleNavigate("stories", "book-001-lost-toy")}
-            onOpenAtlas={() => handleNavigate("atlas")}
-          />
-        )}
-
-        {activeTab === "studio" && (
-          <GrownUpsGate>
-            <StorybookBanner
-              imageSrc="/art/bennie-lost-toy-cover.jpg"
-              imageAlt="Bennie and the Lost Toy cover by Josie M. Morris"
-              badge="Founder & CEO Command Center"
-              title="Bennie Master Studio"
-              subtitle="250-Book Publishing Empire, Owner Approval Queue, Order Engine (KDP + Lulu Direct), and BENNIE-AOS-001."
-              tone="sage"
-            />
-            <MasterStudio />
-          </GrownUpsGate>
-        )}
-
-        {activeTab === "printables" && (
-          <>
-            <StorybookBanner
-              imageSrc="/art/bennie-rainbow-crayons.jpg"
-              imageAlt="This Book Belongs To watercolor page with Bennie and crayons"
-              badge="Home & Classroom Keepsakes"
-              title="Printables & Coloring Studio"
-              subtitle="Print back-of-book Story Geography maps, sight-word flashcards, and Young Reader Passports."
-              tone="terracotta"
-            />
-            <PrintablesStudio initialKind={focusedPrintableKind} />
-          </>
-        )}
+            {/* OWNER MASTER STUDIO SECTION (Grown-Ups Gate) */}
+            {activeTab === "studio" && (
+              <GrownUpsGate>
+                <StorybookBanner
+                  imageSrc="/art/bennie-lost-toy-cover.jpg"
+                  imageAlt="Bennie and the Lost Toy cover by Josie M. Morris"
+                  badge="Founder & CEO Command Center"
+                  title="Bennie Master Studio"
+                  subtitle="250-Book Publishing Empire, Owner Approval Queue, Order Engine (KDP + Lulu Direct), and BENNIE-AOS-001."
+                  tone="sage"
+                />
+                <MasterStudio />
+              </GrownUpsGate>
+            )}
           </>
         )}
       </main>
@@ -299,34 +388,25 @@ export function App() {
             <span>Created by Josie M. Morris</span>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <button
-              onClick={() => handleNavigate("stories", "book-001-lost-toy")}
-              className="hover:text-[#1e78c8]"
-            >
-              Read-Along
+            <button onClick={() => handleNavigate("stories")} className="hover:text-[#1e78c8]">
+              Stories
             </button>
-            <button
-              onClick={() => handleNavigate("play")}
-              className="hover:text-[#1e78c8]"
-            >
-              Play &amp; Feelings
+            <button onClick={() => handleNavigate("play")} className="hover:text-[#1e78c8]">
+              Play
             </button>
-            <button
-              onClick={() => handleNavigate("printables")}
-              className="hover:text-[#1e78c8]"
-            >
-              Free Printables
+            <button onClick={() => handleNavigate("atlas")} className="hover:text-[#1e78c8]">
+              World
             </button>
-            <button
-              onClick={() => handleNavigate("shop")}
-              className="font-bold text-[#f26a2e] hover:underline"
-            >
+            <button onClick={() => handleNavigate("shop")} className="hover:text-[#1e78c8]">
               Bookshop
             </button>
-            <button
-              onClick={() => handleNavigate("studio")}
-              className="text-[#7c5a3c] hover:text-[#2d1e12]"
-            >
+            <button onClick={() => handleNavigate("club")} className="hover:text-[#1e78c8]">
+              Little Paws Club
+            </button>
+            <button onClick={() => handleNavigate("about")} className="hover:text-[#1e78c8]">
+              About Josie
+            </button>
+            <button onClick={() => handleNavigate("studio")} className="hover:text-[#1e78c8]">
               Grown-Ups
             </button>
           </div>
