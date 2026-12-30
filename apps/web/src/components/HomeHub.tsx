@@ -288,7 +288,7 @@ export function HomeHub({ onNavigate, onOpenCart }: HomeHubProps) {
                     </span>
                     <button
                       onClick={() => {
-                        addToCart(product.id);
+                        addToCart(product.stripeProductId);
                         onOpenCart?.();
                       }}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#dc561b]"
