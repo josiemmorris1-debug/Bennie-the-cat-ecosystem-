@@ -17,6 +17,23 @@ import { StorybookBanner } from "./components/StorybookBanner";
 import { CartDrawer } from "./components/CartDrawer";
 import { LittlePawsClub } from "./components/LittlePawsClub";
 import { AboutCreator } from "./components/AboutCreator";
+import { StyleSwitcherBar, type SiteStyle } from "./components/StyleSwitcherBar";
+
+const VALID_STYLES: SiteStyle[] = ["bluey", "pbskids", "petethecat", "drseuss", "storyline"];
+const STYLE_STORAGE_KEY = "bennie-site-style-v1";
+
+function readInitialSiteStyle(): SiteStyle {
+  if (typeof window === "undefined") return "bluey";
+  const fromUrl = new URLSearchParams(window.location.search).get("style") as SiteStyle | null;
+  if (fromUrl && VALID_STYLES.includes(fromUrl)) return fromUrl;
+  try {
+    const saved = window.localStorage.getItem(STYLE_STORAGE_KEY) as SiteStyle | null;
+    if (saved && VALID_STYLES.includes(saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return "bluey";
+}
 
 function readInitialTabFromUrl(): AppTab {
   if (typeof window === "undefined") return "home";
@@ -85,6 +102,7 @@ function SectionSubNav({ sectionLabel, activeTab, items, onSelect }: SubNavBarPr
 export function App() {
   const initialPurchase = readPurchaseSuccessFromUrl();
   const [activeTab, setActiveTab] = useState<AppTab>(() => readInitialTabFromUrl());
+  const [siteStyle, setSiteStyle] = useState<SiteStyle>(() => readInitialSiteStyle());
   const [cartOpen, setCartOpen] = useState<boolean>(false);
   const [purchaseSessionId, setPurchaseSessionId] = useState<string | null>(
     initialPurchase.sessionId
@@ -147,10 +165,26 @@ export function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleSelectSiteStyle = (nextStyle: SiteStyle) => {
+    setSiteStyle(nextStyle);
+    try {
+      window.localStorage.setItem(STYLE_STORAGE_KEY, nextStyle);
+    } catch {
+      // ignore storage errors
+    }
+    if (activeTab !== "home") {
+      clearPurchaseQuery();
+      setActiveTab("home");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="flex min-h-screen flex-col text-[#3d2817]">
+      <StyleSwitcherBar activeStyle={siteStyle} onSelectStyle={handleSelectSiteStyle} />
       <Navbar
         activeTab={activeTab}
+        siteStyle={siteStyle}
         onSelectTab={(tab) => handleNavigate(tab)}
         onOpenStickers={() => handleOpenPlayground("stickers")}
         onOpenCart={() => setCartOpen(true)}
@@ -179,6 +213,7 @@ export function App() {
           <>
             {activeTab === "home" && (
               <HomeHub
+                siteStyle={siteStyle}
                 onNavigate={handleNavigate}
                 onOpenCart={() => setCartOpen(true)}
               />
