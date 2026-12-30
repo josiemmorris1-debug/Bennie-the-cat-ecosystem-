@@ -137,7 +137,7 @@ export async function handler(event) {
         ok: true,
         image: data.image,
         mimeType: data.mimeType || "image/jpeg",
-        model: "@cf/black-forest-labs/flux-1-schnell",
+        model: data.model || "@cf/black-forest-labs/flux-2-klein-9b",
       }),
     };
   } catch (err) {

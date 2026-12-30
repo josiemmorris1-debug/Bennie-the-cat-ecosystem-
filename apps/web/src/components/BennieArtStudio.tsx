@@ -106,15 +106,16 @@ export function BennieArtStudio({
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e3f2ff] px-3 py-1 text-xs font-extrabold text-[#1959b8]">
               <Palette className="h-3.5 w-3.5" />
-              Private Cloudflare Workers AI · FLUX.1 Schnell
+              Private Cloudflare Workers AI · FLUX.2 Klein 9B (Reference-Locked)
             </span>
             <h2 className="mt-2 font-display text-2xl font-extrabold text-[#2d1e12]">
               Bennie Art Generator Studio
             </h2>
             <p className="mt-1 text-sm text-[#5c4330]">
-              Generate brand-new 1024×1024 Books Bible watercolor illustrations for any 24-page story
-              scene. Bennie&apos;s tuxedo fur, centered sparkly sky-blue bow, gold pendant, and
-              no-red watercolor palette are locked in automatically.
+              Generate brand-new 1024×1024 storybook illustrations locked directly to your Sora
+              Bennie reference — solid velvety black kitten, bright golden-yellow eyes, teal collar
+              with gold star charm, sparkly turquoise-blue bow, and warm grainy watercolor-gouache
+              glow.
             </p>
           </div>
           {!ownerAccessToken && (
