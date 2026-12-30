@@ -617,7 +617,7 @@ export function WorldAtlas({ initialStoryId = null, onOpenStory }: WorldAtlasPro
                 {onOpenStory && (
                   <button
                     onClick={() => onOpenStory(activeStory.id)}
-                    className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-blue-700 shadow-xs hover:bg-blue-100"
+                    className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-3.5 text-sm font-bold text-blue-700 shadow-xs hover:bg-blue-100"
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                     Read Story

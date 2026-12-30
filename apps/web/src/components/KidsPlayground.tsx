@@ -370,7 +370,7 @@ export function KidsPlayground({
                   <button
                     key={emotion.id}
                     onClick={() => handlePickEmotion(emotion)}
-                    className={`rounded-2xl border px-3 py-2.5 text-left text-sm font-extrabold transition ${
+                    className={`rounded-2xl border px-3 py-3.5 text-left text-sm font-extrabold transition ${
                       active
                         ? "border-[#3f9cd8] bg-[#eaf6fd] text-[#1d5a82] ring-2 ring-[#3f9cd8]/30"
                         : "border-[#e7d6b8] bg-[#fff9ec] text-[#4f3825] hover:bg-[#f7e9cb]"

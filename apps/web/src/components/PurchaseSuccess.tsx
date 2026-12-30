@@ -152,14 +152,14 @@ export function PurchaseSuccess({
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => setRefreshTick((n) => n + 1)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#c85628] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-[#ad461e]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#c85628] px-4 py-3.5 text-sm font-extrabold text-white shadow-sm hover:bg-[#ad461e]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Refresh Verification
               </button>
               <button
                 onClick={onReturnToShop}
-                className="inline-flex items-center gap-2 rounded-full border border-[#d6b888] bg-white px-4 py-2 text-xs font-extrabold text-[#4f3622] hover:bg-[#fff7e5]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#d6b888] bg-white px-4 py-3.5 text-sm font-extrabold text-[#4f3622] hover:bg-[#fff7e5]"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 Back to Bookshop
@@ -207,7 +207,7 @@ export function PurchaseSuccess({
                     <a
                       href={downloadHref}
                       download={item.filename}
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#2f5b4e] px-5 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#24483d]"
+                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#2f5b4e] px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#24483d]"
                     >
                       <Download className="h-4 w-4" />
                       Download PDF
@@ -227,14 +227,14 @@ export function PurchaseSuccess({
         <div className="mt-7 flex flex-wrap gap-3 border-t border-[#ebd6b0] pt-5">
           <button
             onClick={onStartReading}
-            className="inline-flex items-center gap-2 rounded-full bg-[#c85628] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#ad461e]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#c85628] px-5 py-3.5 text-sm font-extrabold text-white shadow-sm hover:bg-[#ad461e]"
           >
             <BookOpen className="h-4 w-4" />
             Read Bennie and the Lost Toy
           </button>
           <button
             onClick={onReturnToShop}
-            className="inline-flex items-center gap-2 rounded-full border border-[#d6b888] bg-[#fffaf0] px-5 py-2.5 text-xs font-extrabold text-[#4f3622] hover:bg-[#f9ebd1]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#d6b888] bg-[#fffaf0] px-5 py-3.5 text-sm font-extrabold text-[#4f3622] hover:bg-[#f9ebd1]"
           >
             <ShoppingBag className="h-4 w-4" />
             Back to Bookshop

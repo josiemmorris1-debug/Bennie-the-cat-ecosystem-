@@ -197,7 +197,7 @@ export function WorldBible() {
                   <button
                     key={item.emotion}
                     onClick={() => setSelectedEmotion(item)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                    className={`rounded-full px-3.5 py-3.5 text-sm font-extrabold transition ${
                       active
                         ? "text-white shadow-sm"
                         : "border border-[#e3d4bc] bg-white text-[#574a3c] hover:bg-[#f3eadb]"
