@@ -400,8 +400,8 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
         body_lines = textwrap.wrap(body_text, width=66)
 
     body_block_h = max(drop_cap_size if use_drop_cap else 0, len(body_lines) * line_h_body)
-    content_h = len(heading_lines) * line_h_heading + s(16) + body_block_h + s(38)
-    # Keep the scalloped cloud sleek (~24–27% of page height) while never clipping text
+    content_h = len(heading_lines) * line_h_heading + s(16) + body_block_h + s(72)
+    # Keep the scalloped cloud sleek (~25–28% of page height) while never clipping text or KDP safe margins
     cloud_top = max(int(PAGE_H * 0.56), PAGE_H - content_h - s(64))
 
     # Page 1 also gets a soft top title wash over the sky
@@ -458,13 +458,15 @@ def render_page(pkg: dict, page: dict, art_root: str) -> Image.Image:
             draw.text(((PAGE_W - lw) // 2, ly), line, fill=(52, 38, 26, 255), font=body_font)
             ly += line_h_body
 
-    # 5. Subtle warm-gold page number in bottom-right corner
+    # 5. Subtle warm-gold page number kept inside KDP's 0.375 in full-bleed live-element safe margin (>= 0.43 in)
     if page_num > 1:
         num_txt = str(page_num)
         nb = draw.textbbox((0, 0), num_txt, font=page_num_font)
         nw = nb[2] - nb[0]
+        nh = nb[3] - nb[1]
+        kdp_safe_inset = s(64)  # 0.427 in at 150 DPI (> 0.375 in KDP full-bleed minimum)
         draw.text(
-            (PAGE_W - s(46) - nw, PAGE_H - s(46)),
+            (PAGE_W - safe_margin - nw, PAGE_H - kdp_safe_inset - nh - nb[1]),
             num_txt,
             fill=(148, 114, 72, 220),
             font=page_num_font,
