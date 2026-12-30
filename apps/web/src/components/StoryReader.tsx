@@ -700,7 +700,7 @@ export function StoryReader({
     const spoken = visiblePages
       .map((p) =>
         p.pageNumber === 1
-          ? `${publicTitle}. Written by Josie M. Morris.`
+          ? `${publicTitle}. Written by Josie M. Morris. ${pkg.volumeTheme}.`
           : `${cleanPublicText(p.heading)}. ${cleanPublicText(p.bodyText)}`
       )
       .join(" ");
