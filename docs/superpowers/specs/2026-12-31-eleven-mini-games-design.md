@@ -14,18 +14,20 @@ Three of the 11 were named directly: a tidy-up game, a calming-down game, and
 a brand-new matching game (the existing memory game in Play & Feelings is
 untouched — this is a second, different matching game). The other 8 were
 left to be worked out, pulling from content the site already has (sight
-words, book pages, world locations, the friend roster) so every game feels
-native to Bennie's world rather than generic, and needs no new illustrated
-art to ship.
+words, book pages, world locations, the family/friend roster) so every
+game feels native to Bennie's world rather than generic.
 
-Bennie's friends (the "18 Official Animal Friends" in
+Bennie's family (Mama Bella, Papa Benjamin, Grandma Mae, Grandpa Theo, her
+siblings) and friends (the "18 Official Animal Friends" in
 `packages/canon/src/characters.ts` — Sandy, Hazel, Maple, Bluebell, Pip,
 Dottie, Fern, Willow, Ollie, Coral, Luna, and more, each with a name,
-species, color, and signature item) appear across the games as companions,
-not as real multiplayer: no other person is ever actually playing. A friend
-sits beside Bennie, cheers her on, or is a dress-up option alongside her —
-the warmth of "playing with a friend" without needing any networking,
-accounts, or backend.
+species, color, and signature item) appear across the games as
+companions, not as real multiplayer: no other person is ever actually
+playing. They sit beside Bennie, cheer her on, or stand with her in a real
+place — the warmth of "playing with her family and friends" without
+needing any networking, accounts, or backend. This is why Whiskerly Woods
+Hunt (below) needs real, named places rather than an abstract map: this
+family needs somewhere to actually be.
 
 ## Goals
 
@@ -36,10 +38,13 @@ accounts, or backend.
   mirroring the picture more than the words (icons/colors per game, big
   touch targets).
 - Every game reuses existing canon data (sight words, book pages, world
-  locations, the friend roster, existing book cover/page art) wherever
-  that data fits, so no new illustrated art is required to ship v1.
-- Friends show up by name and personality across the games, using the
-  data already in `characters.ts` — not invented names.
+  locations, the character roster, existing book cover/page art)
+  wherever that data fits, so no new illustrated art is required for 10
+  of the 11 games. The 11th, Whiskerly Woods Hunt, is the deliberate
+  exception (see Resolved: Whiskerly Woods Hunt Is a Real Place) — it
+  needs real places, so it gets a small amount of new scene art.
+- Bennie's family and friends show up by name and personality across the
+  games, using the data already in `characters.ts` — not invented names.
 - A small reward loop consistent with the rest of the site (the existing
   `awardKidStar` mechanism already used by the Phonics quiz) on finishing
   a game, so finishing a mini-game feels like finishing anything else here.
@@ -123,17 +128,21 @@ plugin framework for just 11 games.
 Each game is single-player, finishes in a couple of minutes, and calls
 `awardKidStar` once on completion.
 
-1. **Tidy Up with [Friend]** — Bennie's room has a handful of scattered
-   items (toy, book, ball, blanket). Drag each one to its correct spot
-   (toy bin, bookshelf, pillow pile). A friend, picked at random from the
-   roster each time, cheers from the side. No countdown timer — an
-   optional gentle "how fast can you go" stopwatch is a nice-to-have, not
-   required. Wins when every item is put away.
+1. **Tidy Up with [Family/Friend]** — Bennie's room has a handful of
+   scattered items (toy, book, ball, blanket). Drag each one to its
+   correct spot (toy bin, bookshelf, pillow pile). A family member or
+   friend, picked at random from the roster each time, cheers from the
+   side. No countdown timer — an optional gentle "how fast can you go"
+   stopwatch is a nice-to-have, not required. Wins when every item is put
+   away.
 
 2. **Breathe with Bennie** — a guided calming exercise, not really a
    "win/lose" game: an animated shape (a flower or a soft circle) expands
    for a 4-count inhale and contracts for a 4-count exhale, repeated a
-   few times, with a friend sitting beside Bennie. Reuses the same
+   few times, with a sibling and a friend sitting beside Bennie (matching
+   the existing breathing passage in `bookPipeline.ts`, which already
+   pairs a sibling and a friend with Bennie for this exact moment).
+   Reuses the same
    breathing language already written into the canon data (the
    `copingStrategy` text already generated for emotion pages in
    `bookPipeline.ts`) rather than inventing new copy. A star awards after
@@ -181,9 +190,9 @@ Each game is single-player, finishes in a couple of minutes, and calls
     grid, shuffled; tap two tiles to swap them until the picture is
     whole. Reuses existing cover art directly — no new art.
 
-11. **Dress Up Bennie (with a friend)** — pick outfit pieces (a hat, a
-    bow, a scarf) for Bennie, and optionally for a friend standing next to
-    her, from a small fixed wardrobe. **Open cost, flagged rather than
+11. **Dress Up Bennie (with family or a friend)** — pick outfit pieces (a
+    hat, a bow, a scarf) for Bennie, and optionally for a family member or
+    friend standing next to her, from a small fixed wardrobe. **Open cost, flagged rather than
     assumed away:** a believable version of this likely needs a handful of
     small new illustrated pieces (a few hats, bows, scarves) to actually
     look good on Bennie's existing character art, which cuts against this
@@ -192,30 +201,36 @@ Each game is single-player, finishes in a couple of minutes, and calls
     new art but is a much less satisfying dress-up game. Left to the
     human partner to decide at plan time (see What's Left to the Builder).
 
-## Open Question
+## Resolved: Whiskerly Woods Hunt Is a Real Place
 
-**Whiskerly Woods Hunt needs one real decision before it can be planned.**
-The doc originally assumed each World Atlas location had its own zoomed
-scene to hide paw prints in. It doesn't — `WorldAtlas.tsx` has one single
-shared SVG map of the whole world (`viewBox 0 0 1200 800`); clicking a
-location pin only opens a text panel below it, never a cropped visual
-scene. Two real options:
+Decided: option (b) — a new per-location scene, not paw prints scattered
+on the shared whole-world map. The whole point is that it has to feel
+like a real place Bennie, her family, and her friends actually are, not
+a dot on a map, so this is real new UI work, scoped as its own task
+rather than squeezed into the "no new art" framing that fits the other
+10 games:
 
-- **(a) Hunt on the shared whole-world map itself** — scatter a few paw
-  prints over the one existing map (using locations' own `coords` as
-  rough placement anchors). True zero new art/UI, but a different feel
-  than "pick a place, find things in its scene" — more like "find paw
-  prints somewhere on the big map."
-- **(b) Build a new zoomed/cropped view per location, just for this
-  game** — closer to the original "pick a location, explore its scene"
-  feel, but real new UI work (a view that doesn't exist anywhere in the
-  codebase today), which cuts against this project's "no new art/UI"
-  goal for the other games.
-
-My pick would be (a) — it keeps this game at the same build cost as the
-other 10, and the whole-map hunt is still a fun, legitimate game in its
-own right. But the feel is different enough from what "pick a location"
-suggests that this is worth your call rather than mine.
+- A new zoomed/cropped scene view, one per World Atlas location (reusing
+  each location's existing `summary`, `emotionalPurpose`, and
+  `primaryCharacters` data from `WorldLocation` to ground the scene in
+  what that place already is in the lore — a simple illustrated/CSS
+  background scoped to that location's existing color/mood, not a full
+  new painted illustration per location).
+- The location's own cast populates the scene: Bennie, plus whichever
+  family members and friends that location's `primaryCharacters` field
+  already names (or, where a location names none, a friend picked at
+  random from the roster) — standing or sitting in the scene, the same
+  "a character is here with Bennie" treatment as the other 10 games, but
+  grounding it in a specific place instead of a generic sidebar.
+- A few hidden paw prints (or another small object) are placed at fixed
+  positions over that per-location scene — the hunt mechanic itself is
+  unchanged, only the thing being hunted in now actually looks like
+  somewhere.
+- This is the one game of the 11 that needs a small amount of new visual
+  work (the per-location scene backgrounds). Left to the builder: how
+  many distinct scene backgrounds to make at first (every Atlas location,
+  or a first batch of 4-6 fan-favorite ones with the rest following
+  later) — plan-time decision.
 
 ## Sticker Names (my call)
 
