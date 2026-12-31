@@ -76,7 +76,7 @@ export function CartDrawer({ open, onClose, onBrowseBookshop }: CartDrawerProps)
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#2d1e12]/40 backdrop-blur-xs">
+    <div className="fixed inset-x-0 top-16 bottom-0 z-20 flex justify-end bg-[#2d1e12]/40 backdrop-blur-xs">
       <div
         className="flex h-full w-full max-w-md flex-col bg-[#fffdf8] shadow-2xl"
         role="dialog"
