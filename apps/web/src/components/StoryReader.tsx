@@ -37,6 +37,7 @@ import { speakText, stopSpeaking } from "../utils/speech";
 import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
 import { awardKidStar } from "../utils/kidRewards";
 import { BlueyStoryReader } from "./story-styles/BlueyStoryReader";
+import { PbsKidsStoryReader } from "./story-styles/PbsKidsStoryReader";
 import type { SiteStyle } from "./StyleSwitcherBar";
 
 export const BOOK_001_LOST_TOY: StoryBook = {
@@ -950,6 +951,10 @@ export function StoryReader({
 
   if (siteStyle === "bluey") {
     return <BlueyStoryReader {...viewProps} />;
+  }
+
+  if (siteStyle === "pbskids") {
+    return <PbsKidsStoryReader {...viewProps} />;
   }
 
   return (
