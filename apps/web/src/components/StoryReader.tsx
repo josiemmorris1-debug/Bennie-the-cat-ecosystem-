@@ -1,32 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactElement,
+  type SetStateAction,
+} from "react";
 import {
   BENNIE_EMOTIONS_25,
   BOOK_REGISTRY_250,
-  BOOK_VOLUMES,
   LOCATION_BY_ID,
   generateAutonomousBookPackage,
   type AutonomousBookPackage,
   type AutonomousBookPage,
+  type BookPlanEntry,
   type SightWord,
   type StoryBook,
+  type WorldLocation,
 } from "@bennie/canon";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Columns2,
-  Compass,
-  FileText,
-  HelpCircle,
-  Search,
-  Sparkles,
-  Square,
-  Volume2,
-} from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { speakText, stopSpeaking } from "../utils/speech";
-import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
 import { awardKidStar } from "../utils/kidRewards";
+import { BlueyStoryReader } from "./story-styles/BlueyStoryReader";
+import { PbsKidsStoryReader } from "./story-styles/PbsKidsStoryReader";
+import { PeteTheCatStoryReader } from "./story-styles/PeteTheCatStoryReader";
+import { DrSeussStoryReader } from "./story-styles/DrSeussStoryReader";
+import { StorylineStoryReader } from "./story-styles/StorylineStoryReader";
+import type { SiteStyle } from "./StyleSwitcherBar";
 
 export const BOOK_001_LOST_TOY: StoryBook = {
   id: "book-001-lost-toy",
@@ -327,7 +327,7 @@ const BOOK_NUMBER_TO_ATLAS_STORY_ID: Record<number, string> = {
   3: BOOK_002_SURPRISE_PARTY.id,
 };
 
-function getBookCoverArt(bookNumber: number): string {
+export function getBookCoverArt(bookNumber: number): string {
   if (bookNumber === 1) return "/art/bennie-lost-toy-cover.jpg";
   if (bookNumber === 3) return "/art/bennie-surprise-party.jpg";
   return BOOK_COVER_PLATES[(bookNumber - 1) % BOOK_COVER_PLATES.length];
@@ -357,7 +357,7 @@ export function getPublicBookTitle(bookNumber: number, rawTitle: string): string
   return `Bennie's ${emotion} Story · Volume ${entry.volumeNumber}`;
 }
 
-function cleanPublicText(raw: string): string {
+export function cleanPublicText(raw: string): string {
   return raw
     .replace(/\s*\(LOC-\d{3}(?:\s*to\s*LOC-\d{3})?\)/gi, "")
     .replace(/\b(LOC-\d{3})\b/gi, (_, code: string) => {
@@ -370,7 +370,7 @@ function cleanPublicText(raw: string): string {
     .trim();
 }
 
-function getSectionTone(section: AutonomousBookPage["section"]): {
+export function getSectionTone(section: AutonomousBookPage["section"]): {
   badge: string;
   dot: string;
   label: string;
@@ -582,12 +582,52 @@ interface StoryReaderProps {
   initialStoryId?: string | null;
   requestKey?: number;
   onShowOnAtlas: (storyId?: string) => void;
+  siteStyle?: SiteStyle;
+}
+
+export interface StoryReaderViewProps {
+  isBookOpen: boolean;
+
+  shelfSearch: string;
+  setShelfSearch: Dispatch<SetStateAction<string>>;
+  shelfFilter: "featured" | number;
+  setShelfFilter: Dispatch<SetStateAction<"featured" | number>>;
+  shelfBooks: BookPlanEntry[];
+  selectedBookNum: number;
+  handleSelectBook: (bookNumber: number) => void;
+
+  pkg: AutonomousBookPackage;
+  primaryLoc: WorldLocation | undefined;
+  handleBackToShelf: () => void;
+  viewMode: "spread" | "single";
+  setViewMode: Dispatch<SetStateAction<"spread" | "single">>;
+  isSpeaking: boolean;
+  handleReadVisiblePages: () => void;
+  handleStop: () => void;
+  onShowOnAtlas: (storyId?: string) => void;
+  atlasStoryId: string | undefined;
+  showQuiz: boolean;
+  setShowQuiz: Dispatch<SetStateAction<boolean>>;
+  visiblePages: AutonomousBookPage[];
+  visiblePageNumbers: number[];
+  renderBookPageCard: (page: AutonomousBookPage, side: "solo" | "left" | "right") => ReactElement;
+  quizQuestions: ReturnType<typeof buildQuizForPackage>;
+  quizAnswers: Record<number, number>;
+  setQuizAnswers: Dispatch<SetStateAction<Record<number, number>>>;
+  currentPageNum: number;
+  setCurrentPageNum: Dispatch<SetStateAction<number>>;
+  goPrev: () => void;
+  goNext: () => void;
+  activeWord: SightWord | null;
+  handleWordClick: (sw: SightWord) => void;
+  sightWords: SightWord[];
 }
 
 export function StoryReader({
   initialStoryId = null,
   requestKey = 0,
   onShowOnAtlas,
+  siteStyle = "petethecat",
 }: StoryReaderProps) {
   const initialResolvedBook = resolveBookNumber(initialStoryId);
 
@@ -910,494 +950,30 @@ export function StoryReader({
     );
   };
 
-  return (
-    <div className="space-y-6">
-      {!isBookOpen ? (
-      /* 24-Page Storybook Library Shelf */
-      <section className="rounded-3xl border border-[#f2dfd0] bg-white p-5 shadow-2xs sm:p-6">
-        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffefe6] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#c84d18]">
-              <Sparkles className="h-3 w-3" />
-              Complete 24-Page Interactive Storybook Library
-            </span>
-            <h1 className="mt-1.5 font-display text-2xl font-bold text-[#2d1e12] sm:text-3xl">
-              Choose a Full 24-Page Book to Read
-            </h1>
-            <p className="text-xs text-[#6b543c] sm:text-sm">
-              Every book has all 24 illustrated text-over-art pages in order: Cover, Dedication,
-              Main Story, Bennie&apos;s Paws Pages, 3 Mini Tales, and 5 Whiskerly Woods Trail Maps.
-            </p>
-          </div>
+  const viewProps: StoryReaderViewProps = {
+    isBookOpen, shelfSearch, setShelfSearch, shelfFilter, setShelfFilter, shelfBooks,
+    selectedBookNum, handleSelectBook, pkg, primaryLoc, handleBackToShelf, viewMode, setViewMode,
+    isSpeaking, handleReadVisiblePages, handleStop, onShowOnAtlas, atlasStoryId, showQuiz,
+    setShowQuiz, visiblePages, visiblePageNumbers, renderBookPageCard, quizQuestions, quizAnswers,
+    setQuizAnswers, currentPageNum, setCurrentPageNum, goPrev, goNext, activeWord, handleWordClick,
+    sightWords,
+  };
 
-          <div className="relative w-full md:w-64">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#9a7b5c]" />
-            <input
-              type="search"
-              value={shelfSearch}
-              onChange={(e) => setShelfSearch(e.target.value)}
-              placeholder="Search all 250 books..."
-              aria-label="Search all 250 books"
-              className="w-full rounded-full border border-[#e7d6be] bg-[#fffdf8] py-2 pr-4 pl-9 text-xs font-semibold text-[#2d1e12] placeholder:text-[#9a7b5c] focus:border-[#f26a2e] focus:outline-none"
-            />
-          </div>
-        </div>
+  if (siteStyle === "bluey") {
+    return <BlueyStoryReader {...viewProps} />;
+  }
 
-        {/* Volume Filter Tabs */}
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setShelfSearch("");
-              setShelfFilter("featured");
-            }}
-            className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${
-              !shelfSearch && shelfFilter === "featured"
-                ? "bg-[#f26a2e] text-white shadow-2xs"
-                : "bg-[#fff4ec] text-[#b44b19] hover:bg-[#ffe7d8]"
-            }`}
-          >
-            Featured Books
-          </button>
-          {BOOK_VOLUMES.map((vol) => (
-            <button
-              key={vol.volumeNumber}
-              type="button"
-              onClick={() => {
-                setShelfSearch("");
-                setShelfFilter(vol.volumeNumber);
-              }}
-              className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${
-                !shelfSearch && shelfFilter === vol.volumeNumber
-                  ? "bg-[#2f96eb] text-white shadow-2xs"
-                  : "bg-[#f5f0e6] text-[#5c4330] hover:bg-[#ebe1d0]"
-              }`}
-              title={`Volume ${vol.volumeNumber}: ${vol.theme}`}
-            >
-              Vol. {vol.volumeNumber}
-            </button>
-          ))}
-        </div>
+  if (siteStyle === "pbskids") {
+    return <PbsKidsStoryReader {...viewProps} />;
+  }
 
-        {/* Hardcover Book Covers Grid */}
-        {shelfSearch.trim() && (
-          <p className="mt-3 text-xs font-bold text-[#6b543c]">
-            Showing {shelfBooks.length} matching {shelfBooks.length === 1 ? "book" : "books"}
-          </p>
-        )}
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {shelfBooks.map((b) => {
-            const active = b.bookNumber === selectedBookNum;
-            const coverImg = getBookCoverArt(b.bookNumber);
-            return (
-              <button
-                key={b.bookNumber}
-                type="button"
-                onClick={() => handleSelectBook(b.bookNumber)}
-                className={`group flex flex-col overflow-hidden rounded-2xl border p-2.5 text-left transition ${
-                  active
-                    ? "border-[#2f96eb] bg-[#f4faff] ring-2 ring-[#bae0ff] shadow-sm"
-                    : "border-[#eedec7] bg-[#fffdf8] hover:-translate-y-0.5 hover:border-[#d9bc94] hover:shadow-xs"
-                }`}
-              >
-                <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#fff8e8] shadow-inner">
-                  <img
-                    src={coverImg}
-                    alt={`${getPublicBookTitle(b.bookNumber, b.title)} cover`}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                  {/* Hardcover spine crease */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-[#2b1d10]/35 to-transparent"
-                  />
-                  <span className="absolute right-1.5 bottom-1.5 rounded-full bg-[#2d1e12]/80 px-2 py-0.5 text-[10px] font-extrabold text-white">
-                    24 Pages
-                  </span>
-                </div>
-                <div className="mt-2 line-clamp-2 font-display text-xs leading-snug font-bold text-[#2d1e12]">
-                  {getPublicBookTitle(b.bookNumber, b.title)}
-                </div>
-                <div className="mt-0.5 line-clamp-1 text-[10px] font-semibold text-[#7a6149]">
-                  {b.theme}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        {shelfBooks.length === 0 && (
-          <p className="mt-4 text-center text-xs font-semibold text-[#7a6149]">
-            No books matched &ldquo;{shelfSearch}&rdquo;. Try another title or theme!
-          </p>
-        )}
-      </section>
-      ) : (
-      /* Active 24-Page Open-Book Reader */
-      <div className="grid gap-6 xl:grid-cols-[1fr_290px]">
-        <div className="rounded-3xl border border-[#ead8bc] bg-gradient-to-b from-[#fffbf2] to-[#fffdf9] p-4 shadow-sm sm:p-6">
-          {/* Reader Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efe3cf] pb-4">
-            <div className="space-y-1">
-              <button
-                type="button"
-                onClick={handleBackToShelf}
-                className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-3 py-1 text-xs font-extrabold text-[#c84d18] transition hover:bg-[#ffe4cc]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to All Books
-              </button>
-              <div className="text-xs font-extrabold uppercase tracking-wide text-[#1e78c8]">
-                24-Page Illustrated Storybook · Volume {pkg.volumeNumber}: {pkg.volumeTheme}
-              </div>
-              <h2 className="font-display text-xl font-bold text-[#2d1e12] sm:text-2xl">
-                {getPublicBookTitle(pkg.bookNumber, pkg.title)}
-              </h2>
-            </div>
+  if (siteStyle === "petethecat") {
+    return <PeteTheCatStoryReader {...viewProps} />;
+  }
 
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Spread vs Single-Page Toggle */}
-              <div className="inline-flex rounded-full border border-[#e3d2b7] bg-white p-0.5 text-xs font-extrabold">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("spread")}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition ${
-                    viewMode === "spread"
-                      ? "bg-[#2d1e12] text-white"
-                      : "text-[#5c4330] hover:bg-[#f7efe0]"
-                  }`}
-                >
-                  <Columns2 className="h-3.5 w-3.5" />
-                  Open Book
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("single")}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition ${
-                    viewMode === "single"
-                      ? "bg-[#2d1e12] text-white"
-                      : "text-[#5c4330] hover:bg-[#f7efe0]"
-                  }`}
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  Single Page
-                </button>
-              </div>
+  if (siteStyle === "drseuss") {
+    return <DrSeussStoryReader {...viewProps} />;
+  }
 
-              {!showQuiz &&
-                (isSpeaking ? (
-                  <button
-                    type="button"
-                    onClick={handleStop}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-rose-700"
-                  >
-                    <Square className="h-3.5 w-3.5 fill-current" />
-                    Stop Reading
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleReadVisiblePages}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2f96eb] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#1e78c8]"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" />
-                    Read Aloud
-                  </button>
-                ))}
-
-              <button
-                type="button"
-                onClick={() => onShowOnAtlas(atlasStoryId)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100"
-              >
-                <Compass className="h-3.5 w-3.5" />
-                View on Atlas
-              </button>
-            </div>
-          </div>
-
-          {/* Book Stage: Open 2-Page Spread, Single Page, OR End-of-Book Quiz */}
-          {!showQuiz ? (
-            <div className="mt-5">
-              {viewMode === "spread" && visiblePages.length === 2 ? (
-                <div className="rounded-[1.6rem] border-4 border-[#d9b88c] bg-[#5c3d22] p-1.5 shadow-[0_20px_45px_-20px_rgba(61,38,17,0.55)]">
-                  <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-[#fff9ec] md:grid-cols-2">
-                    {renderBookPageCard(visiblePages[0], "left")}
-                    {renderBookPageCard(visiblePages[1], "right")}
-                  </div>
-                </div>
-              ) : visiblePages.length === 1 ? (
-                <div className="flex flex-col items-center">
-                  {renderBookPageCard(visiblePages[0], "solo")}
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <div className="mt-6 space-y-5">
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-                <div className="font-display text-xl font-bold text-emerald-950">
-                  🎉 You Finished All 24 Pages of &ldquo;{getPublicBookTitle(pkg.bookNumber, pkg.title)}&rdquo;!
-                </div>
-                <p className="mt-1 text-sm text-emerald-800">
-                  Answer these 2 quick Story Trail questions to earn reading stars.
-                </p>
-              </div>
-
-              {quizQuestions.map((q, qIdx) => {
-                const chosen = quizAnswers[qIdx];
-                const isCorrect = chosen === q.correctIndex;
-                return (
-                  <div
-                    key={q.question}
-                    className="rounded-2xl border border-[#e8dcc8] bg-white p-4"
-                  >
-                    <div className="flex items-start gap-2 font-bold text-[#2d1e12]">
-                      <HelpCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#2f96eb]" />
-                      <span>{q.question}</span>
-                    </div>
-                    <div className="mt-3 grid gap-2">
-                      {q.options.map((opt, oIdx) => {
-                        const picked = chosen === oIdx;
-                        const right = oIdx === q.correctIndex;
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => {
-                              const alreadyRight = quizAnswers[qIdx] === q.correctIndex;
-                              setQuizAnswers((prev) => ({ ...prev, [qIdx]: oIdx }));
-                              if (right) {
-                                playSuccessChime();
-                                if (!alreadyRight) {
-                                  awardKidStar("story-explorer", 2);
-                                }
-                              } else {
-                                playGentleTryAgain();
-                              }
-                            }}
-                            className={`rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition ${
-                              picked && right
-                                ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                                : picked && !right
-                                  ? "border-amber-400 bg-amber-50 text-amber-900"
-                                  : "border-[#e5d8c3] bg-[#fdfaf3] text-[#3f352b] hover:bg-[#f3eadb]"
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {chosen !== undefined && (
-                      <div
-                        className={`mt-2 flex items-center gap-1.5 text-xs font-bold ${
-                          isCorrect ? "text-emerald-700" : "text-amber-700"
-                        }`}
-                      >
-                        {isCorrect ? (
-                          <>
-                            <CheckCircle2 className="h-4 w-4" />
-                            Great reading! You got it!
-                          </>
-                        ) : (
-                          <>Hint: {q.hint}</>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {selectedBookNum < 250 && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectBook(selectedBookNum + 1)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-5 py-2.5 text-sm font-extrabold text-white shadow-xs hover:bg-[#dc561b]"
-                  >
-                    Read Next 24-Page Book
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Turn Page Controls */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#efe3cf] pt-4">
-            <button
-              type="button"
-              onClick={goPrev}
-              disabled={!showQuiz && currentPageNum === 1}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d9cab3] bg-white px-4 py-2 text-sm font-extrabold text-[#4f4337] transition hover:bg-[#f3eadb] disabled:opacity-40"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Previous
-            </button>
-
-            <div className="text-center text-xs font-extrabold text-[#6b543c]">
-              {showQuiz
-                ? "End-of-Book Story Quiz"
-                : visiblePages.length === 2
-                  ? `Pages ${visiblePages[0].pageNumber}–${visiblePages[1].pageNumber} of 24`
-                  : `Page ${currentPageNum} of 24`}
-              <span className="ml-2 hidden text-[11px] font-semibold text-[#9a7b5c] sm:inline">
-                (Use ← → arrow keys to turn pages)
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={goNext}
-              disabled={showQuiz}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2d1e12] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#46311f] disabled:opacity-40"
-            >
-              {currentPageNum >= 24 && !showQuiz ? "Story Quiz" : "Turn Page"}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Complete 24-Page Jump Strip */}
-          <div className="mt-4 rounded-2xl border border-[#f2e4cc] bg-white p-3">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-[#7a6149]">
-              <span>All 24 Pages in Order (Click any page to jump):</span>
-              <span className="flex flex-wrap gap-2 text-[10px]">
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-[#f5b400]" /> 1–2 Cover
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-[#f26a2e]" /> 3–8 Story
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" /> 9 &amp; 16 Paws
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-[#2f96eb]" /> 10–19 Mini Tales
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-[#2ea44f]" /> 20–24 Atlas Maps
-                </span>
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1">
-              {pkg.pages.map((p) => {
-                const active = !showQuiz && visiblePageNumbers.includes(p.pageNumber);
-                const tone = getSectionTone(p.section);
-                return (
-                  <button
-                    key={p.pageNumber}
-                    type="button"
-                    onClick={() => {
-                      handleStop();
-                      setShowQuiz(false);
-                      setCurrentPageNum(p.pageNumber);
-                    }}
-                    className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold transition ${
-                      active
-                        ? "bg-[#2d1e12] text-white shadow-xs"
-                        : `${tone.badge} hover:opacity-80`
-                    }`}
-                    title={`Page ${p.pageNumber}: ${cleanPublicText(p.heading)}`}
-                    aria-label={`Go to page ${p.pageNumber}`}
-                  >
-                    {p.pageNumber}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => {
-                  handleStop();
-                  setShowQuiz(true);
-                }}
-                className={`rounded-lg px-2.5 text-xs font-extrabold transition ${
-                  showQuiz
-                    ? "bg-emerald-600 text-white"
-                    : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                }`}
-              >
-                Quiz
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Sidebar: Sight Word Helper & Book Learning Goals */}
-        <aside className="space-y-4">
-          <div className="rounded-3xl border border-amber-200 bg-amber-50/75 p-5">
-            <div className="text-xs font-extrabold uppercase tracking-wide text-amber-800">
-              Sight Words &amp; Phonics Helper
-            </div>
-            {activeWord ? (
-              <div className="mt-3 rounded-2xl bg-white p-4 shadow-2xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-2xl font-bold text-[#2d1e12]">
-                    {activeWord.word}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => speakText(activeWord.word, { rate: 0.85 })}
-                    className="rounded-full bg-amber-100 p-2 text-amber-800 hover:bg-amber-200"
-                    aria-label="Hear word"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                  </button>
-                </div>
-                {activeWord.phonics && (
-                  <div className="mt-1 font-mono text-sm font-bold text-[#1e78c8]">
-                    {activeWord.phonics}
-                  </div>
-                )}
-                <p className="mt-2 text-sm text-[#4f4337]">{activeWord.meaning}</p>
-                <p className="mt-2 rounded-xl bg-[#fdf8ef] p-2.5 text-xs italic text-[#5c5042]">
-                  &ldquo;{activeWord.example}&rdquo;
-                </p>
-              </div>
-            ) : (
-              <p className="mt-2 text-xs text-amber-900">
-                Tap any highlighted word inside the book—or pick a word below—to hear it aloud and
-                practice sounding it out!
-              </p>
-            )}
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {sightWords.map((sw) => (
-                <button
-                  key={sw.word}
-                  type="button"
-                  onClick={() => handleWordClick(sw)}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                    activeWord?.word === sw.word
-                      ? "bg-amber-600 text-white"
-                      : "bg-white text-amber-900 hover:bg-amber-100"
-                  }`}
-                >
-                  🔊 {sw.word}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2.5 rounded-3xl border border-[#eadbc4] bg-white p-5 text-xs text-[#5c4330]">
-            <div className="font-extrabold uppercase tracking-wide text-[#8a6544]">
-              Inside This 24-Page Book
-            </div>
-            <div>
-              <strong>Emotional Focus:</strong> {pkg.emotion.emotion}
-            </div>
-            <div>
-              <strong>Blue Bow Clue:</strong> {pkg.emotion.blueBowExpression}
-            </div>
-            <div>
-              <strong>Primary Landmark:</strong> {primaryLoc?.name ?? "Bennie's Cozy Cottage"}
-            </div>
-            <div>
-              <strong>Includes:</strong> 2 opening pages, 6-page Main Story, 2 Bennie&apos;s Paws
-              Pages, 3 Mini Tales (9p), and 5 Whiskerly Woods Trail Map pages.
-            </div>
-          </div>
-        </aside>
-      </div>
-      )}
-    </div>
-  );
+  return <StorylineStoryReader {...viewProps} />;
 }

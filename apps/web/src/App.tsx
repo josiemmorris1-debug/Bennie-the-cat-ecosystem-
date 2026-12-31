@@ -230,6 +230,7 @@ export function App() {
                   <StoryReader
                     initialStoryId={focusedStoryId}
                     requestKey={storyRequestKey}
+                    siteStyle={siteStyle}
                     onShowOnAtlas={(storyId) => {
                       setFocusedStoryId(storyId ?? null);
                       handleNavigate("atlas", storyId);
@@ -245,7 +246,7 @@ export function App() {
                       subtitle="Build Whiskerly Woods words tile-by-tile and tap the Sight-Word Sound Wall to hear each sound."
                       tone="honey"
                     />
-                    <PhonicsGames />
+                    <PhonicsGames siteStyle={siteStyle} />
                   </>
                 )}
               </>
