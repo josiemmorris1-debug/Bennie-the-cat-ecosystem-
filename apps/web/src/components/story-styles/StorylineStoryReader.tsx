@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { BOOK_VOLUMES } from "@bennie/canon";
 import {
   ArrowLeft,
@@ -15,9 +15,16 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
-import { getBookCoverArt, getPublicBookTitle, type StoryReaderViewProps } from "../StoryReader";
+import {
+  cleanPublicText,
+  getBookCoverArt,
+  getPublicBookTitle,
+  getSectionTone,
+  type StoryReaderViewProps,
+} from "../StoryReader";
 import { playGentleTryAgain, playSuccessChime } from "../../utils/audio";
 import { awardKidStar } from "../../utils/kidRewards";
+import { speakText } from "../../utils/speech";
 
 export function StorylineStoryReader(props: StoryReaderViewProps) {
   const {
@@ -61,38 +68,36 @@ export function StorylineStoryReader(props: StoryReaderViewProps) {
     rowRef.current?.scrollBy({ left: dir === "left" ? -320 : 320, behavior: "smooth" });
   };
 
-  if (!isBookOpen) {
-    const featuredBook = shelfBooks.find((b) => b.bookNumber === selectedBookNum) ?? shelfBooks[0];
+  useEffect(() => {
+    rowRef.current?.scrollTo({ left: 0 });
+  }, [shelfSearch, shelfFilter]);
 
+  if (!isBookOpen) {
     return (
       <div className="page-fade bg-white">
         <section className="mx-auto max-w-6xl px-4 pt-5 pb-12 sm:px-6 lg:px-8">
           {/* Compact dark featured-story banner + search bar */}
           <div className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-[#182230] px-6 py-4 text-white sm:flex-row">
             <div className="flex items-center gap-4">
-              {featuredBook && (
-                <button
-                  type="button"
-                  onClick={() => handleSelectBook(featuredBook.bookNumber)}
-                  className="shrink-0"
-                >
-                  <img
-                    src={getBookCoverArt(featuredBook.bookNumber)}
-                    alt={`${getPublicBookTitle(featuredBook.bookNumber, featuredBook.title)} cover`}
-                    className="h-14 w-14 rounded-lg object-cover ring-2 ring-[#1a9ba8]"
-                  />
-                </button>
-              )}
-              {featuredBook && (
-                <div>
-                  <div className="font-display text-lg font-extrabold tracking-wide text-[#1a9ba8] uppercase sm:text-xl">
-                    {getPublicBookTitle(featuredBook.bookNumber, featuredBook.title)}
-                  </div>
-                  <div className="text-xs font-semibold text-white/80">
-                    24-Page Illustrated Read-Along · Written by Josie M. Morris
-                  </div>
+              <button
+                type="button"
+                onClick={() => handleSelectBook(pkg.bookNumber)}
+                className="shrink-0"
+              >
+                <img
+                  src={getBookCoverArt(pkg.bookNumber)}
+                  alt={`${getPublicBookTitle(pkg.bookNumber, pkg.title)} cover`}
+                  className="h-14 w-14 rounded-lg object-cover ring-2 ring-[#1a9ba8]"
+                />
+              </button>
+              <div>
+                <div className="font-display text-lg font-extrabold tracking-wide text-[#1a9ba8] uppercase sm:text-xl">
+                  {getPublicBookTitle(pkg.bookNumber, pkg.title)}
                 </div>
-              )}
+                <div className="text-xs font-semibold text-white/80">
+                  24-Page Illustrated Read-Along · Written by Josie M. Morris
+                </div>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative">
@@ -106,16 +111,14 @@ export function StorylineStoryReader(props: StoryReaderViewProps) {
                   className="w-56 rounded-lg bg-white py-2 pr-3 pl-9 text-sm font-semibold text-[#182230] placeholder-[#6b7280] focus:outline-none"
                 />
               </div>
-              {featuredBook && (
-                <button
-                  type="button"
-                  onClick={() => handleSelectBook(featuredBook.bookNumber)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1a9ba8] px-4 py-2 text-xs font-extrabold tracking-wide text-white uppercase hover:bg-[#15808b]"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  Read Now
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => handleSelectBook(pkg.bookNumber)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1a9ba8] px-4 py-2 text-xs font-extrabold tracking-wide text-white uppercase hover:bg-[#15808b]"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Read Now
+              </button>
             </div>
           </div>
 
@@ -444,32 +447,50 @@ export function StorylineStoryReader(props: StoryReaderViewProps) {
           </div>
 
           {/* Complete 24-Page Jump Strip */}
-          <div className="mt-4 rounded-xl bg-[#f9fafb] p-3">
-            <div className="mb-2 text-[11px] font-extrabold text-[#182230]">
-              All 24 Pages in Order (Click any page to jump):
+          <div className="mt-4 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] p-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-[#182230]">
+              <span>All 24 Pages in Order (Click any page to jump):</span>
+              <span className="flex flex-wrap gap-2 text-[10px]">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#f5b400]" /> 1–2 Cover
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#f26a2e]" /> 3–8 Story
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" /> 9 &amp; 16 Paws
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2f96eb]" /> 10–19 Mini Tales
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2ea44f]" /> 20–24 Atlas Maps
+                </span>
+              </span>
             </div>
             <div className="flex flex-wrap gap-1">
-              {visiblePageNumbers.length > 0 &&
-                Array.from({ length: 24 }, (_, i) => i + 1).map((pageNum) => {
-                  const active = !showQuiz && visiblePageNumbers.includes(pageNum);
-                  return (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      onClick={() => {
-                        handleStop();
-                        setShowQuiz(false);
-                        props.setCurrentPageNum(pageNum);
-                      }}
-                      className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-extrabold transition ${
-                        active ? "bg-[#182230] text-white" : "bg-white text-[#182230] hover:bg-[#e5e7eb]"
-                      }`}
-                      aria-label={`Go to page ${pageNum}`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
+              {pkg.pages.map((p) => {
+                const active = !showQuiz && visiblePageNumbers.includes(p.pageNumber);
+                const tone = getSectionTone(p.section);
+                return (
+                  <button
+                    key={p.pageNumber}
+                    type="button"
+                    onClick={() => {
+                      handleStop();
+                      setShowQuiz(false);
+                      props.setCurrentPageNum(p.pageNumber);
+                    }}
+                    className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-extrabold transition ${
+                      active ? "bg-[#182230] text-white" : `${tone.badge} hover:opacity-80`
+                    }`}
+                    title={`Page ${p.pageNumber}: ${cleanPublicText(p.heading)}`}
+                    aria-label={`Go to page ${p.pageNumber}`}
+                  >
+                    {p.pageNumber}
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 onClick={() => {
@@ -499,7 +520,7 @@ export function StorylineStoryReader(props: StoryReaderViewProps) {
                 <span className="font-display text-2xl font-bold">{activeWord.word}</span>
                 <button
                   type="button"
-                  onClick={() => handleWordClick(activeWord)}
+                  onClick={() => speakText(activeWord.word, { rate: 0.85 })}
                   className="rounded-lg bg-[#f3f4f6] p-2 text-[#1a9ba8] hover:bg-[#e5e7eb]"
                   aria-label="Hear word"
                 >

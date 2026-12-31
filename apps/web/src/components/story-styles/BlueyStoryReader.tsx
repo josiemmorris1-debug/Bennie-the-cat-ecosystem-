@@ -2,7 +2,6 @@ import { BOOK_VOLUMES } from "@bennie/canon";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Columns2,
   Compass,
@@ -12,9 +11,16 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
-import { getBookCoverArt, getPublicBookTitle, type StoryReaderViewProps } from "../StoryReader";
+import {
+  cleanPublicText,
+  getBookCoverArt,
+  getPublicBookTitle,
+  getSectionTone,
+  type StoryReaderViewProps,
+} from "../StoryReader";
 import { playGentleTryAgain, playSuccessChime } from "../../utils/audio";
 import { awardKidStar } from "../../utils/kidRewards";
+import { speakText } from "../../utils/speech";
 
 export function BlueyStoryReader(props: StoryReaderViewProps) {
   const {
@@ -402,34 +408,52 @@ export function BlueyStoryReader(props: StoryReaderViewProps) {
         </div>
 
         {/* Complete 24-Page Jump Strip */}
-        <div className="mt-4 rounded-2xl bg-[#f3f9ff] p-3">
-          <div className="mb-2 text-[11px] font-extrabold text-[#3d4f63]">
-            All 24 Pages in Order (Click any page to jump):
+        <div className="mt-4 rounded-2xl border border-[#cfe3f7] bg-[#f3f9ff] p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-[#3d4f63]">
+            <span>All 24 Pages in Order (Click any page to jump):</span>
+            <span className="flex flex-wrap gap-2 text-[10px]">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#f5b400]" /> 1–2 Cover
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#f26a2e]" /> 3–8 Story
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" /> 9 &amp; 16 Paws
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#2f96eb]" /> 10–19 Mini Tales
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#2ea44f]" /> 20–24 Atlas Maps
+              </span>
+            </span>
           </div>
           <div className="flex flex-wrap gap-1">
-            {visiblePageNumbers.length > 0 &&
-              Array.from({ length: 24 }, (_, i) => i + 1).map((pageNum) => {
-                const active = !showQuiz && visiblePageNumbers.includes(pageNum);
-                return (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => {
-                      handleStop();
-                      setShowQuiz(false);
-                      props.setCurrentPageNum(pageNum);
-                    }}
-                    className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold transition ${
-                      active
-                        ? "bg-[#2f96eb] text-white shadow-xs"
-                        : "bg-white text-[#22354d] hover:bg-[#dcf0ff]"
-                    }`}
-                    aria-label={`Go to page ${pageNum}`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
+            {pkg.pages.map((p) => {
+              const active = !showQuiz && visiblePageNumbers.includes(p.pageNumber);
+              const tone = getSectionTone(p.section);
+              return (
+                <button
+                  key={p.pageNumber}
+                  type="button"
+                  onClick={() => {
+                    handleStop();
+                    setShowQuiz(false);
+                    props.setCurrentPageNum(p.pageNumber);
+                  }}
+                  className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold transition ${
+                    active
+                      ? "bg-[#2f96eb] text-white shadow-xs"
+                      : `${tone.badge} hover:opacity-80`
+                  }`}
+                  title={`Page ${p.pageNumber}: ${cleanPublicText(p.heading)}`}
+                  aria-label={`Go to page ${p.pageNumber}`}
+                >
+                  {p.pageNumber}
+                </button>
+              );
+            })}
             <button
               type="button"
               onClick={() => {
@@ -460,7 +484,7 @@ export function BlueyStoryReader(props: StoryReaderViewProps) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => handleWordClick(activeWord)}
+                  onClick={() => speakText(activeWord.word, { rate: 0.85 })}
                   className="rounded-full bg-[#eaf6ff] p-2 text-[#2f96eb] hover:bg-[#dcf0ff]"
                   aria-label="Hear word"
                 >

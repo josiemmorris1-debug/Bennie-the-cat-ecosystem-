@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { BOOK_VOLUMES } from "@bennie/canon";
 import {
   ArrowLeft,
@@ -12,9 +13,19 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
-import { getBookCoverArt, getPublicBookTitle, type StoryReaderViewProps } from "../StoryReader";
+import {
+  cleanPublicText,
+  getBookCoverArt,
+  getPublicBookTitle,
+  getSectionTone,
+  type StoryReaderViewProps,
+} from "../StoryReader";
 import { playGentleTryAgain, playSuccessChime } from "../../utils/audio";
 import { awardKidStar } from "../../utils/kidRewards";
+import { speakText } from "../../utils/speech";
+
+const VOLUME_THEME_PLACEHOLDER = "To be consolidated";
+const VOLUME_THEME_FALLBACK = "More stories coming soon";
 
 export function DrSeussStoryReader(props: StoryReaderViewProps) {
   const {
@@ -52,9 +63,13 @@ export function DrSeussStoryReader(props: StoryReaderViewProps) {
     sightWords,
   } = props;
 
-  if (!isBookOpen) {
-    const featuredBook = shelfBooks.find((b) => b.bookNumber === selectedBookNum) ?? shelfBooks[0];
+  const bookGridRef = useRef<HTMLDivElement>(null);
 
+  const scrollToBookGrid = () => {
+    bookGridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  if (!isBookOpen) {
     return (
       <div className="page-fade bg-white">
         <section className="mx-auto max-w-6xl px-4 pt-5 pb-12 sm:px-6 lg:px-8">
@@ -65,11 +80,9 @@ export function DrSeussStoryReader(props: StoryReaderViewProps) {
                 <span className="text-xs font-extrabold tracking-widest uppercase">
                   24-Page Illustrated Storybook
                 </span>
-                {featuredBook && (
-                  <h1 className="mt-2 font-display text-4xl leading-[0.95] font-extrabold tracking-tight uppercase drop-shadow-[0_4px_0_rgba(16,86,138,0.35)] sm:text-5xl">
-                    {getPublicBookTitle(featuredBook.bookNumber, featuredBook.title)}
-                  </h1>
-                )}
+                <h1 className="mt-2 font-display text-4xl leading-[0.95] font-extrabold tracking-tight uppercase drop-shadow-[0_4px_0_rgba(16,86,138,0.35)] sm:text-5xl">
+                  {getPublicBookTitle(pkg.bookNumber, pkg.title)}
+                </h1>
 
                 <div className="relative mt-6 w-full max-w-sm">
                   <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#1ab5e8]" />
@@ -83,96 +96,98 @@ export function DrSeussStoryReader(props: StoryReaderViewProps) {
                   />
                 </div>
 
-                {featuredBook && (
-                  <button
-                    type="button"
-                    onClick={() => handleSelectBook(featuredBook.bookNumber)}
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#f26a2e] px-7 py-3 text-sm font-extrabold text-white shadow-md drop-shadow-sm transition hover:scale-105 hover:bg-[#dc561b]"
-                  >
-                    <BookOpen className="h-4 w-4" />
-                    Read Now
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => handleSelectBook(pkg.bookNumber)}
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#f26a2e] px-7 py-3 text-sm font-extrabold text-white shadow-md drop-shadow-sm transition hover:scale-105 hover:bg-[#dc561b]"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  Read Now
+                </button>
               </div>
 
-              {featuredBook && (
-                <div className="md:col-span-5">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectBook(featuredBook.bookNumber)}
-                    className="block w-full overflow-hidden rounded-3xl border-4 border-white shadow-xl transition hover:scale-[1.02]"
-                  >
-                    <img
-                      src={getBookCoverArt(featuredBook.bookNumber)}
-                      alt={`${getPublicBookTitle(featuredBook.bookNumber, featuredBook.title)} cover`}
-                      className="aspect-[4/3] w-full object-cover"
-                    />
-                  </button>
-                </div>
-              )}
+              <div className="md:col-span-5">
+                <button
+                  type="button"
+                  onClick={() => handleSelectBook(pkg.bookNumber)}
+                  className="block w-full overflow-hidden rounded-3xl border-4 border-white shadow-xl transition hover:scale-[1.02]"
+                >
+                  <img
+                    src={getBookCoverArt(pkg.bookNumber)}
+                    alt={`${getPublicBookTitle(pkg.bookNumber, pkg.title)} cover`}
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Bento-tile grid: Featured + each Volume */}
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
-            <button
-              type="button"
-              onClick={() => {
-                setShelfSearch("");
-                setShelfFilter("featured");
-              }}
-              className="group relative h-48 overflow-hidden rounded-3xl text-left shadow-md"
-            >
-              <img
-                src={getBookCoverArt(1)}
-                alt="Featured Books"
-                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#182230]/85 via-[#182230]/20 to-transparent" />
-              <div className="absolute right-5 bottom-4 left-5">
-                <div className="font-display text-xl font-extrabold text-white uppercase drop-shadow-[0_2px_0_rgba(0,0,0,0.3)]">
-                  Featured Books
-                </div>
-                <div className="text-xs font-bold text-white/90">Start here!</div>
-              </div>
-              {!shelfSearch && shelfFilter === "featured" && (
-                <span className="absolute top-3 right-3 rounded-full bg-[#f26a2e] px-3 py-1 text-[10px] font-extrabold text-white uppercase">
-                  Selected
-                </span>
-              )}
-            </button>
-
-            {BOOK_VOLUMES.map((vol) => (
+          {/* Bento-tile grid: Featured + each Volume (hidden while searching so results aren't pushed off-screen) */}
+          {!shelfSearch.trim() && (
+            <div className="mt-6 grid gap-5 md:grid-cols-3">
               <button
-                key={vol.volumeNumber}
                 type="button"
                 onClick={() => {
                   setShelfSearch("");
-                  setShelfFilter(vol.volumeNumber);
+                  setShelfFilter("featured");
+                  scrollToBookGrid();
                 }}
-                title={`Volume ${vol.volumeNumber}: ${vol.theme}`}
                 className="group relative h-48 overflow-hidden rounded-3xl text-left shadow-md"
               >
                 <img
-                  src={getBookCoverArt(vol.startBook)}
-                  alt={`Volume ${vol.volumeNumber}`}
+                  src={getBookCoverArt(1)}
+                  alt="Featured Books"
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#182230]/85 via-[#182230]/20 to-transparent" />
                 <div className="absolute right-5 bottom-4 left-5">
                   <div className="font-display text-xl font-extrabold text-white uppercase drop-shadow-[0_2px_0_rgba(0,0,0,0.3)]">
-                    Vol. {vol.volumeNumber}
+                    Featured Books
                   </div>
-                  <div className="line-clamp-1 text-xs font-bold text-white/90">{vol.theme}</div>
+                  <div className="text-xs font-bold text-white/90">Start here!</div>
                 </div>
-                {!shelfSearch && shelfFilter === vol.volumeNumber && (
+                {!shelfSearch && shelfFilter === "featured" && (
                   <span className="absolute top-3 right-3 rounded-full bg-[#f26a2e] px-3 py-1 text-[10px] font-extrabold text-white uppercase">
                     Selected
                   </span>
                 )}
               </button>
-            ))}
-          </div>
+
+              {BOOK_VOLUMES.map((vol) => (
+                <button
+                  key={vol.volumeNumber}
+                  type="button"
+                  onClick={() => {
+                    setShelfSearch("");
+                    setShelfFilter(vol.volumeNumber);
+                    scrollToBookGrid();
+                  }}
+                  title={`Volume ${vol.volumeNumber}: ${vol.theme}`}
+                  className="group relative h-48 overflow-hidden rounded-3xl text-left shadow-md"
+                >
+                  <img
+                    src={getBookCoverArt(vol.startBook)}
+                    alt={`Volume ${vol.volumeNumber}`}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#182230]/85 via-[#182230]/20 to-transparent" />
+                  <div className="absolute right-5 bottom-4 left-5">
+                    <div className="font-display text-xl font-extrabold text-white uppercase drop-shadow-[0_2px_0_rgba(0,0,0,0.3)]">
+                      Vol. {vol.volumeNumber}
+                    </div>
+                    <div className="line-clamp-1 text-xs font-bold text-white/90">
+                      {vol.theme === VOLUME_THEME_PLACEHOLDER ? VOLUME_THEME_FALLBACK : vol.theme}
+                    </div>
+                  </div>
+                  {!shelfSearch && shelfFilter === vol.volumeNumber && (
+                    <span className="absolute top-3 right-3 rounded-full bg-[#f26a2e] px-3 py-1 text-[10px] font-extrabold text-white uppercase">
+                      Selected
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
 
           {shelfSearch.trim() && (
             <p className="mt-6 text-center text-xs font-extrabold tracking-wide text-[#182230] uppercase">
@@ -181,7 +196,10 @@ export function DrSeussStoryReader(props: StoryReaderViewProps) {
           )}
 
           {/* Book cover grid */}
-          <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+          <div
+            ref={bookGridRef}
+            className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6"
+          >
             {shelfBooks.map((b) => {
               const active = b.bookNumber === selectedBookNum;
               return (
@@ -441,32 +459,50 @@ export function DrSeussStoryReader(props: StoryReaderViewProps) {
           </div>
 
           {/* Complete 24-Page Jump Strip */}
-          <div className="mt-4 rounded-3xl bg-[#f7fdff] p-3">
-            <div className="mb-2 text-[11px] font-extrabold text-[#182230]">
-              All 24 Pages in Order (Click any page to jump):
+          <div className="mt-4 rounded-3xl border border-[#eaf9ff] bg-[#f7fdff] p-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-[#182230]">
+              <span>All 24 Pages in Order (Click any page to jump):</span>
+              <span className="flex flex-wrap gap-2 text-[10px]">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#f5b400]" /> 1–2 Cover
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#f26a2e]" /> 3–8 Story
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" /> 9 &amp; 16 Paws
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2f96eb]" /> 10–19 Mini Tales
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2ea44f]" /> 20–24 Atlas Maps
+                </span>
+              </span>
             </div>
             <div className="flex flex-wrap gap-1">
-              {visiblePageNumbers.length > 0 &&
-                Array.from({ length: 24 }, (_, i) => i + 1).map((pageNum) => {
-                  const active = !showQuiz && visiblePageNumbers.includes(pageNum);
-                  return (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      onClick={() => {
-                        handleStop();
-                        setShowQuiz(false);
-                        props.setCurrentPageNum(pageNum);
-                      }}
-                      className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold transition ${
-                        active ? "bg-[#1ab5e8] text-white" : "bg-white text-[#182230] hover:bg-[#eaf9ff]"
-                      }`}
-                      aria-label={`Go to page ${pageNum}`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
+              {pkg.pages.map((p) => {
+                const active = !showQuiz && visiblePageNumbers.includes(p.pageNumber);
+                const tone = getSectionTone(p.section);
+                return (
+                  <button
+                    key={p.pageNumber}
+                    type="button"
+                    onClick={() => {
+                      handleStop();
+                      setShowQuiz(false);
+                      props.setCurrentPageNum(p.pageNumber);
+                    }}
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold transition ${
+                      active ? "bg-[#1ab5e8] text-white" : `${tone.badge} hover:opacity-80`
+                    }`}
+                    title={`Page ${p.pageNumber}: ${cleanPublicText(p.heading)}`}
+                    aria-label={`Go to page ${p.pageNumber}`}
+                  >
+                    {p.pageNumber}
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 onClick={() => {
@@ -496,7 +532,7 @@ export function DrSeussStoryReader(props: StoryReaderViewProps) {
                 <span className="font-display text-2xl font-bold">{activeWord.word}</span>
                 <button
                   type="button"
-                  onClick={() => handleWordClick(activeWord)}
+                  onClick={() => speakText(activeWord.word, { rate: 0.85 })}
                   className="rounded-full bg-[#eaf9ff] p-2 text-[#1ab5e8] hover:bg-[#d2f1ff]"
                   aria-label="Hear word"
                 >

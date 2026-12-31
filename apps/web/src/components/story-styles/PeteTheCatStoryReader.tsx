@@ -12,9 +12,16 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
-import { getBookCoverArt, getPublicBookTitle, type StoryReaderViewProps } from "../StoryReader";
+import {
+  cleanPublicText,
+  getBookCoverArt,
+  getPublicBookTitle,
+  getSectionTone,
+  type StoryReaderViewProps,
+} from "../StoryReader";
 import { playGentleTryAgain, playSuccessChime } from "../../utils/audio";
 import { awardKidStar } from "../../utils/kidRewards";
+import { speakText } from "../../utils/speech";
 
 export function PeteTheCatStoryReader(props: StoryReaderViewProps) {
   const {
@@ -53,8 +60,6 @@ export function PeteTheCatStoryReader(props: StoryReaderViewProps) {
   } = props;
 
   if (!isBookOpen) {
-    const featuredBook = shelfBooks.find((b) => b.bookNumber === selectedBookNum) ?? shelfBooks[0];
-
     return (
       <div className="page-fade space-y-6">
         {/* Pete the Cat signature bright solid-yellow Featured Book hero */}
@@ -64,34 +69,30 @@ export function PeteTheCatStoryReader(props: StoryReaderViewProps) {
               Featured 24-Page Storybook
             </span>
 
-            {featuredBook && (
-              <>
-                <h1 className="mt-2 font-display text-3xl font-extrabold text-[#b84312] sm:text-4xl">
-                  {getPublicBookTitle(featuredBook.bookNumber, featuredBook.title)}
-                </h1>
+            <h1 className="mt-2 font-display text-3xl font-extrabold text-[#b84312] sm:text-4xl">
+              {getPublicBookTitle(pkg.bookNumber, pkg.title)}
+            </h1>
 
-                <button
-                  type="button"
-                  onClick={() => handleSelectBook(featuredBook.bookNumber)}
-                  className="mx-auto mt-5 block w-full max-w-sm overflow-hidden rounded-md border-4 border-white shadow-xl transition hover:scale-[1.02]"
-                >
-                  <img
-                    src={getBookCoverArt(featuredBook.bookNumber)}
-                    alt={`${getPublicBookTitle(featuredBook.bookNumber, featuredBook.title)} cover`}
-                    className="aspect-[4/3] w-full object-cover"
-                  />
-                </button>
+            <button
+              type="button"
+              onClick={() => handleSelectBook(pkg.bookNumber)}
+              className="mx-auto mt-5 block w-full max-w-sm overflow-hidden rounded-md border-4 border-white shadow-xl transition hover:scale-[1.02]"
+            >
+              <img
+                src={getBookCoverArt(pkg.bookNumber)}
+                alt={`${getPublicBookTitle(pkg.bookNumber, pkg.title)} cover`}
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleSelectBook(featuredBook.bookNumber)}
-                  className="mt-5 inline-flex items-center gap-2 rounded-md bg-[#00a8e8] px-7 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#008bc2]"
-                >
-                  <BookOpen className="h-4 w-4" />
-                  Read This Book
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => handleSelectBook(pkg.bookNumber)}
+              className="mt-5 inline-flex items-center gap-2 rounded-md bg-[#00a8e8] px-7 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#008bc2]"
+            >
+              <BookOpen className="h-4 w-4" />
+              Read This Book
+            </button>
 
             <div className="relative mx-auto mt-6 w-full max-w-md">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#b84312]" />
@@ -417,32 +418,50 @@ export function PeteTheCatStoryReader(props: StoryReaderViewProps) {
           </div>
 
           {/* Complete 24-Page Jump Strip */}
-          <div className="mt-4 rounded-md bg-[#fffdf0] p-3">
-            <div className="mb-2 text-[11px] font-extrabold text-[#5c3d1e]">
-              All 24 Pages in Order (Click any page to jump):
+          <div className="mt-4 rounded-md border border-[#fff0a8] bg-[#fffdf0] p-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-[#5c3d1e]">
+              <span>All 24 Pages in Order (Click any page to jump):</span>
+              <span className="flex flex-wrap gap-2 text-[10px]">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#f5b400]" /> 1–2 Cover
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#f26a2e]" /> 3–8 Story
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" /> 9 &amp; 16 Paws
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2f96eb]" /> 10–19 Mini Tales
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2ea44f]" /> 20–24 Atlas Maps
+                </span>
+              </span>
             </div>
             <div className="flex flex-wrap gap-1">
-              {visiblePageNumbers.length > 0 &&
-                Array.from({ length: 24 }, (_, i) => i + 1).map((pageNum) => {
-                  const active = !showQuiz && visiblePageNumbers.includes(pageNum);
-                  return (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      onClick={() => {
-                        handleStop();
-                        setShowQuiz(false);
-                        props.setCurrentPageNum(pageNum);
-                      }}
-                      className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-extrabold transition ${
-                        active ? "bg-[#1959b8] text-white" : "bg-white text-[#b84312] hover:bg-[#fff6d6]"
-                      }`}
-                      aria-label={`Go to page ${pageNum}`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
+              {pkg.pages.map((p) => {
+                const active = !showQuiz && visiblePageNumbers.includes(p.pageNumber);
+                const tone = getSectionTone(p.section);
+                return (
+                  <button
+                    key={p.pageNumber}
+                    type="button"
+                    onClick={() => {
+                      handleStop();
+                      setShowQuiz(false);
+                      props.setCurrentPageNum(p.pageNumber);
+                    }}
+                    className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-extrabold transition ${
+                      active ? "bg-[#1959b8] text-white" : `${tone.badge} hover:opacity-80`
+                    }`}
+                    title={`Page ${p.pageNumber}: ${cleanPublicText(p.heading)}`}
+                    aria-label={`Go to page ${p.pageNumber}`}
+                  >
+                    {p.pageNumber}
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 onClick={() => {
@@ -472,7 +491,7 @@ export function PeteTheCatStoryReader(props: StoryReaderViewProps) {
                 <span className="font-display text-2xl font-bold">{activeWord.word}</span>
                 <button
                   type="button"
-                  onClick={() => handleWordClick(activeWord)}
+                  onClick={() => speakText(activeWord.word, { rate: 0.85 })}
                   className="rounded-md bg-[#eef2fb] p-2 text-[#1959b8] hover:bg-[#dbe6fb]"
                   aria-label="Hear word"
                 >

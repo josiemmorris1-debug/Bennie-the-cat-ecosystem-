@@ -20,7 +20,6 @@ import {
 } from "@bennie/canon";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { speakText, stopSpeaking } from "../utils/speech";
-import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
 import { awardKidStar } from "../utils/kidRewards";
 import { BlueyStoryReader } from "./story-styles/BlueyStoryReader";
 import { PbsKidsStoryReader } from "./story-styles/PbsKidsStoryReader";
@@ -358,7 +357,7 @@ export function getPublicBookTitle(bookNumber: number, rawTitle: string): string
   return `Bennie's ${emotion} Story · Volume ${entry.volumeNumber}`;
 }
 
-function cleanPublicText(raw: string): string {
+export function cleanPublicText(raw: string): string {
   return raw
     .replace(/\s*\(LOC-\d{3}(?:\s*to\s*LOC-\d{3})?\)/gi, "")
     .replace(/\b(LOC-\d{3})\b/gi, (_, code: string) => {
@@ -371,7 +370,7 @@ function cleanPublicText(raw: string): string {
     .trim();
 }
 
-function getSectionTone(section: AutonomousBookPage["section"]): {
+export function getSectionTone(section: AutonomousBookPage["section"]): {
   badge: string;
   dot: string;
   label: string;
