@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactElement,
+  type SetStateAction,
+} from "react";
 import {
   BENNIE_EMOTIONS_25,
   BOOK_REGISTRY_250,
@@ -7,8 +14,10 @@ import {
   generateAutonomousBookPackage,
   type AutonomousBookPackage,
   type AutonomousBookPage,
+  type BookPlanEntry,
   type SightWord,
   type StoryBook,
+  type WorldLocation,
 } from "@bennie/canon";
 import {
   ArrowLeft,
@@ -27,6 +36,7 @@ import {
 import { speakText, stopSpeaking } from "../utils/speech";
 import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
 import { awardKidStar } from "../utils/kidRewards";
+import type { SiteStyle } from "./StyleSwitcherBar";
 
 export const BOOK_001_LOST_TOY: StoryBook = {
   id: "book-001-lost-toy",
@@ -327,7 +337,7 @@ const BOOK_NUMBER_TO_ATLAS_STORY_ID: Record<number, string> = {
   3: BOOK_002_SURPRISE_PARTY.id,
 };
 
-function getBookCoverArt(bookNumber: number): string {
+export function getBookCoverArt(bookNumber: number): string {
   if (bookNumber === 1) return "/art/bennie-lost-toy-cover.jpg";
   if (bookNumber === 3) return "/art/bennie-surprise-party.jpg";
   return BOOK_COVER_PLATES[(bookNumber - 1) % BOOK_COVER_PLATES.length];
@@ -560,12 +570,52 @@ interface StoryReaderProps {
   initialStoryId?: string | null;
   requestKey?: number;
   onShowOnAtlas: (storyId?: string) => void;
+  siteStyle?: SiteStyle;
+}
+
+export interface StoryReaderViewProps {
+  isBookOpen: boolean;
+
+  shelfSearch: string;
+  setShelfSearch: Dispatch<SetStateAction<string>>;
+  shelfFilter: "featured" | number;
+  setShelfFilter: Dispatch<SetStateAction<"featured" | number>>;
+  shelfBooks: BookPlanEntry[];
+  selectedBookNum: number;
+  handleSelectBook: (bookNumber: number) => void;
+
+  pkg: AutonomousBookPackage;
+  primaryLoc: WorldLocation | undefined;
+  handleBackToShelf: () => void;
+  viewMode: "spread" | "single";
+  setViewMode: Dispatch<SetStateAction<"spread" | "single">>;
+  isSpeaking: boolean;
+  handleReadVisiblePages: () => void;
+  handleStop: () => void;
+  onShowOnAtlas: (storyId?: string) => void;
+  atlasStoryId: string | undefined;
+  showQuiz: boolean;
+  setShowQuiz: Dispatch<SetStateAction<boolean>>;
+  visiblePages: AutonomousBookPage[];
+  visiblePageNumbers: number[];
+  renderBookPageCard: (page: AutonomousBookPage, side: "solo" | "left" | "right") => ReactElement;
+  quizQuestions: ReturnType<typeof buildQuizForPackage>;
+  quizAnswers: Record<number, number>;
+  setQuizAnswers: Dispatch<SetStateAction<Record<number, number>>>;
+  currentPageNum: number;
+  setCurrentPageNum: Dispatch<SetStateAction<number>>;
+  goPrev: () => void;
+  goNext: () => void;
+  activeWord: SightWord | null;
+  handleWordClick: (sw: SightWord) => void;
+  sightWords: SightWord[];
 }
 
 export function StoryReader({
   initialStoryId = null,
   requestKey = 0,
   onShowOnAtlas,
+  siteStyle = "petethecat",
 }: StoryReaderProps) {
   const initialResolvedBook = resolveBookNumber(initialStoryId);
 

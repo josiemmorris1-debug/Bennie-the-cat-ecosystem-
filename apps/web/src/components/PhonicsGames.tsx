@@ -3,6 +3,7 @@ import { LOCATION_BY_ID, PHONICS_CHALLENGES, STORIES } from "@bennie/canon";
 import { CheckCircle2, RotateCcw, Sparkles, Star, Volume2 } from "lucide-react";
 import { speakText } from "../utils/speech";
 import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
+import type { SiteStyle } from "./StyleSwitcherBar";
 
 const PHONETIC_TILE_SPEECH: Record<string, string> = {
   b: "buh",
@@ -29,7 +30,11 @@ const PHONETIC_TILE_SPEECH: Record<string, string> = {
   tr: "truh",
 };
 
-export function PhonicsGames() {
+interface PhonicsGamesProps {
+  siteStyle?: SiteStyle;
+}
+
+export function PhonicsGames({ siteStyle = "petethecat" }: PhonicsGamesProps = {}) {
   const [challengeIdx, setChallengeIdx] = useState(0);
   const [pickedTiles, setPickedTiles] = useState<string[]>([]);
   const [status, setStatus] = useState<"playing" | "correct" | "retry">("playing");
