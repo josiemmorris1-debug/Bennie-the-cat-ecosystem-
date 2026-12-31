@@ -36,6 +36,7 @@ import {
 import { speakText, stopSpeaking } from "../utils/speech";
 import { playGentleTryAgain, playSuccessChime } from "../utils/audio";
 import { awardKidStar } from "../utils/kidRewards";
+import { BlueyStoryReader } from "./story-styles/BlueyStoryReader";
 import type { SiteStyle } from "./StyleSwitcherBar";
 
 export const BOOK_001_LOST_TOY: StoryBook = {
@@ -937,6 +938,19 @@ export function StoryReader({
       </article>
     );
   };
+
+  const viewProps: StoryReaderViewProps = {
+    isBookOpen, shelfSearch, setShelfSearch, shelfFilter, setShelfFilter, shelfBooks,
+    selectedBookNum, handleSelectBook, pkg, primaryLoc, handleBackToShelf, viewMode, setViewMode,
+    isSpeaking, handleReadVisiblePages, handleStop, onShowOnAtlas, atlasStoryId, showQuiz,
+    setShowQuiz, visiblePages, visiblePageNumbers, renderBookPageCard, quizQuestions, quizAnswers,
+    setQuizAnswers, currentPageNum, setCurrentPageNum, goPrev, goNext, activeWord, handleWordClick,
+    sightWords,
+  };
+
+  if (siteStyle === "bluey") {
+    return <BlueyStoryReader {...viewProps} />;
+  }
 
   return (
     <div className="space-y-6">
