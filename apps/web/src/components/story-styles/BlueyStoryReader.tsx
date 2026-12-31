@@ -13,6 +13,8 @@ import {
   Volume2,
 } from "lucide-react";
 import { getBookCoverArt, getPublicBookTitle, type StoryReaderViewProps } from "../StoryReader";
+import { playGentleTryAgain, playSuccessChime } from "../../utils/audio";
+import { awardKidStar } from "../../utils/kidRewards";
 
 export function BlueyStoryReader(props: StoryReaderViewProps) {
   const {
@@ -308,8 +310,13 @@ export function BlueyStoryReader(props: StoryReaderViewProps) {
                           onClick={() => {
                             const alreadyRight = quizAnswers[qIdx] === q.correctIndex;
                             setQuizAnswers((prev) => ({ ...prev, [qIdx]: oIdx }));
-                            if (right && !alreadyRight) {
-                              // audio/star feedback handled identically to the shared reader
+                            if (right) {
+                              playSuccessChime();
+                              if (!alreadyRight) {
+                                awardKidStar("story-explorer", 2);
+                              }
+                            } else {
+                              playGentleTryAgain();
                             }
                           }}
                           className={`rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition ${
