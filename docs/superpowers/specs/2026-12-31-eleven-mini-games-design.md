@@ -89,6 +89,11 @@ accounts, or backend.
 - `awardKidStar` (already used by the Phonics quiz, `utils/kidRewards.ts`)
   is the one reward mechanism every game calls on completion, so stars
   accumulate in the same place the rest of the site already shows them.
+- Every `awardKidStar` call site in the codebase today also passes a
+  `stickerId` tied to a `KID_STICKERS` entry (name, icon, description) —
+  none call it bare. Following that precedent (my call, settled below
+  under What's Left to the Builder's sibling section, "Sticker Names"),
+  each of the 11 games unlocks its own named sticker the same way.
 - New top-level nav entry: add `"games"` to `AppTab` (`Navbar.tsx`) and to
   `App.tsx`'s tab routing, following the exact pattern the 7 existing tabs
   already use.
@@ -151,14 +156,17 @@ Each game is single-player, finishes in a couple of minutes, and calls
 6. **Story Order** — 3-4 page thumbnails from one book, shuffled; drag
    them into the correct reading order. Reuses existing book page data and
    art (`AutonomousBookPage`, the same art already rendered by
-   `renderBookPageCard`) — no new art.
+   `renderBookPageCard`) — no new art. **My call:** only pull thumbnails
+   from pages 3-8 (the "Main Story" pages from `generateAutonomousBookPackage`),
+   which are confirmed duplicate-art-free within one book; several other
+   fixed page slots (e.g. page 13 and page 23) reuse the same `artAsset`
+   file regardless of book, which would let the shuffle place two
+   visually identical tiles a pre-reader can't tell apart by the text.
 
-7. **Whiskerly Woods Hunt** — pick a World Atlas location; a few hidden
-   paw-print icons are placed at fixed positions over that location's
-   existing map view (using the location's own `coords`); tap to find
-   them all. Built on the Atlas's existing map rendering and location
-   data — no new scene art needed, since this plays on the map itself
-   rather than a separate illustrated location scene.
+7. **Whiskerly Woods Hunt** — pick a World Atlas location; find a few
+   hidden paw prints near it. **Open question, see below** — there is no
+   existing per-location zoomed scene to hide them in; only the one
+   shared whole-map SVG (`WorldAtlas.tsx`) exists today.
 
 8. **Counting with Bennie** — shown a small group of icons (paw prints,
    acorns, stars), tap the number, among 3-4 choices, that matches the
@@ -183,6 +191,51 @@ Each game is single-player, finishes in a couple of minutes, and calls
     swapping flat color swatches instead of illustrated pieces — needs no
     new art but is a much less satisfying dress-up game. Left to the
     human partner to decide at plan time (see What's Left to the Builder).
+
+## Open Question
+
+**Whiskerly Woods Hunt needs one real decision before it can be planned.**
+The doc originally assumed each World Atlas location had its own zoomed
+scene to hide paw prints in. It doesn't — `WorldAtlas.tsx` has one single
+shared SVG map of the whole world (`viewBox 0 0 1200 800`); clicking a
+location pin only opens a text panel below it, never a cropped visual
+scene. Two real options:
+
+- **(a) Hunt on the shared whole-world map itself** — scatter a few paw
+  prints over the one existing map (using locations' own `coords` as
+  rough placement anchors). True zero new art/UI, but a different feel
+  than "pick a place, find things in its scene" — more like "find paw
+  prints somewhere on the big map."
+- **(b) Build a new zoomed/cropped view per location, just for this
+  game** — closer to the original "pick a location, explore its scene"
+  feel, but real new UI work (a view that doesn't exist anywhere in the
+  codebase today), which cuts against this project's "no new art/UI"
+  goal for the other games.
+
+My pick would be (a) — it keeps this game at the same build cost as the
+other 10, and the whole-map hunt is still a fun, legitimate game in its
+own right. But the feel is different enough from what "pick a location"
+suggests that this is worth your call rather than mine.
+
+## Sticker Names (my call)
+
+Following the existing precedent that every `awardKidStar` call site
+passes a `stickerId`, each game gets a named `KID_STICKERS` entry, in the
+same `{ id, name, icon, description, howToEarn }` shape already used:
+
+1. Tidy Up with [Friend] → **Tidy Paws** 🧹
+2. Breathe with Bennie → reuses the **existing** `calm-breather` sticker
+   (🫧 Calm Meadow Breather) — it's the same achievement already defined,
+   so this game should not create a second, competing sticker for it.
+3. Match the Word → **Word Matcher** 🔤
+4. Sound Match → **Sound Spotter** 👂
+5. Rhyme Time → **Rhyme Finder** 🎵
+6. Story Order → **Story Sorter** 📑
+7. Whiskerly Woods Hunt → **Woods Explorer** 🐾
+8. Counting with Bennie → **Counting Star** 🔢
+9. Shape & Color Sort → **Shape Sorter** 🔷
+10. Bennie's Puzzle → **Puzzle Piecer** 🧩
+11. Dress Up Bennie → **Style Star** 👗
 
 ## What's Left to the Builder
 
