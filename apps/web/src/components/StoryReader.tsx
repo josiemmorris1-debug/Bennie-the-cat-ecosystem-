@@ -39,6 +39,7 @@ import { awardKidStar } from "../utils/kidRewards";
 import { BlueyStoryReader } from "./story-styles/BlueyStoryReader";
 import { PbsKidsStoryReader } from "./story-styles/PbsKidsStoryReader";
 import { PeteTheCatStoryReader } from "./story-styles/PeteTheCatStoryReader";
+import { DrSeussStoryReader } from "./story-styles/DrSeussStoryReader";
 import type { SiteStyle } from "./StyleSwitcherBar";
 
 export const BOOK_001_LOST_TOY: StoryBook = {
@@ -960,6 +961,10 @@ export function StoryReader({
 
   if (siteStyle === "petethecat") {
     return <PeteTheCatStoryReader {...viewProps} />;
+  }
+
+  if (siteStyle === "drseuss") {
+    return <DrSeussStoryReader {...viewProps} />;
   }
 
   return (
